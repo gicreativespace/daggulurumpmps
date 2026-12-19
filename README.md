@@ -64,3 +64,14 @@ The server stores only a salted scrypt hash. The teacher must set a personal 4-d
 - `teacherLoginLimits`: server-side temporary login attempt counters.
 
 Direct client writes to protected collections are denied. All teacher/class creation goes through callable Cloud Functions.
+
+
+## Development mode (temporary)
+
+- The existing Welcome screen design, four role cards, and login screen implementations are preserved as the locked baseline.
+- During feature development, Head Master, Teacher, and Parent role selections open role-specific demo dashboards directly; authentication is temporarily bypassed.
+- The Alumni & Sponsors card remains visible and shows the message: "ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది."
+- Demo dashboards use preview-only UI and do not connect to or modify live Firebase records.
+- Authentication must be re-enabled only after the agreed core features are complete and tested.
+- Do not use real student or personal data in demo mode.
+- Baseline backup: `backup/locked-main-2026-12-19`.
