@@ -190,13 +190,15 @@ async function renderHeadMasterDashboard() {
 async function renderCreateTeacher(){
   const classesSnap=await getDocs(collection(db,"classes"));
   const classes=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
-  const subjects=["Telugu","Hindi","English","Maths","EVS","Computers","GS","Social","Vedic Maths"];
+  const subjectsForClass = classId => Number(String(classId).replace("class-","")) <= 2
+    ? ["Telugu","English","Maths"]
+    : ["Telugu","English","Maths","EVS"];
   shell("", "", `<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="teacherForm"><h2>Add Teacher</h2><p class="subtext">Create teacher account and assign classes and subjects.</p><div class="field"><label>Teacher Name</label><input name="name" required maxlength="80"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label>Mobile Number</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div><div class="field"><label>Class and Subject Assignments</label><div class="check-grid">${classes.map(c=>`<label class="check-item"><input type="checkbox" name="class" value="${escapeHtml(c.id)}"> ${escapeHtml(c.className||c.id)}</label>`).join("")}</div></div><div id="subjectArea"></div><button class="primary full">Create Teacher</button><div id="formMessage"></div></form>`);
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   const f=view.querySelector("#teacherForm");
   f.querySelectorAll('input[name="class"]').forEach(ch=>ch.addEventListener("change",()=>{
     const selected=[...f.querySelectorAll('input[name="class"]:checked')];
-    view.querySelector("#subjectArea").innerHTML=selected.map(c=>`<div class="field"><label>${escapeHtml(classes.find(x=>x.id===c.value)?.className||c.value)} — Subjects</label><div class="check-grid">${subjects.map(s=>`<label class="check-item"><input type="checkbox" name="subject-${escapeHtml(c.value)}" value="${s}"> ${s}</label>`).join("")}</div></div>`).join("");
+    view.querySelector("#subjectArea").innerHTML=selected.map(c=>`<div class="field"><label>${escapeHtml(classes.find(x=>x.id===c.value)?.className||c.value)} — Subjects</label><div class="check-grid">${subjectsForClass(c.value).map(s=>`<label class="check-item"><input type="checkbox" name="subject-${escapeHtml(c.value)}" value="${s}"> ${s}</label>`).join("")}</div></div>`).join("");
   }));
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector("button[type=submit]")||f.querySelector("button.primary");b.disabled=true;
