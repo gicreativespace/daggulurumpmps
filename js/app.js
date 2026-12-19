@@ -74,12 +74,11 @@ function renderWelcome() {
       ${roleCard("headmaster","ప్రధానోపాధ్యాయులు","Head Master","sarvepalli-radhakrishnan.webp","Dr. Sarvepalli Radhakrishnan","green")}
       ${roleCard("teacher","ఉపాధ్యాయులు","Teachers","savitribai-phule.webp","Savitribai Phule","gold")}
       ${roleCard("parent","తల్లిదండ్రులు","Parent","apj-abdul-kalam-family.webp","A. P. J. Abdul Kalam family values","blue")}
-      ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
-      <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
+      <div class="role-theme-strip" aria-label="Leadership, Education and Family"><span>LEADERSHIP</span><span>EDUCATION</span><span>FAMILY</span></div>
     </section>`);
   view.querySelectorAll("[data-role]").forEach(button => button.addEventListener("click", () => {
     const role = button.dataset.role;
-    if (role === "parent" || role === "community") return showMessage(t("ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది.","This section will be available in a later phase."));
+    if (role === "parent") return renderParentLogin();
     currentRole = role;
     role === "headmaster" ? renderHeadMasterLogin() : renderTeacherLogin();
   }));
@@ -125,6 +124,18 @@ function renderSuperAdminDashboard(){
     <div class="dashboard-head"><div><h1>${t("GI సూపర్ అడ్మిన్ డాష్‌బోర్డ్","GI Super Admin Dashboard")}</h1><p>${t("GI Education ప్లాట్‌ఫామ్ నిర్వహణ","GI Education platform administration")}</p></div><button class="secondary" id="logout">${t("లాగ్ అవుట్","Log out")}</button></div>
     <section class="panel"><h2>${t("స్వాగతం","Welcome")}</h2><p class="subtext">${t("మీ GI Super Admin ఖాతా విజయవంతంగా ధృవీకరించబడింది.","Your GI Super Admin account has been verified.")}</p><p class="notice">${t("పాఠశాలల నిర్వహణ మరియు GI స్థాయి ఫీచర్లు తదుపరి దశల్లో జోడించబడతాయి.","School management and GI-level tools will be added in upcoming phases.")}</p></section>`);
   view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;renderWelcome();};
+}
+function renderParentLogin() {
+  shell("", "", `
+    <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
+    <section class="form-card">
+      <h2>${t("తల్లిదండ్రుల లాగిన్","Parent Login")}</h2>
+      <p class="subtext">${t("పిల్లల ఖాతా లింకింగ్ మరియు సురక్షిత PIN లాగిన్ తదుపరి దశలో ప్రారంభమవుతుంది.","Parent account linking and secure PIN sign-in will be enabled in the next development phase.")}</p>
+      <div class="demo-note">${t("ఒకే డాష్‌బోర్డ్‌లో మీ పిల్లల వివరాలు, హాజరు, క్లాస్ డైరీ మరియు పాఠశాల నోటీసులు అందుబాటులో ఉంటాయి.","One shared dashboard will bring together your children's profiles, attendance, class diary and school notices.")}</div>
+      <button class="secondary full" id="parentBack">${t("వెనక్కి వెళ్లండి","Back to roles")}</button>
+    </section>`);
+  view.querySelector("#back").onclick=renderWelcome;
+  view.querySelector("#parentBack").onclick=renderWelcome;
 }
 function renderTeacherLogin() {
   shell("", "", `
