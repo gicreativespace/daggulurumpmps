@@ -30,10 +30,14 @@ function masterPinFromDob(dob) {
 }
 function validateAssignments(assignments) {
   if(!Array.isArray(assignments)||!assignments.length) throw new HttpsError("invalid-argument","Assign at least one class.");
+  const common=["Telugu","English","Maths"];
   for(const a of assignments) {
     if(!/^class-[1-5]$/.test(String(a.classId)) || !Array.isArray(a.subjects) || !a.subjects.length)
       throw new HttpsError("invalid-argument","Select at least one subject for every assigned class.");
-    if(a.subjects.some(s=>typeof s!=="string"||s.length>40)) throw new HttpsError("invalid-argument","Invalid subject.");
+    const level=Number(String(a.classId).replace("class-",""));
+    const allowed=level<=2?common:[...common,"EVS"];
+    if(a.subjects.some(s=>typeof s!=="string"||!allowed.includes(s)))
+      throw new HttpsError("invalid-argument",`Invalid subject selection for Class ${level}.`);
   }
 }
 exports.createTeacher = onCall({region:REGION,maxInstances:5},async request=>{
