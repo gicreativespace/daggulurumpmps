@@ -64,3 +64,14 @@ The server stores only a salted scrypt hash. The teacher must set a personal 4-d
 - `teacherLoginLimits`: server-side temporary login attempt counters.
 
 Direct client writes to protected collections are denied. All teacher/class creation goes through callable Cloud Functions.
+
+
+## Role dashboard development — locked baseline
+
+- The `main` branch remains the protected, working baseline and is not used for feature development.
+- `backup/locked-main-2026-12-19` is the preserved baseline branch.
+- Current development branch: `feature/role-dashboards-phase-1`.
+- The active role set is Head Master, Teacher, and Parent. Student information is shown inside the shared Parent Dashboard; there is no separate Student Dashboard.
+- Alumni and Sponsors are deferred until the core application is complete.
+- Existing Welcome/tribute flow, Head Master email/password authentication, Teacher mobile/PIN authentication, Learning & Inspiration, language and theme controls must be preserved.
+- Parent sign-in is not connected to Firebase yet. The current Parent screen is an informational placeholder only; do not treat it as a working authentication flow.
