@@ -1,6 +1,5 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
-import { mountRoleDashboard } from "./modules/role-dashboards.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, functions } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -82,16 +81,10 @@ function renderWelcome() {
     const role = button.dataset.role;
     if (role === "community") return showMessage(t("ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది.","This section will be available in a later phase."));
     currentRole = role;
-    renderDemoDashboard(role);
+    if (role === "headmaster") return renderHeadMasterLogin();
+    if (role === "teacher") return renderTeacherLogin();
+    if (role === "parent") return showMessage(t("తల్లిదండ్రుల నిజమైన లాగిన్ తదుపరి దశలో ప్రారంభమవుతుంది.","Parent sign-in will be enabled in the next implementation step."));
   }));
-}
-function renderDemoDashboard(role) {
-  activeScreenRenderer = () => renderDemoDashboard(role);
-  mountRoleDashboard({
-    view, role, language,
-    onHome: renderWelcome,
-    onLearning: () => renderLearningAndInspiration(() => renderDemoDashboard(role))
-  });
 }
 
 function showMessage(message, kind="notice") {
