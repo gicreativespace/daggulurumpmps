@@ -186,6 +186,7 @@ function renderAdminLogin(expectedRole) {
         throw new Error(isSuper?t("ఈ ఖాతాకు GI Super Admin అనుమతి లేదు.","This account is not an active GI Super Admin."):t("ఈ ఖాతాకు ప్రధానోపాధ్యాయుల అనుమతి లేదు.","This account is not an active Head Master."));
       }
       currentUser=credential.user;
+      authFlowInProgress=false;
       if(!isSuper && !hasAppPin()) return renderAppPinSetup();
       if(!isSuper && !appPinUnlocked) return renderAppPinUnlock();
       if(isSuper)renderSuperAdminDashboard();else renderHeadMasterDashboard();
@@ -293,7 +294,7 @@ async function renderTeacherDashboard(mobile){
   shell("", "", '<div class="loading">Loading your classes…</div>');
   try{const snap=await getDoc(doc(db,"teachers",mobile));if(!snap.exists())throw new Error("Teacher profile not found.");
     const teacher=snap.data();const classIds=(teacher.assignments||[]).map(a=>a.classId);
-    shell("", "", `<div class="dashboard-head"><div><h1>Welcome, ${escapeHtml(teacher.name)}</h1><p>Teacher Dashboard</p></div><button class="secondary" id="logout">Log out</button></div><section class="panel"><h2>Your Assigned Classes</h2><div class="data-list">${(teacher.assignments||[]).map(a=>`<div class="data-item"><div><strong>${escapeHtml(a.className||a.classId)}</strong><small>${a.subjects.map(escapeHtml).join(" · ")}</small></div></div>`).join("")||'<div class="empty">No classes assigned.</div>'}</div></section><section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థులతో కలిసి అక్షరాల రాత అభ్యాసం చేయండి","Practice letter writing together with students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Start Practice")}</button></section>`);
+    shell("", "", `<div class="dashboard-head"><div><h1>Welcome, ${escapeHtml(teacher.name)}</h1><p>Teacher Dashboard</p></div><div><button class="secondary" id="teacherHome">${t("హోమ్","Home")}</button> <button class="secondary" id="logout">Log out</button></div></div><section class="panel"><h2>Your Assigned Classes</h2><div class="data-list">${(teacher.assignments||[]).map(a=>`<div class="data-item"><div><strong>${escapeHtml(a.className||a.classId)}</strong><small>${a.subjects.map(escapeHtml).join(" · ")}</small></div></div>`).join("")||'<div class="empty">No classes assigned.</div>'}</div></section><section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థులతో కలిసి అక్షరాల రాత అభ్యాసం చేయండి","Practice letter writing together with students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Start Practice")}</button></section>`);
     view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};
     view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile));
   }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="logout">Log out</button>`);view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};}
@@ -316,4 +317,4 @@ if(footerTrigger){
   footerTrigger.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();currentRole="superadmin";renderSuperAdminLogin();}});
 }
 
-showTributeSplash(renderWelcome, 2000);
+showTributeSplash(() => { if(currentUser){ if(hasAppPin()) renderAppPinUnlock(); else renderAppPinSetup(); } else renderWelcome(); }, 2000);
