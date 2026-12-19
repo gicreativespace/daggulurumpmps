@@ -60,7 +60,8 @@ export function mountRoleDashboard({view,role,language,onHome,onLearning}) {
   }
   function render(){shell(pageContent());}
   function action(name){
-    if(name==="learning"){onLearning();return;}\n    if(name==="add-teacher"||name==="add-class"){window.alert(t("లాగిన్ తాత్కాలికంగా నిలిపివేయబడింది. నిజమైన ఖాతా ధృవీకరణ ప్రారంభించిన తర్వాత ఈ చర్య అందుబాటులోకి వస్తుంది.","Authentication is temporarily bypassed. This action will be enabled after verified sign-in is restored."));return;}
+    if(name==="learning"){onLearning();return;}
+    if(name==="add-teacher"||name==="add-class"){window.alert(t("లాగిన్ తాత్కాలికంగా నిలిపివేయబడింది. నిజమైన ఖాతా ధృవీకరణ ప్రారంభించిన తర్వాత ఈ చర్య అందుబాటులోకి వస్తుంది.","Authentication is temporarily bypassed. This action will be enabled after verified sign-in is restored."));return;}
     if(name==="attendance"||name==="diary"||name==="notices"){page=name;render();return;}
     if(name==="create-notice"){noticeComposer();return;}
     if(name==="attendance-form"||name==="diary-form"){
