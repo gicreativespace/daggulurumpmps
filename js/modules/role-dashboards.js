@@ -7,7 +7,7 @@ const copy = {
   teacher: {
     title: ["ఉపాధ్యాయుల డాష్‌బోర్డ్", "Teacher Dashboard"],
     subtitle: ["మీ తరగతి కార్యకలాపాలు", "Your classroom workspace"],
-    nav: [["overview","అవలోకనం","Overview"],["attendance","హాజరు నమోదు","Take Attendance"],["diary","క్లాస్ డైరీ","Class Diary"],["leave","సెలవు దరఖాస్తు","Apply Leave"],["notices","నోటీసులు","Notices"],["classes","నా తరగతులు","My Classes"]]
+    nav: [["overview","అవలోకనం","Overview"],["attendance","హాజరు నమోదు","Take Attendance"],["diary","క్లాస్ డైరీ","Class Diary"],["notices","నోటీసులు","Notices"],["classes","నా తరగతులు","My Classes"]]
   },
   parent: {
     title: ["తల్లిదండ్రుల డాష్‌బోర్డ్", "Parent Dashboard"],
