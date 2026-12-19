@@ -30,6 +30,7 @@ function readPage() {
 }
 function markPinUnlocked() { appPinUnlocked=true; try{sessionStorage.setItem(PIN_SESSION_KEY,"1");}catch{} }
 function hasPinSession() { try{return sessionStorage.getItem(PIN_SESSION_KEY)==="1";}catch{return false;} }
+function clearPinSession(){try{sessionStorage.removeItem(PIN_SESSION_KEY);sessionStorage.removeItem(PAGE_STATE_KEY);}catch{}appPinUnlocked=false;}
 async function restoreLastPage() {
   const saved=readPage();
   if(!saved || !currentUser) return renderWelcome();
@@ -225,7 +226,7 @@ function renderSuperAdminDashboard(){
   shell("", "", `
     <div class="dashboard-head"><div><h1>${t("GI సూపర్ అడ్మిన్ డాష్‌బోర్డ్","GI Super Admin Dashboard")}</h1><p>${t("GI Education ప్లాట్‌ఫామ్ నిర్వహణ","GI Education platform administration")}</p></div><button class="secondary" id="logout">${t("లాగ్ అవుట్","Log out")}</button></div>
     <section class="panel"><h2>${t("స్వాగతం","Welcome")}</h2><p class="subtext">${t("మీ GI Super Admin ఖాతా విజయవంతంగా ధృవీకరించబడింది.","Your GI Super Admin account has been verified.")}</p><p class="notice">${t("పాఠశాలల నిర్వహణ మరియు GI స్థాయి ఫీచర్లు తదుపరి దశల్లో జోడించబడతాయి.","School management and GI-level tools will be added in upcoming phases.")}</p></section>`);
-  view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;renderWelcome();};
+  view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
 }
 function renderTeacherLogin() {
   shell("", "", `
@@ -327,7 +328,7 @@ async function renderTeacherDashboard(mobile){
   try{const snap=await getDoc(doc(db,"teachers",mobile));if(!snap.exists())throw new Error("Teacher profile not found.");
     const teacher=snap.data();const classIds=(teacher.assignments||[]).map(a=>a.classId);
     shell("", "", `<div class="dashboard-head"><div><h1>Welcome, ${escapeHtml(teacher.name)}</h1><p>Teacher Dashboard</p></div><div><button class="secondary" id="teacherHome">${t("హోమ్","Home")}</button> <button class="secondary" id="logout">Log out</button></div></div><section class="panel"><h2>Your Assigned Classes</h2><div class="data-list">${(teacher.assignments||[]).map(a=>`<div class="data-item"><div><strong>${escapeHtml(a.className||a.classId)}</strong><small>${a.subjects.map(escapeHtml).join(" · ")}</small></div></div>`).join("")||'<div class="empty">No classes assigned.</div>'}</div></section><section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థులతో కలిసి అక్షరాల రాత అభ్యాసం చేయండి","Practice letter writing together with students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Start Practice")}</button></section>`);
-    view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};
+    view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
     view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile));
   }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="logout">Log out</button>`);view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};}
 }
