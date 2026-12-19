@@ -1,5 +1,6 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
+import { mountRoleDashboard } from "./modules/role-dashboards.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, functions } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -166,21 +167,25 @@ function renderTeacherPinSetup(mobile,masterPin) {
 }
 async function renderHeadMasterDashboard() {
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
-  try{
-    const [teachers,classes]=await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
-    const teacherRows=teachers.docs.map(d=>({id:d.id,...d.data()}));
-    const classRows=classes.docs.map(d=>({id:d.id,...d.data()}));
-    shell("", "", `
-      <div class="dashboard-head"><div><h1>${t("ప్రధానోపాధ్యాయుల డాష్‌బోర్డ్","Head Master Dashboard")}</h1><p>${t("పాఠశాల నిర్వహణ","School administration")}</p></div><button class="secondary" id="logout">${t("లాగ్ అవుట్","Log out")}</button></div>
-      <section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థుల కోసం అక్షరాల రాత అభ్యాసం","Letter-writing practice for students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Open Learning")}</button></section>
-      <div class="action-row"><button class="primary" id="newTeacher">＋ ${t("ఉపాధ్యాయుడిని చేర్చండి","Add Teacher")}</button><button class="secondary" id="newClass">＋ ${t("తరగతిని సృష్టించండి","Create Class")}</button></div>
-      <section class="panel"><div class="panel-head"><h2>${t("తరగతులు","Classes")}</h2><b>${classRows.length}</b></div><div class="data-list">${classRows.length?classRows.map(c=>`<div class="data-item"><div><strong>${escapeHtml(c.className||c.id)}</strong><small>${Number(c.strength)||0} students</small></div><span>›</span></div>`).join(""):'<div class="empty">No classes created yet.</div>'}</div></section>
-      <section class="panel"><div class="panel-head"><h2>${t("ఉపాధ్యాయులు","Teachers")}</h2><b>${teacherRows.length}</b></div><div class="data-list">${teacherRows.length?teacherRows.map(x=>`<div class="data-item"><div><strong>${escapeHtml(x.name||"Teacher")}</strong><small>${escapeHtml(x.mobile||x.id)} · ${(x.assignments||[]).length} classes</small></div><span>${escapeHtml(x.status||"active")}</span></div>`).join(""):'<div class="empty">No teachers added yet.</div>'}</div></section>`);
-    view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;renderWelcome();};
-    view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(renderHeadMasterDashboard);
-    view.querySelector("#newTeacher").onclick=renderCreateTeacher;
-    view.querySelector("#newClass").onclick=()=>renderCreateClass(classRows);
-  }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="retry">Retry</button>`);view.querySelector("#retry").onclick=renderHeadMasterDashboard;}
+  try {
+    const [teachersSnap, classesSnap] = await Promise.all([
+      getDocs(collection(db, "teachers")),
+      getDocs(collection(db, "classes"))
+    ]);
+    const teacherRows = teachersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const classRows = classesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    activeScreenRenderer = () => mountRoleDashboard({
+      view, role: "headmaster", language,
+      onHome: renderWelcome,
+      onLearning: () => renderLearningAndInspiration(renderHeadMasterDashboard),
+      onAddTeacher: renderCreateTeacher,
+      onCreateClass: () => renderCreateClass(classRows)
+    });
+    activeScreenRenderer();
+  } catch (error) {
+    shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="retry">Retry</button>`);
+    view.querySelector("#retry").onclick = renderHeadMasterDashboard;
+  }
 }
 async function renderCreateTeacher(){
   const classesSnap=await getDocs(collection(db,"classes"));
