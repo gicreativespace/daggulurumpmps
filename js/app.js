@@ -15,6 +15,74 @@ let currentUser = null;
 let teacherLoginId = "";
 let activeScreenRenderer = null;
 
+// A device-local convenience lock. Account authentication remains with Firebase.
+const APP_PIN_KEY = "dmb-device-app-pin-v1";
+let authFlowInProgress = false;
+let appPinUnlocked = false;
+
+async function hashAppPin(pin, salt) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),ch=>ch.charCodeAt(0)),iterations:150000,hash:"SHA-256"},material,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+async function saveAppPin(pin) {
+  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const salt = btoa(String.fromCharCode(...saltBytes));
+  const hash = await hashAppPin(pin,salt);
+  localStorage.setItem(APP_PIN_KEY,JSON.stringify({salt,hash}));
+}
+function hasAppPin() {
+  try { const value=JSON.parse(localStorage.getItem(APP_PIN_KEY)||"null"); return !!(value&&value.salt&&value.hash); }
+  catch { return false; }
+}
+async function verifyAppPin(pin) {
+  try { const saved=JSON.parse(localStorage.getItem(APP_PIN_KEY)||"null"); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
+  catch { return false; }
+}
+function renderAppPinSetup() {
+  activeScreenRenderer=null;
+  shell("", "", `<form class="form-card" id="devicePinSetup"><h2>${t("ఫోన్ App PIN సెట్ చేయండి","Set Your Phone App PIN")}</h2><p class="subtext">${t("ఈ ఫోన్‌లో App తెరిచినప్పుడు అడిగే 4 అంకెల PIN సెట్ చేయండి.","Create a 4-digit PIN required whenever this app is opened on this phone.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><button class="primary full" type="submit">${t("PIN సేవ్ చేయండి","Save App PIN")}</button><div id="formMessage"></div></form>`);
+  view.querySelector("#devicePinSetup").onsubmit=async e=>{
+    e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");
+    if(f.pin.value!==f.confirm.value){f.querySelector("#formMessage").innerHTML='<p class="error">PINs do not match.</p>';return;}
+    b.disabled=true;
+    try{await saveAppPin(f.pin.value);appPinUnlocked=true;renderWelcome();}
+    catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
+  };
+}
+function renderAppPinUnlock() {
+  activeScreenRenderer=null; appPinUnlocked=false;
+  shell("", "", `<form class="form-card" id="devicePinUnlock"><h2>${t("App PIN నమోదు చేయండి","Enter App PIN")}</h2><p class="subtext">${t("మీ ఫోన్‌లో Digital Mana Badi తెరవడానికి 4 అంకెల PIN నమోదు చేయండి.","Enter your 4-digit phone App PIN to continue.")}</p><div class="field"><label>4-digit App PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required autofocus></div><button class="primary full" type="submit">${t("తెరవండి","Unlock")}</button><div id="formMessage"></div></form>`);
+  view.querySelector("#devicePinUnlock").onsubmit=async e=>{
+    e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");b.disabled=true;
+    if(await verifyAppPin(f.pin.value)){appPinUnlocked=true;renderWelcome();}
+    else{f.querySelector("#formMessage").innerHTML='<p class="error">Incorrect App PIN. Try again.</p>';b.disabled=false;f.pin.value="";f.pin.focus();}
+  };
+}
+async function openSelectedRole(role) {
+  if(!currentUser) {
+    if(role==="headmaster")return renderHeadMasterLogin();
+    if(role==="teacher")return renderTeacherLogin();
+    if(role==="parent")return showMessage(t("తల్లిదండ్రుల నిజమైన లాగిన్ తదుపరి దశలో ప్రారంభమవుతుంది.","Parent sign-in will be enabled in the next implementation step."));
+    return;
+  }
+  try {
+    if(role==="headmaster"){
+      const snap=await getDoc(doc(db,"platformAdmins",currentUser.uid));
+      const data=snap.exists()?snap.data():{};
+      if(data.role!=="HEAD_MASTER"||data.status!=="active")throw new Error("This signed-in account is not an active Head Master.");
+      return renderHeadMasterDashboard();
+    }
+    if(role==="teacher"){
+      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      if(!mobile)throw new Error("This signed-in account is not a Teacher account.");
+      return renderTeacherDashboard(mobile);
+    }
+    if(role==="parent")return showMessage(t("తల్లిదండ్రుల లాగిన్ ఇంకా అందుబాటులో లేదు.","Parent login is not available yet."));
+  } catch(error){showMessage(escapeHtml(error.message),"error");}
+}
+
+
 function updateHeaderControls() {
   const languageButton = document.querySelector("#languageToggle");
   const themeButton = document.querySelector("#themeToggle");
@@ -82,9 +150,7 @@ function renderWelcome() {
     const role = button.dataset.role;
     if (role === "community") return showMessage(t("ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది.","This section will be available in a later phase."));
     currentRole = role;
-    if (role === "headmaster") return renderHeadMasterLogin();
-    if (role === "teacher") return renderTeacherLogin();
-    if (role === "parent") return showMessage(t("తల్లిదండ్రుల నిజమైన లాగిన్ తదుపరి దశలో ప్రారంభమవుతుంది.","Parent sign-in will be enabled in the next implementation step."));
+    return openSelectedRole(role);
   }));
 }
 
@@ -120,8 +186,10 @@ function renderAdminLogin(expectedRole) {
         throw new Error(isSuper?t("ఈ ఖాతాకు GI Super Admin అనుమతి లేదు.","This account is not an active GI Super Admin."):t("ఈ ఖాతాకు ప్రధానోపాధ్యాయుల అనుమతి లేదు.","This account is not an active Head Master."));
       }
       currentUser=credential.user;
+      if(!isSuper && !hasAppPin()) return renderAppPinSetup();
+      if(!isSuper && !appPinUnlocked) return renderAppPinUnlock();
       if(isSuper)renderSuperAdminDashboard();else renderHeadMasterDashboard();
-    }catch(error){form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;button.disabled=false;}
+    }catch(error){authFlowInProgress=false;form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;button.disabled=false;}
   });
 }
 function renderSuperAdminDashboard(){
@@ -143,13 +211,14 @@ function renderTeacherLogin() {
   view.querySelector("#teacherLogin").addEventListener("submit",async e=>{
     e.preventDefault(); const form=e.currentTarget; const button=form.querySelector("button[type=submit]"); button.disabled=true;
     try {
+      authFlowInProgress=true;
       teacherLoginId=form.mobile.value.trim();
       const result=await httpsCallable(functions,"teacherLogin")({mobile:teacherLoginId,pin:form.pin.value});
       if(result.data.requiresPinSetup) return renderTeacherPinSetup(teacherLoginId,form.pin.value);
       const {user}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
       const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
       const credential=await signInWithCustomToken(auth,result.data.customToken);
-      currentUser=credential.user; renderTeacherDashboard(teacherLoginId);
+      currentUser=credential.user; authFlowInProgress=false; if(!hasAppPin())return renderAppPinSetup(); if(!appPinUnlocked)return renderAppPinUnlock(); renderWelcome();
     } catch(error) { form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
   });
 }
@@ -234,7 +303,7 @@ function renderLearningAndInspiration(onBack){
   activeScreenRenderer();
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-onAuthStateChanged(auth,user=>{if(!user){currentUser=null;return;}currentUser=user;});
+onAuthStateChanged(auth,user=>{currentUser=user||null;if(authFlowInProgress)return;if(user){if(hasAppPin())renderAppPinUnlock();else renderAppPinSetup();}});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./service-worker.js").catch(() => {});
 }
