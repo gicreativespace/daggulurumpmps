@@ -2264,3 +2264,19 @@ body:not(.tribute-splash-active) #app > .main-view{
 .dmb-teacher-lower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 @media(max-width:800px){.dmb-teacher-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dmb-teacher-welcome{min-height:0;padding:20px;border-radius:19px}.dmb-teacher-illustration{width:70px;height:70px;flex-basis:70px;border-radius:20px;font-size:37px}.dmb-teacher-stats{grid-template-columns:1fr}.dmb-teacher-stats article{padding:13px}.dmb-teacher-lower-grid{grid-template-columns:1fr}.dmb-teacher-action{min-height:150px;padding:14px}.dmb-teacher-welcome p{font-size:12px}}
+
+
+/* Principal workspace and parent leave request preview */
+.dmb-principal-welcome{background:linear-gradient(115deg,#eaf6ed 0%,#f7fbf8 58%,#eef2ff 100%)}
+.dmb-principal-existing{display:flex;flex-direction:column;gap:16px}
+.dmb-leave-form{max-width:680px}
+.dmb-leave-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dmb-leave-status-guide{display:grid;gap:12px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.dmb-leave-status-guide h3{margin:0 0 4px;color:var(--deep);font-size:16px}
+.dmb-leave-status-guide>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dmb-leave-status-guide b{min-width:112px;padding:6px 10px;border-radius:999px;text-align:center;font-size:11px}
+.dmb-leave-status-guide b.pending{background:#fff4df;color:#8a5b0a}
+.dmb-leave-status-guide b.approved{background:#e7f5eb;color:#236b3b}
+.dmb-leave-status-guide b.rejected{background:#fdecec;color:#a12e2e}
+.dmb-leave-status-guide span{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.dmb-leave-dates{grid-template-columns:1fr}}
