@@ -39,12 +39,14 @@ Status: APPROVED DESIGN BASELINE — implementation and verification pending
 
 ## 5. E-Diary behavior
 - Teacher can submit a daily class diary only for an assigned class.
+- **LOCKED POLICY: the submitting teacher can edit their own class diary directly to correct mistakes; Head Master approval is not required.**
 - Diary fields: class, school date, teacher, subjects, topics/lesson covered, homework, important notes, optional attachment/poster metadata.
 - Head Master can view all entries, filter by class/date/teacher, and see pending classes.
 - Parents' access is not part of this Head Master implementation phase; future parent access must be restricted to their linked child/class.
-- A diary is unique per class/date/teacher submission policy; implementation must prevent accidental duplicate submissions and retain updatedAt/updatedBy for edits.
-- Teacher edit window/approval policy remains a product decision and must not be silently invented. Until decided, use a safe draft/edit workflow and do not expose destructive delete actions.
-
+- A diary is unique per class/date/teacher submission policy; implementation must prevent accidental duplicate submissions.
+- Every edit must update updatedAt and updatedByUid/updatedByName and append an audit-history entry with the changed fields and timestamp. The latest version is shown by default; authorized Head Master users can inspect history.
+- Teachers may edit only diary entries they authored and only for classes currently assigned to them. Server-side authorization must enforce this; do not trust browser-supplied teacher or class IDs.
+- Do not expose destructive delete actions. A correction should be made by editing the entry; retain prior versions in audit history.
 ## 6. Notice Board behavior
 - Head Master can create, save as draft, preview, publish, edit, archive, and view notices.
 - Fields: title, body, publish date/time, optional expiry date, audience (Teachers, Parents, Both), scope (whole school or selected classes), optional attachment/poster metadata, status (Draft, Published, Archived).
