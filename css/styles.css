@@ -2137,3 +2137,26 @@ body:not(.tribute-splash-active) #app > .main-view{
 #languageToggle{font-family:Inter,"Noto Sans Telugu","Nirmala UI",system-ui,sans-serif;letter-spacing:.01em}
 #themeToggle{font-size:22px}
 @media(max-width:520px){.top-actions{gap:6px}.top-actions .icon-button{width:40px;height:40px;border-radius:13px;font-size:19px}}
+
+
+/* Temporary role dashboard preview layout */
+.demo-feature-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap:14px;
+  margin:18px 0;
+}
+.demo-feature-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  min-height:76px;
+  padding:16px;
+  color:var(--text,var(--deep));
+  text-align:left;
+  cursor:pointer;
+}
+.demo-feature-card strong{flex:1;font-size:15px}
+.demo-feature-card:hover{transform:translateY(-2px)}
+.demo-feature-card:focus-visible{outline:3px solid var(--green);outline-offset:3px}
