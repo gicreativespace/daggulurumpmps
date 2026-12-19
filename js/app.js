@@ -1,5 +1,6 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
+import { mountRoleDashboard } from "./modules/role-dashboards.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, functions } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -86,19 +87,13 @@ function renderWelcome() {
 }
 function renderDemoDashboard(role) {
   activeScreenRenderer = () => renderDemoDashboard(role);
-  const config = {
-    headmaster: { title: t("ప్రధానోపాధ్యాయుల డాష్‌బోర్డ్","Head Master Dashboard"), subtitle: t("పాఠశాల నిర్వహణ","School administration"), items: [["＋","ఉపాధ్యాయుడిని చేర్చండి","Add Teacher"],["▦","తరగతిని సృష్టించండి","Create Classroom"],["♙","ఉపాధ్యాయుల జాబితా","Teachers List"],["▤","తరగతుల జాబితా","Classrooms List"],["✓","హాజరు పర్యవేక్షణ","Attendance Monitoring"],["✎","క్లాస్ డైరీ పర్యవేక్షణ","Class Diary Monitoring"],["▣","నోటీసుల నిర్వహణ","Notice Management"]] },
-    teacher: { title: t("ఉపాధ్యాయుల డాష్‌బోర్డ్","Teacher Dashboard"), subtitle: t("బోధన మరియు తరగతి కార్యకలాపాలు","Teaching and classroom activities"), items: [["▦","నా తరగతులు","My Classes"],["✓","రోజువారీ హాజరు","Daily Attendance"],["✎","క్లాస్ డైరీ","Class Diary"],["▣","నోటీసులు","Notices"]] },
-    parent: { title: t("తల్లిదండ్రుల డాష్‌బోర్డ్","Parent Dashboard"), subtitle: t("మీ పిల్లల పాఠశాల సమాచారం","Your child's school information"), items: [["♙","పిల్లల వివరాలు","Child Profile"],["✓","హాజరు వివరాలు","Attendance"],["✎","క్లాస్ డైరీ","Class Diary"],["▣","పాఠశాల నోటీసులు","School Notices"]] }
-  }[role];
-  if (!config) return renderWelcome();
-  const cards = config.items.map(([icon,te,en],index) => '<button type="button" class="panel demo-feature-card" data-demo-feature="' + index + '"><span class="learning-entry-icon" aria-hidden="true">' + icon + '</span><strong>' + t(te,en) + '</strong><span aria-hidden="true">›</span></button>').join("");
-  shell("", "", '<div class="dashboard-head"><div><h1>' + config.title + '</h1><p>' + config.subtitle + '</p></div><button class="secondary" id="demoHome">' + t("హోమ్","Home") + '</button></div><p class="notice">' + t("డెమో మోడ్ — ప్రస్తుతం నమూనా స్క్రీన్ మాత్రమే. లాగిన్ మరియు నిజమైన డేటా కనెక్షన్ అన్ని ఫీచర్లు పూర్తయ్యాక ప్రారంభిస్తాము.","DEMO MODE — Preview screens only. Login and live data connections will be enabled after all features are completed.") + '</p><section class="demo-feature-grid">' + cards + '</section>' + (role !== "parent" ? '<section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>' + t("అభ్యాసం & ప్రేరణ","Learning & Inspiration") + '</h2><p>' + t("అక్షరాల రాత అభ్యాసం","Letter-writing practice") + '</p></div></div><button class="primary" id="openLearning">' + t("ప్రారంభించండి","Open") + '</button></section>' : ''));
-  view.querySelector("#demoHome").onclick = renderWelcome;
-  view.querySelectorAll("[data-demo-feature]").forEach(button => button.addEventListener("click", () => { const item = config.items[Number(button.dataset.demoFeature)]; showMessage(t("ఈ ఫీచర్ డెవలప్‌మెంట్‌లో ఉంది: ","This feature is being developed: ") + t(item[1],item[2])); }));
-  const learningButton = view.querySelector("#openLearning");
-  if (learningButton) learningButton.onclick = () => renderLearningAndInspiration(() => renderDemoDashboard(role));
+  mountRoleDashboard({
+    view, role, language,
+    onHome: renderWelcome,
+    onLearning: () => renderLearningAndInspiration(() => renderDemoDashboard(role))
+  });
 }
+
 function showMessage(message, kind="notice") {
   const old = view.querySelector(".notice,.error,.success");
   if (old) old.remove();
