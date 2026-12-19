@@ -2206,3 +2206,5 @@ body:not(.tribute-splash-active) #app > .main-view{
 .dmb-inline-note{font-size:11px;color:var(--muted);line-height:1.5}
 @media(max-width:760px){.dmb-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.dmb-primary-grid,.dmb-secondary-grid{grid-template-columns:1fr}.dmb-dash-head{align-items:flex-start;flex-wrap:wrap}.dmb-dash-head>div{flex:1 1 100%}.dmb-dash-head>.secondary{margin-left:auto}.dmb-metric-card,.dmb-section{padding:15px}.dmb-demo-note{flex-direction:column;gap:3px}.dmb-nav{margin-right:-2px}.dmb-learning{align-items:flex-start;flex-wrap:wrap}.dmb-form-actions{flex-wrap:wrap}.dmb-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dmb-quick-actions{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 2px}.dmb-quick-actions button{font-size:12px;padding:10px 14px}
