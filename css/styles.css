@@ -2229,3 +2229,38 @@ body:not(.tribute-splash-active) #app > .main-view{
 .dmb-form .dmb-inline-note{padding:12px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:14px;line-height:1.6}
 .dmb-form button{min-height:48px;margin:5px 6px 5px 0;padding:10px 17px;border-radius:12px;font:inherit;font-weight:800}
 @media(max-width:600px){.dmb-head-actions{width:100%;justify-content:space-between}.dmb-dash-head{align-items:flex-start;flex-direction:column}.dmb-suri-guide{align-items:flex-start}.dmb-section-tools{width:100%;justify-content:flex-start}.dmb-language button,.dmb-auto-read{font-size:13px;padding:7px 9px}}
+
+
+/* Premium Teacher Workspace */
+.dmb-teacher-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;min-height:188px;padding:26px 30px;border:1px solid color-mix(in srgb,var(--green) 24%,var(--border));border-radius:24px;background:linear-gradient(115deg,#eaf6ed 0%,#f8fcf8 56%,#edf5ff 100%);box-shadow:var(--shadow)}
+.dmb-teacher-welcome:after{content:"";position:absolute;width:220px;height:220px;right:75px;top:-125px;border-radius:50%;background:rgba(255,255,255,.55)}
+.dmb-teacher-welcome-copy{position:relative;z-index:1;max-width:680px}
+.dmb-teacher-kicker{font-size:10px;letter-spacing:.16em;font-weight:900;color:var(--green)}
+.dmb-teacher-welcome h2{margin:10px 0 7px;color:#183e2a;font-size:clamp(23px,3.2vw,32px);line-height:1.2}
+.dmb-teacher-welcome p{max-width:520px;margin:0 0 14px;color:#52665a;font-size:14px;line-height:1.6}
+.dmb-preview-chip{display:inline-flex;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #d5e8d9;color:#53745d;font-size:9px;font-weight:900;letter-spacing:.08em}
+.dmb-teacher-illustration{position:relative;z-index:1;display:grid;place-items:center;width:112px;height:112px;flex:0 0 112px;border-radius:30px;background:rgba(255,255,255,.76);box-shadow:0 12px 30px rgba(39,85,55,.10);font-size:57px}
+.dmb-teacher-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.dmb-teacher-stats article{display:flex;align-items:center;gap:13px;min-width:0;padding:17px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.dmb-teacher-stat-icon{display:grid;place-items:center;width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:var(--surface2);font-size:21px}
+.dmb-teacher-stats article small{display:block;color:var(--muted);font-size:9px;letter-spacing:.09em;font-weight:900}
+.dmb-teacher-stats article strong{display:block;margin:3px 0;color:var(--deep);font-size:26px;line-height:1.1}
+.dmb-teacher-stats article p{margin:0;color:var(--muted);font-size:10px;line-height:1.4}
+.dmb-teacher-section-title{display:flex;align-items:end;justify-content:space-between;margin:4px 0 -5px}
+.dmb-teacher-section-title h2{margin:0;color:var(--deep);font-size:19px}
+.dmb-teacher-section-title p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.dmb-teacher-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dmb-teacher-action{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:164px;padding:17px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);text-align:left;box-shadow:var(--shadow);cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.dmb-teacher-action:hover{transform:translateY(-3px);border-color:var(--green);box-shadow:0 12px 26px rgba(27,68,43,.10)}
+.dmb-teacher-action:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.dmb-teacher-action-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;font-size:23px;font-weight:900}
+.dmb-teacher-action-icon.attendance{background:#e8f5eb;color:#237342}
+.dmb-teacher-action-icon.diary{background:#fff4df;color:#9b6814}
+.dmb-teacher-action-icon.classes{background:#eaf1ff;color:#365b9c}
+.dmb-teacher-action-icon.notices{background:#f3eefa;color:#76509b}
+.dmb-teacher-action strong{color:var(--deep);font-size:14px;line-height:1.35}
+.dmb-teacher-action small{color:var(--muted);font-size:11px;line-height:1.45}
+.dmb-teacher-arrow{position:absolute;right:15px;bottom:13px;color:var(--green);font-size:20px;font-weight:900}
+.dmb-teacher-lower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+@media(max-width:800px){.dmb-teacher-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dmb-teacher-welcome{min-height:0;padding:20px;border-radius:19px}.dmb-teacher-illustration{width:70px;height:70px;flex-basis:70px;border-radius:20px;font-size:37px}.dmb-teacher-stats{grid-template-columns:1fr}.dmb-teacher-stats article{padding:13px}.dmb-teacher-lower-grid{grid-template-columns:1fr}.dmb-teacher-action{min-height:150px;padding:14px}.dmb-teacher-welcome p{font-size:12px}}
