@@ -46,3 +46,12 @@ Status: UI preview updated; live data and functional workflows pending.
 3. Implement diary create/edit, own-entry restriction and audit history.
 4. Connect teacher-scoped notices.
 5. Test multi-class and multi-subject teachers, unauthorized class access, duplicate submissions, school-local date handling, Telugu/English, mobile/tablet/desktop and offline states.
+
+
+## Principal dashboard and parent leave requests — 2026-12-19
+- Principal dashboard now uses the premium Teacher Workspace visual language: leadership welcome panel, neutral placeholder metrics, and quick-access cards for teachers, classes, leave requests and reports.
+- Added Parent navigation entry and preview form for leave requests: linked-child selector, leave type, from/to dates and reason.
+- Added Head Master-only Leave Requests navigation and a status guide: Pending, Approved, Rejected. Rejection remarks are part of the planned live workflow.
+- The leave form validates that the end date is not earlier than the start date. It explicitly tells users that submission is preview-only and is not sent or stored.
+- Live request storage, Head Master approval/rejection actions, parent status notifications, and attendance integration are not implemented. Login bypass remains active.
+- Previously approved Welcome, Tribute Splash, role cards and existing login code are not intentionally changed.
