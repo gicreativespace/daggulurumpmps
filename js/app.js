@@ -74,10 +74,12 @@ function renderWelcome() {
       ${roleCard("headmaster","ప్రధానోపాధ్యాయులు","Head Master","sarvepalli-radhakrishnan.webp","Dr. Sarvepalli Radhakrishnan","green")}
       ${roleCard("teacher","ఉపాధ్యాయులు","Teachers","savitribai-phule.webp","Savitribai Phule","gold")}
       ${roleCard("parent","తల్లిదండ్రులు","Parent","apj-abdul-kalam-family.webp","A. P. J. Abdul Kalam family values","blue")}
-      <div class="role-theme-strip" aria-label="Leadership, Education and Family"><span>LEADERSHIP</span><span>EDUCATION</span><span>FAMILY</span></div>
+      ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
+      <div class="role-theme-strip" aria-label="Leadership, Education, Family and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>FAMILY</span><span>COMMUNITY</span></div>
     </section>`);
   view.querySelectorAll("[data-role]").forEach(button => button.addEventListener("click", () => {
     const role = button.dataset.role;
+    if (role === "community") return showMessage(t("ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది.","This section will be available in a later phase."));
     if (role === "parent") return renderParentLogin();
     currentRole = role;
     role === "headmaster" ? renderHeadMasterLogin() : renderTeacherLogin();
