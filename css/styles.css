@@ -2208,3 +2208,24 @@ body:not(.tribute-splash-active) #app > .main-view{
 @media(max-width:560px){.dmb-primary-grid,.dmb-secondary-grid{grid-template-columns:1fr}.dmb-dash-head{align-items:flex-start;flex-wrap:wrap}.dmb-dash-head>div{flex:1 1 100%}.dmb-dash-head>.secondary{margin-left:auto}.dmb-metric-card,.dmb-section{padding:15px}.dmb-demo-note{flex-direction:column;gap:3px}.dmb-nav{margin-right:-2px}.dmb-learning{align-items:flex-start;flex-wrap:wrap}.dmb-form-actions{flex-wrap:wrap}.dmb-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .dmb-quick-actions{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 2px}.dmb-quick-actions button{font-size:12px;padding:10px 14px}
+
+
+/* Parent Dashboard: accessible controls, Suri guide and child linking */
+.dmb-head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.dmb-language{display:flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.dmb-language button,.dmb-auto-read,.dmb-listen{min-height:42px;padding:8px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--deep);font:inherit;font-size:14px;font-weight:800}
+.dmb-language button.active{background:var(--deep);color:#fff}
+.dmb-auto-read{background:var(--surface2)}
+.dmb-suri-guide{display:flex;align-items:center;gap:13px;margin:15px 0;padding:15px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(110deg,#e7f4e9,#fff)}
+.dmb-suri-guide>div:nth-child(2){flex:1;min-width:0}
+.dmb-suri-guide b{color:var(--deep);font-size:17px}
+.dmb-suri-guide p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.dmb-suri-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;background:var(--deep);color:#fff;font-size:24px;font-weight:900}
+.dmb-suri-guide>button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--surface2);font-size:20px}
+.dmb-section-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dmb-listen{min-height:38px;padding:6px 10px}
+.dmb-form label{display:grid;gap:7px;margin:13px 0;color:var(--deep);font-weight:800}
+.dmb-form input,.dmb-form select,.dmb-form textarea{width:100%;min-height:50px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+.dmb-form .dmb-inline-note{padding:12px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:14px;line-height:1.6}
+.dmb-form button{min-height:48px;margin:5px 6px 5px 0;padding:10px 17px;border-radius:12px;font:inherit;font-weight:800}
+@media(max-width:600px){.dmb-head-actions{width:100%;justify-content:space-between}.dmb-dash-head{align-items:flex-start;flex-direction:column}.dmb-suri-guide{align-items:flex-start}.dmb-section-tools{width:100%;justify-content:flex-start}.dmb-language button,.dmb-auto-read{font-size:13px;padding:7px 9px}}
