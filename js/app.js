@@ -187,8 +187,8 @@ function renderAdminLogin(expectedRole) {
       }
       currentUser=credential.user;
       authFlowInProgress=false;
-      if(!isSuper && !hasAppPin()) return renderAppPinSetup();
-      if(!isSuper && !appPinUnlocked) return renderAppPinUnlock();
+      if(!hasAppPin()) return renderAppPinSetup();
+      if(!appPinUnlocked) return renderAppPinUnlock();
       if(isSuper)renderSuperAdminDashboard();else renderHeadMasterDashboard();
     }catch(error){authFlowInProgress=false;form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;button.disabled=false;}
   });
