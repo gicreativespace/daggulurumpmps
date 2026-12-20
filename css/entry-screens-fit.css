@@ -332,3 +332,101 @@
     display:flex!important;
   }
 }
+
+
+/* Mobile Welcome: one natural vertical flow; scroll only when content needs it.
+   Scoped below 701px so the approved PC layout and all other screens stay untouched. */
+@media (max-width:700px) {
+  html:has(#app .welcome-panel),
+  body:has(#app .welcome-panel) {
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) {
+    display:flex!important;
+    flex-direction:column!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+
+  #app:has(.welcome-panel) > .main-view {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    gap:0!important;
+    padding:10px 12px calc(var(--gcs-footer-height,68px) + 20px + env(safe-area-inset-bottom,0px))!important;
+    box-sizing:border-box!important;
+  }
+
+  #app:has(.welcome-panel) .welcome-panel {
+    flex:0 0 auto!important;
+    margin:0 0 5px!important;
+  }
+
+  #app:has(.welcome-panel) .role-stack {
+    flex:0 0 auto!important;
+    margin:0 auto!important;
+    grid-auto-rows:auto!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) {
+    position:relative!important;
+    flex:0 0 auto!important;
+    display:block!important;
+    width:100%!important;
+    max-width:620px!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:14px auto 4px!important;
+    padding:3px 0!important;
+    align-self:center!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head {
+    margin:0 0 5px!important;
+    font-size:10px!important;
+    line-height:1.2!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-links {
+    gap:4px!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:42px!important;
+    padding:2px 0!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg,
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img {
+    width:22px!important;
+    height:22px!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-name {
+    font-size:9px!important;
+  }
+
+  /* Keep the existing shared mobile footer fixed and visually unchanged. */
+  #app:has(.welcome-panel) > .footer {
+    position:fixed!important;
+    left:50%!important;
+    right:auto!important;
+    bottom:0!important;
+    top:auto!important;
+    transform:translateX(-50%)!important;
+    width:100%!important;
+    max-width:none!important;
+    z-index:80!important;
+  }
+}
