@@ -210,6 +210,15 @@ async function renderAppPinUnlock() {
   }).format(new Date());
   shell("", "", `
     <section class="dmb-app-lock" aria-label="Digital Mana Badi app lock">
+      <aside class="dmb-lock-desktop-visual" aria-label="School identity">
+        <img src="./assets/branding/school/school-building.jpg" alt="${t("పాఠశాల భవనం","School building")}">
+        <div>
+          <span>DIGITAL MANA BADI</span>
+          <h1>MPMP SCHOOL</h1>
+          <p>DAGGULURU · ANDHRA PRADESH</p>
+          <strong>Learn · Inspire · Motivate</strong>
+        </div>
+      </aside>
       <div class="dmb-lock-switch-row">
         <span class="dmb-lock-overline"></span>
         <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
@@ -387,6 +396,15 @@ function renderAdminLogin(expectedRole) {
   const subtitle=isSuper?t("GI Education నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your GI Super Admin account"):t("మీ పాఠశాల నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your school administrator account");
   shell("", "", `
     <section class="role-login-layout login-unified" data-role="${isSuper?"superadmin":"hm"}" aria-label="${heading}">
+      <aside class="role-login-visual login-desktop-visual" aria-label="School identity">
+        <img src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru">
+        <div class="login-visual-copy">
+          <span class="login-visual-kicker">DIGITAL MANA BADI</span>
+          <h1>MPMP SCHOOL</h1>
+          <p>DAGGULURU · ANDHRA PRADESH</p>
+          <strong>Learn · Inspire · Motivate</strong>
+        </div>
+      </aside>
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
           <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
@@ -435,6 +453,15 @@ function renderTeacherLogin() {
   activeScreenRenderer=()=>renderTeacherLogin();
   shell("", "", `
     <section class="role-login-layout login-unified" data-role="teacher" aria-label="Teacher Login">
+      <aside class="role-login-visual login-desktop-visual" aria-label="School identity">
+        <img src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru">
+        <div class="login-visual-copy">
+          <span class="login-visual-kicker">DIGITAL MANA BADI</span>
+          <h1>MPMP SCHOOL</h1>
+          <p>DAGGULURU · ANDHRA PRADESH</p>
+          <strong>Learn · Inspire · Motivate</strong>
+        </div>
+      </aside>
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
           <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
