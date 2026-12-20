@@ -3291,22 +3291,23 @@ body.has-authenticated-role #app > .main-view{
 
 
 /* Parent Linking status — scoped to the existing Head Master class register. */
-.dmb-class-details .dmb-parent-link-wrap{grid-column:1/-1;width:100%;min-width:0;margin-top:2px}
-.dmb-class-details .dmb-parent-link-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #dce8de;border-radius:11px;background:linear-gradient(110deg,#f7fbf7,#fff);color:#244c35;text-align:left;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.dmb-class-details .dmb-student-profile-pin{flex-wrap:wrap}
+.dmb-class-details .dmb-parent-link-wrap{flex:0 0 100%;grid-column:1/-1;width:100%;min-width:0;margin-top:2px}
+.dmb-class-details .dmb-parent-link-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);color:var(--deep);text-align:left;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .dmb-class-details .dmb-parent-link-toggle:hover,.dmb-class-details .dmb-parent-link-toggle:focus-visible{border-color:#9cbea4;box-shadow:0 0 0 3px rgba(36,91,61,.08);outline:none}
 .dmb-class-details .dmb-parent-link-status-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#c28b28}
 .dmb-class-details .dmb-parent-link-toggle.is-linked .dmb-parent-link-status-dot{background:#2d8a50}
 .dmb-class-details .dmb-parent-link-status-label{font-size:12px;font-weight:850}
 .dmb-class-details .dmb-parent-link-toggle.is-linked .dmb-parent-link-status-label{color:#237345}
 .dmb-class-details .dmb-parent-link-toggle.is-unlinked .dmb-parent-link-status-label{color:#8a641d}
-.dmb-class-details .dmb-parent-link-toggle-hint{margin-left:auto;color:#718177;font-size:11px;font-weight:600}
-.dmb-class-details .dmb-parent-link-chevron{width:18px;color:#52745b;font-size:17px;text-align:center}
-.dmb-class-details .dmb-parent-link-details{margin-top:7px;padding:13px;border:1px solid #e0eae2;border-radius:12px;background:#fbfdfb}
+.dmb-class-details .dmb-parent-link-toggle-hint{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
+.dmb-class-details .dmb-parent-link-chevron{width:18px;color:var(--deep);font-size:17px;text-align:center}
+.dmb-class-details .dmb-parent-link-details{margin-top:7px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 .dmb-class-details .dmb-parent-link-details[hidden]{display:none!important}
 .dmb-class-details .dmb-parent-link-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dmb-class-details .dmb-parent-link-detail-grid>div{display:grid;gap:4px;min-width:0}
-.dmb-class-details .dmb-parent-link-detail-grid small{color:#718177;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.035em}
-.dmb-class-details .dmb-parent-link-detail-grid strong{color:#244c35;font-size:13px;overflow-wrap:anywhere}
-.dmb-class-details .dmb-parent-link-empty{margin:0;color:#718177;font-size:12px;line-height:1.5}
+.dmb-class-details .dmb-parent-link-detail-grid small{color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.035em}
+.dmb-class-details .dmb-parent-link-detail-grid strong{color:var(--deep);font-size:13px;overflow-wrap:anywhere}
+.dmb-class-details .dmb-parent-link-empty{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:700px){.dmb-class-details .dmb-parent-link-detail-grid{grid-template-columns:1fr 1fr;gap:10px}.dmb-class-details .dmb-parent-link-toggle{padding:9px 10px}.dmb-class-details .dmb-parent-link-toggle-hint{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.dmb-class-details .dmb-parent-link-details{animation:dmb-parent-detail-in .16s ease-out}@keyframes dmb-parent-detail-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
