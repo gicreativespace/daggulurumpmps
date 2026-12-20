@@ -2985,3 +2985,81 @@ body.contact-popup-open{overflow:hidden}
   #app > .footer #footerSignature,
   [data-theme="dark"] #app > .footer #footerSignature{font-size:12px!important}
 }
+
+
+/* Final polish: compact premium footer, readable mobile brand, and locked tricolour bands. */
+:root{--gcs-footer-height:46px}
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  min-height:var(--gcs-footer-height)!important;
+  height:var(--gcs-footer-height)!important;
+  padding:0 14px!important;
+}
+#app > .footer #footerSignature,
+[data-theme="dark"] #app > .footer #footerSignature{
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+#app > .footer #footerInspired,
+[data-theme="dark"] #app > .footer #footerInspired{
+  font-size:9px!important;
+  line-height:1.1!important;
+}
+#app > .topbar::before,
+[data-theme="dark"] #app > .topbar::before{
+  background:linear-gradient(90deg,#df812b 0%,#ef963d 50%,#df812b 100%)!important;
+}
+#app > .topbar::after,
+[data-theme="dark"] #app > .topbar::after{
+  background:linear-gradient(90deg,#216d40 0%,#31834e 50%,#216d40 100%)!important;
+}
+#app > .topbar,
+[data-theme="dark"] #app > .topbar{
+  background:#fffefa!important;
+  color:#244c35!important;
+}
+#app > .topbar .brand-button,
+[data-theme="dark"] #app > .topbar .brand-button{color:#244c35!important}
+#app > .topbar .brand-copy strong,
+[data-theme="dark"] #app > .topbar .brand-copy strong{color:#244c35!important}
+#app > .topbar .brand-copy small,
+[data-theme="dark"] #app > .topbar .brand-copy small{color:#64786a!important}
+@media(max-width:520px){
+  #app > .topbar,
+  [data-theme="dark"] #app > .topbar{
+    height:72px!important;
+    min-height:72px!important;
+    padding:11px 12px!important;
+  }
+  #app > .topbar .brand-mark,
+  [data-theme="dark"] #app > .topbar .brand-mark{
+    width:43px!important;height:43px!important;flex:0 0 43px!important;
+  }
+  #app > .topbar .brand-copy{min-width:0!important;gap:2px!important}
+  #app > .topbar .brand-copy strong,
+  [data-theme="dark"] #app > .topbar .brand-copy strong{
+    display:block!important;
+    font-size:14px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    letter-spacing:0!important;
+  }
+  #app > .topbar .brand-copy small,
+  [data-theme="dark"] #app > .topbar .brand-copy small{
+    display:block!important;
+    font-size:10px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    letter-spacing:.025em!important;
+  }
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    min-height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    padding:0 10px env(safe-area-inset-bottom,0px)!important;
+  }
+  #app > .footer #footerSignature,
+  [data-theme="dark"] #app > .footer #footerSignature{font-size:11px!important}
+  #app > .footer #footerInspired,
+  [data-theme="dark"] #app > .footer #footerInspired{font-size:8.5px!important}
+}
