@@ -197,6 +197,7 @@ function appLockRoleQuotes(role) {
 async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
   const role=await resolveAppLockRole();
+  const parentProfile=role==="parent"?await getParentProfile().catch(()=>null):null;
   const roleName=({
     headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),
     teacher:t("ఉపాధ్యాయులు","TEACHER"),
@@ -228,7 +229,7 @@ async function renderAppPinUnlock() {
         <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
       </div>
       <header class="dmb-lock-heading">
-        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
+        <span class="dmb-lock-greeting">${appLockTimeGreeting()}${parentProfile?.parentName?" · "+escapeHtml(parentProfile.parentName):""}</span>
         <h1 class="dmb-lock-role-title">${escapeHtml(roleName)}</h1>
         <h2>${schoolName}, ${escapeHtml(village)}</h2>
         <p class="dmb-lock-location">${escapeHtml(region)}</p>
