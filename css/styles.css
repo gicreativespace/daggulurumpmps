@@ -2331,3 +2331,44 @@ body:not(.tribute-splash-active) #app > .main-view{
 .teacher-create-submit{display:flex;align-items:center;justify-content:center;gap:10px;min-height:49px;font-weight:850}
 .teacher-create-submit span{font-size:18px}
 @media(max-width:560px){.teacher-create-form{padding:18px}.teacher-create-heading{align-items:flex-start}.teacher-create-icon{width:46px;height:46px;flex-basis:46px;border-radius:14px;font-size:25px}.teacher-class-picker{grid-template-columns:1fr}.teacher-add-class{width:100%}.teacher-subject-options{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-assignment-card{padding:14px}.teacher-assignment-card-head h3{font-size:16px}}
+
+
+/* Student register: responsive PC table and mobile student cards */
+.class-create-form{max-width:1180px}
+.class-create-heading{margin-bottom:20px}
+.class-create-heading h2{margin:4px 0;color:var(--deep);font-size:clamp(23px,3vw,30px)}
+.class-setup-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:16px;border:1px solid var(--border);border-radius:17px;background:var(--surface2);margin-bottom:20px}
+.class-setup-grid .field{margin:0}
+.class-setup-grid .field label,.student-row-card label{display:block;margin:0 0 7px;color:var(--deep);font-size:11px;font-weight:850}
+.class-setup-grid input,.class-setup-grid select,.student-row-card input,.student-row-card select{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.student-register-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.student-register-toolbar h3{margin:0;color:var(--deep);font-size:18px}
+.student-register-toolbar p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.student-register-count{padding:7px 10px;border-radius:999px;background:#e8f5eb;color:#267445;font-size:10px;font-weight:900;white-space:nowrap}
+.student-register-table-head,.student-row-card{display:grid;grid-template-columns:48px minmax(120px,.95fr) minmax(150px,1.45fr) minmax(105px,.8fr) minmax(140px,1fr) minmax(145px,1fr);gap:10px;align-items:center}
+.student-register-table-head{padding:11px 12px;border:1px solid var(--border);border-radius:12px 12px 0 0;background:var(--surface2);color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.07em}
+.student-row-card{padding:13px 12px;border:1px solid var(--border);border-top:0;background:var(--surface);transition:background .15s ease}
+.student-row-card:nth-child(odd){background:color-mix(in srgb,var(--surface2) 38%,var(--surface))}
+.student-row-card:last-child{border-radius:0 0 12px 12px}
+.student-row-number{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--surface2);color:var(--deep);font-size:12px;font-weight:900}
+.student-row-id small{display:block;margin-bottom:5px;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.08em}
+.student-row-id strong{color:var(--green);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.student-row-card .student-pin-control{display:flex;align-items:center;gap:5px}
+.student-row-card .student-pin-control input,.student-pin-control input{min-width:0;flex:1}
+.student-pin-eye{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--deep);font-size:17px;cursor:pointer}
+.student-pin-state{display:block;margin-top:5px;color:var(--muted);font-size:9px}
+@media(max-width:900px){.student-register-table-head,.student-row-card{grid-template-columns:38px minmax(105px,.8fr) minmax(135px,1.2fr) minmax(95px,.7fr) minmax(125px,.9fr) minmax(130px,.9fr);gap:7px}.student-row-card{padding:10px 8px}.student-row-card input,.student-row-card select{font-size:11px;padding:8px}}
+@media(max-width:680px){
+  .class-setup-grid{grid-template-columns:1fr;gap:10px;padding:13px}
+  .student-register-table-head{display:none}
+  .student-row-card{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;margin:10px 0;border:1px solid var(--border)!important;border-radius:15px!important;background:var(--surface)!important;box-shadow:var(--shadow)}
+  .student-row-number{grid-column:1;grid-row:1}
+  .student-row-id{grid-column:2;grid-row:1;text-align:right}
+  .student-row-name{grid-column:1 / -1}
+  .student-row-gender{grid-column:1}
+  .student-row-dob{grid-column:2}
+  .student-row-pin{grid-column:1 / -1}
+  .student-row-card label{font-size:10px}
+  .student-row-card input,.student-row-card select{min-height:45px;font-size:13px}
+  .student-register-toolbar{align-items:flex-start}
+}
