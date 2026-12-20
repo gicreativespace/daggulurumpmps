@@ -2458,3 +2458,25 @@ body:not(.tribute-splash-active) #app > .main-view{
 .teacher-created-mobile small{font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:800}
 .teacher-created-mobile strong{font-size:17px;color:var(--deep)}
 @media(max-width:620px){.dmb-student-profile{align-items:flex-start;flex-wrap:wrap}.dmb-student-pin-status{margin-left:46px}.dmb-class-profile-actions{flex-direction:column}.dmb-class-profile-actions .dmb-action{width:100%}}
+
+
+/* Edit Class register uses the same responsive grid as Create Class. */
+#editClassForm.class-create-form{width:min(1180px,100%);max-width:1180px;min-width:0}
+#editClassForm .edit-class-setup{grid-template-columns:minmax(180px,260px)}
+#editClassForm .student-row-card>*{min-width:0}
+#editClassForm .student-row-name,#editClassForm .student-row-gender,#editClassForm .student-row-dob,#editClassForm .student-row-pin{min-width:0}
+#editClassForm .student-row-card input,#editClassForm .student-row-card select{width:100%;min-width:0}
+.dmb-class-details{width:min(1180px,100%);max-width:1180px}
+.dmb-student-profile-pin{align-items:center;gap:14px}
+.dmb-headmaster-pin{width:min(240px,42%);min-width:0;margin-left:auto}
+.dmb-headmaster-pin>label{display:block;margin:0 0 5px;color:var(--muted);font-size:10px;font-weight:800}
+.dmb-headmaster-pin .student-pin-control{display:flex;align-items:center;gap:5px}
+.dmb-headmaster-pin .student-pin-control input{width:100%;min-width:0;flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+.dmb-headmaster-pin .student-pin-eye{width:38px;height:38px;flex-basis:38px}
+.dmb-headmaster-pin .student-pin-state{display:block;margin-top:4px}
+.student-pin-eye:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:680px){
+ .dmb-student-profile-pin{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start}
+ .dmb-student-profile-pin .dmb-headmaster-pin{grid-column:2;width:100%;margin:0}
+ .dmb-headmaster-pin{max-width:100%}
+}
