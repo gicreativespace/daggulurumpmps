@@ -559,3 +559,102 @@
     object-position:center 43%!important;
   }
 }
+
+/* Premium PC presentation for Role Login and App Lock only.
+   Mobile layouts, shared header, footer, and application logic remain unchanged. */
+@media (min-width:761px) {
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.dmb-app-lock) {
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    height:auto!important;
+    overflow:visible!important;
+  }
+
+  #app:has(.role-login-layout) > .main-view,
+  #app:has(.dmb-app-lock) > .main-view {
+    min-height:0!important;
+    height:auto!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    justify-content:center!important;
+    align-items:center!important;
+    padding:clamp(14px,2.4vh,26px) 24px!important;
+  }
+
+  /* Role Login: spacious landscape card with a clear school image and compact form. */
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified {
+    width:min(100%,700px)!important;
+    max-width:700px!important;
+    margin:clamp(10px,1.8vh,20px) auto!important;
+    border:1px solid color-mix(in srgb,var(--green) 18%,var(--border))!important;
+    border-radius:24px!important;
+    background:var(--surface)!important;
+    box-shadow:0 18px 46px rgba(22,65,39,.11),0 2px 8px rgba(22,65,39,.04)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel {
+    padding:clamp(18px,2.5vh,27px) clamp(28px,4vw,40px)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .login-hero-image-frame {
+    height:clamp(150px,19vh,184px)!important;
+    margin:0 auto 13px!important;
+    border-radius:16px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel-heading {
+    margin-bottom:12px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .login-role-quote {
+    font-size:14px!important;
+    line-height:1.5!important;
+    margin:0 auto 7px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel-heading h2 {
+    font-size:clamp(22px,2vw,27px)!important;
+    margin:5px 0!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .form-card {
+    width:min(100%,460px)!important;
+    padding:15px 19px!important;
+    border-radius:16px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel .field {
+    margin:8px 0!important;
+  }
+
+  /* App Lock: slightly narrower, with a balanced image, inspiration and PIN panel. */
+  #app.app-shell:has(.dmb-app-lock) .dmb-app-lock {
+    width:min(100%,620px)!important;
+    max-width:620px!important;
+    max-height:none!important;
+    margin:clamp(10px,1.8vh,20px) auto!important;
+    padding:clamp(16px,2.2vh,23px) clamp(20px,3vw,30px)!important;
+    gap:clamp(8px,1.2vh,13px)!important;
+    border:1px solid color-mix(in srgb,var(--green) 18%,var(--border))!important;
+    border-radius:24px!important;
+    box-shadow:0 18px 46px rgba(22,65,39,.11),0 2px 8px rgba(22,65,39,.04)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo {
+    height:clamp(145px,18vh,178px)!important;
+    max-height:178px!important;
+    aspect-ratio:16/6.5!important;
+    border-radius:16px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-inspiration {
+    padding:10px 16px!important;
+    border-radius:15px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form {
+    width:min(100%,400px)!important;
+    padding:12px 17px!important;
+    border-radius:17px!important;
+  }
+}
+
+/* Short PC windows: preserve access to every control through normal page scrolling. */
+@media (min-width:761px) and (max-height:760px) {
+  #app:has(.role-login-layout) > .main-view,
+  #app:has(.dmb-app-lock) > .main-view {
+    justify-content:flex-start!important;
+  }
+}
+
