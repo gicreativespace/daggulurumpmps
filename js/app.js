@@ -61,7 +61,7 @@ async function restoreLastPage() {
     case "create-class": return renderCreateClass([]);
     case "learning-headmaster": return renderLearningAndInspiration(renderHeadMasterDashboard,"");
     case "learning-teacher": {
-      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      const mobile=teacherMobileForUser();
       if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
       return renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile);
     }
@@ -136,7 +136,7 @@ async function openSelectedRole(role) {
       return renderHeadMasterDashboard();
     }
     if(role==="teacher"){
-      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      const mobile=teacherMobileForUser();
       if(!mobile)throw new Error("This signed-in account is not a Teacher account.");
       return renderTeacherDashboard(mobile);
     }
