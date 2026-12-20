@@ -59,11 +59,11 @@ function readWorkbook(file, onlyClassLevel) {
       const rawRoll=row[rollIndex], roll=Number(String(rawRoll??"").trim());
       const name=String(row[nameIndex]??"").trim();
       const rawGender=String(row[genderIndex]??"").trim().toLowerCase();
-      const gender=rawGender==="male"?"Male":rawGender==="female"?"Female":rawGender==="other"?"Other":"";
+      const gender=["b","boy"].includes(rawGender)?"Boy":["g","girl"].includes(rawGender)?"Girl":"";
       const dob=dateToISO(row[dobIndex]);
       if(!Number.isInteger(roll)||roll<1||roll>999) throw new Error(sheetName+", row "+(i+1)+": Roll No must be a whole number from 1 to 999.");
       if(name.length<2||name.length>80) throw new Error(sheetName+", row "+(i+1)+": enter a student name between 2 and 80 characters.");
-      if(!gender) throw new Error(sheetName+", row "+(i+1)+": Gender must be Male, Female or Other.");
+      if(!gender) throw new Error(sheetName+", row "+(i+1)+": Gender must be B (Boy) or G (Girl).");
       if(!dob) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid. Use DD-MM-YYYY.");
       const date=new Date(dob+"T00:00:00");
       if(Number.isNaN(date.getTime())||date.getFullYear()!==Number(dob.slice(0,4))||date.getMonth()+1!==Number(dob.slice(5,7))||date.getDate()!==Number(dob.slice(8,10))||date>new Date(new Date().toDateString())) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid or in the future.");
