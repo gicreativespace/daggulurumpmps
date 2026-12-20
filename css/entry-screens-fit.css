@@ -953,3 +953,105 @@
 @media (max-width:760px) {
   .login-desktop-visual,.dmb-lock-desktop-visual {display:none!important}
 }
+
+
+/* PC viewport fit: full school photograph, wider split panels and visible
+   social ribbon without page scrolling. Mobile styles are not changed. */
+@media (min-width:761px) {
+  html:has(#app .role-login-layout),body:has(#app .role-login-layout),
+  html:has(#app .dmb-app-lock),body:has(#app .dmb-app-lock) {
+    height:100%!important;min-height:100%!important;overflow:hidden!important;
+  }
+  #app.app-shell:has(.role-login-layout),#app.app-shell:has(.dmb-app-lock) {
+    display:flex!important;flex-direction:column!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+  }
+  #app:has(.role-login-layout)>.main-view,#app:has(.dmb-app-lock)>.main-view {
+    flex:1 1 auto!important;min-height:0!important;height:auto!important;
+    overflow:hidden!important;display:flex!important;flex-direction:column!important;
+    justify-content:center!important;align-items:stretch!important;
+    gap:clamp(4px,0.8vh,9px)!important;
+    padding:clamp(7px,1vh,13px) clamp(16px,2.5vw,40px)!important;box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified,
+  #app.app-shell:has(.dmb-app-lock) .dmb-app-lock {
+    flex:1 1 auto!important;width:min(100%,1380px)!important;max-width:1380px!important;
+    min-height:0!important;height:100%!important;max-height:100%!important;
+    margin:0 auto!important;box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified {
+    grid-template-columns:minmax(0,1.16fr) minmax(400px,.84fr)!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual {
+    min-height:0!important;height:100%!important;max-height:100%!important;
+    padding:clamp(10px,1.7vw,24px)!important;justify-content:center!important;
+    background:linear-gradient(145deg,#e4eee6,#f5f9f5)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual:after,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual:after {display:none!important}
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual>img,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual>img {
+    position:relative!important;inset:auto!important;display:block!important;
+    width:100%!important;height:calc(100% - 132px)!important;min-height:0!important;
+    max-height:100%!important;object-fit:contain!important;object-position:center!important;
+    border-radius:14px!important;background:linear-gradient(135deg,#dce9df,#f6f9f6)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-copy,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual>div {
+    flex:0 0 auto!important;padding:clamp(8px,1.3vh,17px) 7px 2px!important;color:var(--deep)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-kicker,
+  #app.app-shell:has(.role-login-layout) .login-visual-copy h1,
+  #app.app-shell:has(.role-login-layout) .login-visual-copy p,
+  #app.app-shell:has(.role-login-layout) .login-visual-copy strong,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual span,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual h1,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual p,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual strong {color:var(--deep)!important}
+  #app.app-shell:has(.role-login-layout) .login-visual-copy h1,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual h1 {
+    font-size:clamp(23px,2vw,34px)!important;margin:3px 0!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel {
+    min-height:0!important;height:100%!important;overflow-y:auto!important;
+    padding:clamp(12px,2vh,25px) clamp(22px,2.8vw,42px)!important;
+    justify-content:center!important;scrollbar-width:thin!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading {margin-bottom:clamp(7px,1.2vh,13px)!important}
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .form-card {
+    padding:clamp(12px,1.6vh,19px) clamp(15px,1.8vw,22px)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-app-lock {
+    grid-template-columns:minmax(0,1.16fr) minmax(400px,.84fr)!important;
+    grid-template-rows:auto auto minmax(0,1fr)!important;
+    grid-template-areas:"visual switch" "visual inspiration" "visual form"!important;
+    align-items:center!important;gap:clamp(7px,1vh,13px) clamp(20px,2.8vw,38px)!important;
+    padding:clamp(10px,1.5vh,20px)!important;overflow:hidden!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual {grid-area:visual!important}
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-inspiration {
+    align-self:center!important;padding:clamp(8px,1.2vh,14px) 17px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form {
+    align-self:start!important;padding:clamp(12px,1.7vh,20px)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form input[name="pin"] {
+    width:100%!important;max-width:300px!important;min-height:48px!important;
+  }
+  #app:has(.role-login-layout)>.main-view>.social-ribbon:not(.compact),
+  #app:has(.dmb-app-lock)>.main-view>.social-ribbon:not(.compact) {
+    flex:0 0 auto!important;width:min(100%,780px)!important;max-width:780px!important;
+    margin:0 auto!important;padding:1px 0!important;
+  }
+  #app:has(.role-login-layout)>.main-view>.social-ribbon:not(.compact) .social-ribbon-head,
+  #app:has(.dmb-app-lock)>.main-view>.social-ribbon:not(.compact) .social-ribbon-head {margin:0 0 1px!important;font-size:8px!important}
+  #app:has(.role-login-layout)>.main-view>.social-ribbon:not(.compact) .social-ribbon-link,
+  #app:has(.dmb-app-lock)>.main-view>.social-ribbon:not(.compact) .social-ribbon-link {min-height:29px!important;padding:0!important}
+  #app:has(.role-login-layout)>.main-view>.social-ribbon:not(.compact) .social-ribbon-link svg,
+  #app:has(.dmb-app-lock)>.main-view>.social-ribbon:not(.compact) .social-ribbon-link svg {width:17px!important;height:17px!important}
+  #app:has(.role-login-layout)>.main-view>.social-ribbon:not(.compact) .social-name,
+  #app:has(.dmb-app-lock)>.main-view>.social-ribbon:not(.compact) .social-name {font-size:8px!important}
+  #app.app-shell:has(.role-login-layout)>.footer,#app.app-shell:has(.dmb-app-lock)>.footer {flex:0 0 auto!important}
+}
