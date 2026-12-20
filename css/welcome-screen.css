@@ -790,3 +790,61 @@
  }
 
 }
+
+
+/* Mobile-only entry point to the existing tribute stories. */
+.welcome-honourees-launch{
+  appearance:none;
+  display:block;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  text-align:inherit;
+  cursor:pointer;
+}
+.welcome-honourees-action{display:none}
+@media(max-width:700px){
+  .main-view:has(.welcome-panel) .welcome-honourees-launch{
+    box-sizing:border-box;
+    margin:5px auto 4px;
+    padding:8px 10px 7px;
+    border:1px solid color-mix(in srgb,var(--deep) 20%,transparent);
+    border-radius:13px;
+    background:color-mix(in srgb,var(--surface) 94%,var(--deep) 6%);
+    text-align:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .main-view:has(.welcome-panel) .welcome-honourees-launch:focus-visible{
+    outline:2px solid var(--deep);
+    outline-offset:3px;
+  }
+  .main-view:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:4px!important;
+    width:100%!important;
+    margin:0 auto!important;
+  }
+  .main-view:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees h2{
+    white-space:normal!important;
+    padding:0!important;
+    font-size:clamp(12px,3.4vw,14px)!important;
+    line-height:1.2!important;
+  }
+  .main-view:has(.welcome-panel) .welcome-honourees-action{
+    display:block;
+    margin-top:5px;
+    color:var(--deep);
+    font-size:10px;
+    font-weight:800;
+    line-height:1.2;
+  }
+  .main-view:has(.welcome-panel) .welcome-honourees-launch:active{
+    background:color-mix(in srgb,var(--surface) 86%,var(--deep) 14%);
+  }
+}
