@@ -3085,3 +3085,63 @@ html,body{
     height:13px!important;
   }
 }
+
+
+/* Godavari river footer signature with a restrained Indian tricolour accent. */
+:root{--gcs-footer-height:54px}
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  height:var(--gcs-footer-height)!important;
+  min-height:var(--gcs-footer-height)!important;
+  padding:3px 12px 4px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:1px!important;
+  background:var(--bg)!important;
+  box-shadow:none!important;
+  border:0!important;
+  color:var(--text)!important;
+}
+#app > .footer #footerSignature,
+[data-theme="dark"] #app > .footer #footerSignature{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--deep)!important;
+  font-size:12px!important;
+  line-height:1.15!important;
+  font-weight:850!important;
+  letter-spacing:.035em!important;
+}
+#app > .footer .footer-river-flow{
+  display:block!important;
+  width:min(190px,55vw)!important;
+  height:15px!important;
+  overflow:visible!important;
+  flex:none!important;
+}
+#app > .footer .footer-tricolour{
+  display:flex!important;
+  width:76px!important;
+  height:3px!important;
+  overflow:hidden!important;
+  border-radius:99px!important;
+  flex:none!important;
+  box-shadow:0 1px 3px rgba(30,60,40,.10)!important;
+}
+#app > .footer .footer-tricolour i{display:block!important;flex:1!important;height:3px!important}
+#app > .footer .footer-tricolour i:nth-child(1){background:#e68b36!important}
+#app > .footer .footer-tricolour i:nth-child(2){background:#fffefa!important;border-top:1px solid #e8e8df!important;border-bottom:1px solid #e8e8df!important}
+#app > .footer .footer-tricolour i:nth-child(3){background:#348653!important}
+@media(max-width:700px){
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    min-height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    padding:3px 10px calc(3px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #app > .footer #footerSignature{font-size:11px!important}
+  #app > .footer .footer-river-flow{width:min(170px,58vw)!important;height:14px!important}
+}
