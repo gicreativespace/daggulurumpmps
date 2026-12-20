@@ -276,12 +276,12 @@ async function startParentAccess(){
       if(!appPinUnlocked)return renderAppPinUnlock();
       return renderParentDashboard(profile);
     }
-    return renderParentRegistration();
+    return renderParentRegistration(profile);
   }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
 }
-function renderParentRegistration(){
+function renderParentRegistration(initialProfile=null){
   activeScreenRenderer=()=>renderParentRegistration();
-  mountParentRegistration({view,onBack:renderWelcome,onComplete:async()=>{
+  mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
     const profile=await getParentProfile();
     if(!hasAppPin())return renderAppPinSetup();
     markPinUnlocked();return renderParentDashboard(profile);
@@ -1014,12 +1014,22 @@ function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function routeAfterAuthReady(){
   if(!authStateResolved||!splashReady)return;
+  // Do not wait for Firestore during anonymous-session startup.
+  // Parent status is checked after the user selects Parent.
   if(currentUser?.isAnonymous&&!hasAppPin()){
-    getParentProfile().then(profile=>{if(profile.registered){currentRole="parent";renderAppPinSetup();}else renderWelcome();}).catch(()=>renderWelcome());
+    renderWelcome();
     return;
   }
   if(currentUser){
-    if(hasPinSession()){appPinUnlocked=true;restoreLastPage();}
+    if(hasPinSession()){
+      appPinUnlocked=true;
+      restoreLastPage().catch(error=>{
+        console.error("Unable to restore the previous Digital Mana Badi screen:",error);
+        try{sessionStorage.removeItem(PIN_SESSION_KEY);}catch{}
+        appPinUnlocked=false;
+        renderWelcome();
+      });
+    }
     else if(hasAppPin())renderAppPinUnlock();
     else renderAppPinSetup();
   } else renderWelcome();
