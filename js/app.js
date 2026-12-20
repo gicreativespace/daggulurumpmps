@@ -124,6 +124,7 @@ function renderAppPinUnlock() {
   };
 }
 async function openAuthenticatedRoleDashboard() {
+  if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
   if(currentRole==="parent") return showMessage(t("తల్లిదండ్రుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Parent dashboard will be available in a later phase."));
@@ -191,7 +192,7 @@ document.querySelector("#themeToggle").addEventListener("click", () => {
   updateHeaderControls();
 });
 updateHeaderControls();
-document.querySelector("#homeLink").addEventListener("click", e => { e.preventDefault(); renderWelcome(); });
+document.querySelector("#homeLink").addEventListener("click", e => { e.preventDefault(); if(currentUser) switchRoleSelection(); else renderWelcome(); });
 
 function shell(title, subtitle, body) {
   view.innerHTML = body;
