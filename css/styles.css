@@ -2943,3 +2943,45 @@ body.contact-popup-open{overflow:hidden}
   #app > .topbar .brand-copy strong{font-size:13px!important}
   #app > .topbar .brand-copy small{font-size:9px!important}
 }
+
+
+
+/* Final premium full-screen green footer ribbon — fixed brand colours in both themes. */
+:root{--gcs-footer-height:58px}
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  width:100vw!important;
+  max-width:none!important;
+  min-height:var(--gcs-footer-height)!important;
+  height:var(--gcs-footer-height)!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:0!important;
+  background:linear-gradient(110deg,#216b3d 0%,#287b48 48%,#216b3d 100%)!important;
+  box-shadow:0 -5px 22px rgba(24,91,49,.16)!important;
+  color:#fff!important;
+}
+#app > .footer #footerSignature,
+[data-theme="dark"] #app > .footer #footerSignature{
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:850!important;
+  letter-spacing:.035em!important;
+}
+#app > .footer #footerInspired,
+[data-theme="dark"] #app > .footer #footerInspired{
+  color:#dcefe1!important;
+}
+#app > .footer:hover #footerSignature,
+[data-theme="dark"] #app > .footer:hover #footerSignature{color:#fff!important}
+@media(max-width:700px){
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    width:100vw!important;
+    min-height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    padding:0 12px env(safe-area-inset-bottom,0px)!important;
+  }
+  #app > .footer #footerSignature,
+  [data-theme="dark"] #app > .footer #footerSignature{font-size:12px!important}
+}
