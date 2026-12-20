@@ -109,7 +109,7 @@ function renderAppPinSetup() {
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");
     if(f.pin.value!==f.confirm.value){f.querySelector("#formMessage").innerHTML='<p class="error">PINs do not match.</p>';return;}
     b.disabled=true;
-    try{await saveAppPin(f.pin.value);markPinUnlocked();renderWelcome();}
+    try{await saveAppPin(f.pin.value);markPinUnlocked();renderTeacherDashboard(mobile);}
     catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
@@ -283,10 +283,10 @@ function renderTeacherLogin() {
       const firebasePassword=enteredPin.length===6?enteredPin:makeTeacherPassword(teacherLoginId,enteredPin);
       const credential=await signInWithEmailAndPassword(auth,makeTeacherEmail(teacherLoginId),firebasePassword);
       const teacherSnap=await getDoc(doc(db,"teachers",teacherLoginId));
-      if(!teacherSnap.exists() || teacherSnap.data().uid!==credential.user.uid){await signOut(auth);throw new Error("Teacher account is not registered. Contact the Head Master.");}
+      if(!teacherSnap.exists() || teacherSnap.data().uid!==credential.user.uid || teacherSnap.data().status!=="active"){await signOut(auth);throw new Error("Teacher account is not active. Contact the Head Master.");}
       currentUser=credential.user; authFlowInProgress=false;
       if(enteredPin.length===6)return renderTeacherPinSetup(teacherLoginId);
-      await saveAppPin(enteredPin);markPinUnlocked();renderWelcome();
+      await saveAppPin(enteredPin);markPinUnlocked();renderTeacherDashboard(teacherLoginId);
     } catch(error) { authFlowInProgress=false; form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
   });
 }
@@ -413,16 +413,25 @@ async function renderEditTeacher(teacher){
 }
 async function renderEditClass(cls){
   rememberPage("headmaster-dashboard");
-  const students=cls.students||[];
-  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="editClassForm"><h2>Edit '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">Update student details and save the class register.</p><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" value="'+students.length+'" required></div><div id="editStudentRows">'+students.map((st,i)=>'<article class="student-row-card"><div class="student-row-number">'+String(i+1).padStart(2,"0")+'</div><div class="field"><label>Student Name</label><input name="studentName" value="'+escapeHtml(st.name)+'" required></div><div class="field"><label>Gender</label><select name="studentGender"><option value="Male" '+(st.gender==="Male"?"selected":"")+'>Male</option><option value="Female" '+(st.gender==="Female"?"selected":"")+'>Female</option><option value="Other" '+(st.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="field"><label>Date of Birth</label><input name="studentDob" type="date" value="'+escapeHtml(st.dob)+'" required></div></article>').join("")+'</div><button class="primary full" type="submit">Save Class Changes</button><div id="formMessage"></div></form>');
+  const original=cls.students||[];
+  const pad2=n=>String(n).padStart(2,"0");
+  const makeRows=(count,values=original)=>Array.from({length:count},(_,i)=>{const st=values[i]||{};return '<article class="student-row-card"><div class="student-row-number">'+pad2(i+1)+'</div><div class="student-row-id"><small>STUDENT ID</small><strong>'+(st.studentId||String(cls.academicYearStart||new Date().getFullYear())+pad2(cls.classLevel||1)+pad2(i+1))+'</strong></div><div class="field"><label>Student Name</label><input name="studentName" value="'+escapeHtml(st.name||"")+'" required></div><div class="field"><label>Gender</label><select name="studentGender"><option value="">Select</option><option value="Male" '+(st.gender==="Male"?"selected":"")+'>Male</option><option value="Female" '+(st.gender==="Female"?"selected":"")+'>Female</option><option value="Other" '+(st.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="field"><label>Date of Birth</label><input name="studentDob" type="date" value="'+escapeHtml(st.dob||"")+'" required></div></article>';}).join("");
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="editClassForm"><h2>Edit '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">Update the class register and student details.</p><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" value="'+original.length+'" required></div><div id="editStudentRows">'+makeRows(original.length)+'</div><button class="primary full" type="submit">Save Class Changes</button><div id="formMessage"></div></form>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
-  const f=view.querySelector("#editClassForm");
+  const f=view.querySelector("#editClassForm"),host=f.querySelector("#editStudentRows");
+  f.elements.strength.onchange=()=>{const count=Math.min(99,Math.max(1,Number(f.elements.strength.value)||1));const current=[...host.querySelectorAll(".student-row-card")].map(row=>({name:row.querySelector('[name="studentName"]').value,gender:row.querySelector('[name="studentGender"]').value,dob:row.querySelector('[name="studentDob"]').value}));host.innerHTML=makeRows(count,current);};
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('button[type="submit"]'),message=f.querySelector("#formMessage");b.disabled=true;
     try{
-      const rows=[...f.querySelectorAll(".student-row-card")],strength=Number(f.elements.strength.value);
-      if(strength!==rows.length)throw new Error("To change student strength, use the class register workflow. Current edit supports existing student records.");
-      const updated=await Promise.all(rows.map(async(row,i)=>{const old=students[i],name=row.querySelector('[name="studentName"]').value.trim(),gender=row.querySelector('[name="studentGender"]').value,dob=row.querySelector('[name="studentDob"]').value;if(!name||!dob)throw new Error("Complete every student detail.");if(dob===old.dob)return {...old,name,gender};const code=makeMasterPin(dob),{securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(code);return {...old,name,gender,dob,securityCodeSalt,securityCodeHash};}));
+      const rows=[...host.querySelectorAll(".student-row-card")];
+      const updated=await Promise.all(rows.map(async(row,i)=>{
+        const old=original[i]||{},name=row.querySelector('[name="studentName"]').value.trim(),gender=row.querySelector('[name="studentGender"]').value,dob=row.querySelector('[name="studentDob"]').value;
+        if(name.length<2||!dob||!["Male","Female","Other"].includes(gender))throw new Error("Complete every student name, gender and date of birth.");
+        const studentId=old.studentId||String(cls.academicYearStart||new Date().getFullYear())+pad2(cls.classLevel||1)+pad2(i+1);
+        if(old.dob===dob&&old.securityCodeHash)return {...old,rollNumber:i+1,studentId,name,gender,dob};
+        const code=makeMasterPin(dob),{securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(code);
+        return {rollNumber:i+1,studentId,name,gender,dob,securityCodeSalt,securityCodeHash};
+      }));
       await updateDoc(doc(db,"classes",cls.id),{students:updated,strength:updated.length,updatedAt:serverTimestamp()});
       renderHeadMasterDashboard();
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
