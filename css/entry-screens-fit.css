@@ -228,3 +228,107 @@
     overflow:visible!important;
   }
 }
+
+
+/* Desktop Welcome fit: natural page scroll keeps the complete footer reachable.
+   The four portrait cards remain full-height; photos fill their tiles cleanly. */
+@media (min-width:761px) {
+  html:has(#app .welcome-panel),
+  body:has(#app .welcome-panel) {
+    min-height:100%!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) {
+    display:flex!important;
+    flex-direction:column!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+
+  #app:has(.welcome-panel) > .main-view {
+    flex:0 0 auto!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:visible!important;
+    justify-content:flex-start!important;
+    gap:clamp(4px,.7vh,8px)!important;
+    padding:clamp(5px,.8vh,9px) 18px 8px!important;
+  }
+
+  /* Slightly reduce the tall school/tribute heading stack. */
+  #app:has(.welcome-panel) .welcome-honourees h2,
+  #app:has(.welcome-panel) .welcome-panel h1,
+  #app:has(.welcome-panel) .welcome-school strong {
+    font-size:clamp(13px,1.8vh,16px)!important;
+    line-height:1.16!important;
+  }
+  #app:has(.welcome-panel) .welcome-school span {
+    font-size:clamp(11px,1.45vh,13px)!important;
+    line-height:1.15!important;
+  }
+  #app:has(.welcome-panel) .welcome-motto {
+    font-size:clamp(13px,1.8vh,16px)!important;
+    line-height:1.18!important;
+    margin:2px auto 0!important;
+  }
+  #app:has(.welcome-panel) .welcome-panel {
+    margin:0 0 2px!important;
+  }
+
+  #app:has(.welcome-panel) .role-stack {
+    width:min(100%,1180px)!important;
+    gap:clamp(9px,1.1vw,15px)!important;
+  }
+  #app:has(.welcome-panel) .role-card.role-tile {
+    aspect-ratio:3/4!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:hidden!important;
+  }
+  #app:has(.welcome-panel) .role-tile .role-photo {
+    object-fit:cover!important;
+    object-position:center 24%!important;
+    width:100%!important;
+    height:100%!important;
+  }
+  #app:has(.welcome-panel) .role-tile:hover .role-photo {
+    transform:scale(1.025)!important;
+  }
+
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) {
+    flex:0 0 auto!important;
+    min-height:0!important;
+    width:min(100%,660px)!important;
+    margin:clamp(5px,.8vh,9px) auto 0!important;
+    padding:3px 0!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head {
+    font-size:9px!important;
+    margin:0 0 3px!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:34px!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img {
+    width:23px!important;
+    height:23px!important;
+  }
+
+  #app:has(.welcome-panel) > .footer {
+    position:static!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:760px!important;
+    min-height:70px!important;
+    height:auto!important;
+    margin:0 auto!important;
+    padding:6px 14px!important;
+    visibility:visible!important;
+    display:flex!important;
+  }
+}
