@@ -135,7 +135,7 @@ exports.parentLinkStudent = onCall({region:REGION,maxInstances:10},async request
   const parentName=String(request.data?.parentName||"").trim().slice(0,80);
   const relation=String(request.data?.relation||"").trim().slice(0,40);
   if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99||
-     !/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||!/^[0-9]{6}$/.test(schoolPin)||
+     !/^\d{4}-\d{2}-\d{2}$/.test(dob)||!/^[0-9]{6}$/.test(schoolPin)||
      parentName.length<2||!relation) throw new HttpsError("invalid-argument","Complete all parent and student details.");
   const classRef=db.collection("classes").doc("class-"+level),parentRef=db.collection("parents").doc(uid);
   let linkedStudent;
@@ -176,7 +176,7 @@ exports.parentGetProfile = onCall({region:REGION,maxInstances:10},async request=
 exports.parentVerifyStudentDob = onCall({region:REGION,maxInstances:10},async request=>{
   if(!request.auth?.uid) throw new HttpsError("unauthenticated","Parent device session required.");
   const level=Number(request.data?.classLevel),roll=Number(request.data?.rollNumber),dob=String(request.data?.dob||"");
-  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob))
+  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99||!/^\d{4}-\d{2}-\d{2}$/.test(dob))
     throw new HttpsError("invalid-argument","Enter a valid date of birth.");
   const snap=await db.collection("classes").doc("class-"+level).get();
   const student=(snap.exists?snap.data().students||[]:[]).find(s=>Number(s.rollNumber)===roll);
