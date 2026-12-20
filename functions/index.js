@@ -83,7 +83,7 @@ exports.createClass = onCall({region:REGION,maxInstances:5},async request=>{
     const year=m[1],month=m[2],day=m[3],date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
     if(date.getUTCFullYear()!==Number(year)||date.getUTCMonth()!==Number(month)-1||date.getUTCDate()!==Number(day)||date.getTime()>Date.now()) throw new HttpsError("invalid-argument","Enter a valid student date of birth.");
     const securityCode=String(919720-Number(day+month+year.slice(-2)));
-    if(!/^\\d{6}$/.test(securityCode)||String(s?.securityCode||"")!==securityCode) throw new HttpsError("invalid-argument","Student security code does not match the DOB formula.");
+    if(!/^\d{6}$/.test(securityCode)||String(s?.securityCode||"")!==securityCode) throw new HttpsError("invalid-argument","Student security code does not match the DOB formula.");
     const hashed=makePinHash(securityCode);
     return {rollNumber:i+1,name,dob,securityCodeSalt:hashed.salt,securityCodeHash:hashed.hash,_displayCode:securityCode};
   });
