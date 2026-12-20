@@ -3145,3 +3145,23 @@ html,body{
   #app > .footer #footerSignature{font-size:11px!important}
   #app > .footer .footer-river-flow{width:min(170px,58vw)!important;height:14px!important}
 }
+
+
+/* Compact signature footer: remove river-wave styling, retain only the tricolour accent. */
+:root{--gcs-footer-height:46px}
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  height:var(--gcs-footer-height)!important;
+  min-height:var(--gcs-footer-height)!important;
+  padding:2px 12px!important;
+  gap:3px!important;
+}
+#app > .footer .footer-tricolour{width:76px!important;height:3px!important}
+@media(max-width:700px){
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    min-height:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important;
+    padding:2px 10px env(safe-area-inset-bottom,0px)!important;
+  }
+}
