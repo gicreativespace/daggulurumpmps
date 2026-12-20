@@ -586,9 +586,9 @@ function normalizeParentDob(value){
   }
   raw=String(raw??"").trim();
   let year,month,day,m;
-  if((m=/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/.exec(raw))){
+  if((m=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(raw))){
     year=Number(m[1]);month=Number(m[2]);day=Number(m[3]);
-  }else if((m=/^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})$/.exec(raw))){
+  }else if((m=/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(raw))){
     day=Number(m[1]);month=Number(m[2]);year=Number(m[3]);
   }else return "";
   const check=new Date(Date.UTC(year,month-1,day));
