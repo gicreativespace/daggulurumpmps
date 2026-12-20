@@ -2670,3 +2670,78 @@ body.contact-popup-open{overflow:hidden}
   /* Do not hide the shared footer on Head Master or any other login screen. */
   #app:has(.role-login-layout[data-role="hm"]) > .footer{display:flex!important}
 }
+
+
+/* Soft Indian-tricolour inspired header — shared on desktop and mobile */
+#app > .topbar{
+  position:relative;
+  isolation:isolate;
+  width:calc(100% + 40px);
+  margin:0 -20px;
+  padding:0 20px;
+  border:0;
+  background:#fff2e5;
+  color:#315b40;
+}
+#app > .topbar::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:3px;
+  background:#edc49f;
+  pointer-events:none;
+}
+#app > .topbar .brand-button{color:#315b40}
+#app > .topbar .brand-mark{
+  background:#ffead6;
+  border-color:#f0d5bd;
+}
+#app > .topbar .brand-copy small{color:#896f58}
+#app > .topbar .language-control{
+  background:#ffead6;
+  border-color:#efd2b8;
+  color:#795333;
+}
+#app > .topbar .theme-control{
+  background:#f8dfc8;
+  border-color:#edc49f;
+  color:#795333;
+  font-size:21px;
+  font-weight:800;
+  line-height:1;
+  box-shadow:0 2px 7px rgba(129,85,43,.08);
+}
+#app > .topbar .icon-button:hover{
+  border-color:#d99d69;
+  transform:translateY(-1px);
+}
+[data-theme=dark] #app > .topbar{
+  background:#202b24;
+  color:#edf5ef;
+}
+[data-theme=dark] #app > .topbar::after{background:#a77a50}
+[data-theme=dark] #app > .topbar .brand-button{color:#edf5ef}
+[data-theme=dark] #app > .topbar .brand-mark{
+  background:#2b3b30;
+  border-color:#405447;
+}
+[data-theme=dark] #app > .topbar .brand-copy small{color:#b6c4b9}
+[data-theme=dark] #app > .topbar .language-control{
+  background:#2b3b30;
+  border-color:#465b4b;
+  color:#e8d2bc;
+}
+[data-theme=dark] #app > .topbar .theme-control{
+  background:#344238;
+  border-color:#536657;
+  color:#ffe0a8;
+}
+@media(max-width:520px){
+  #app > .topbar{
+    width:calc(100% + 28px);
+    margin:0 -14px;
+    padding:0 14px;
+  }
+}
