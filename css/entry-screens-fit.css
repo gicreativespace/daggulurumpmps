@@ -963,3 +963,212 @@
     white-space:normal!important;
   }
 }
+
+
+/* PC Welcome screen — complete viewport fit; mobile and all other screens stay unchanged. */
+@media (min-width:761px) {
+  #app.app-shell:has(.welcome-panel) {
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view {
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    justify-content:space-between!important;
+    align-items:stretch!important;
+    width:min(calc(100% - 40px),1040px)!important;
+    max-width:1040px!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:hidden!important;
+    gap:clamp(5px,1vh,10px)!important;
+    padding:clamp(5px,.9vh,10px) 8px!important;
+    box-sizing:border-box!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-panel {
+    flex:0 0 auto!important;
+    width:100%!important;
+    margin:0!important;
+    text-align:center!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-intro {
+    margin:0 0 3px!important;
+    font-size:clamp(15px,2vh,19px)!important;
+    line-height:1.15!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-block {
+    width:100%!important;
+    margin:0 auto 4px!important;
+    text-align:center!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-intro,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-context,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-thanks {
+    display:block!important;
+    margin:2px auto!important;
+    color:var(--text)!important;
+    font-size:clamp(11px,1.35vh,14px)!important;
+    font-weight:650!important;
+    line-height:1.2!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-context {
+    color:var(--deep)!important;
+    font-weight:800!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-honourees {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(10px,2vw,28px)!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:5px auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-honourees h2 {
+    min-width:0!important;
+    margin:0!important;
+    padding:0 4px!important;
+    font-size:clamp(14px,1.8vh,18px)!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-divider {
+    margin:5px auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-panel h1 {
+    margin:3px 0!important;
+    font-size:clamp(19px,2.4vh,25px)!important;
+    line-height:1.15!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-school {
+    margin:2px auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .welcome-motto {
+    margin:3px auto!important;
+    font-size:clamp(12px,1.7vh,16px)!important;
+    line-height:1.2!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .role-prompt {
+    margin:4px auto 0!important;
+    font-size:clamp(11px,1.4vh,14px)!important;
+    line-height:1.2!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .role-stack {
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,clamp(150px,18vw,248px)))!important;
+    justify-content:center!important;
+    align-items:stretch!important;
+    gap:clamp(10px,1.15vw,16px)!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0 auto!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .role-card.role-tile {
+    display:flex!important;
+    width:100%!important;
+    height:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    aspect-ratio:3/4!important;
+    padding:14px 12px!important;
+    overflow:hidden!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .role-tile .role-photo {
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center 24%!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) .role-theme-strip {
+    display:none!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) {
+    flex:0 0 auto!important;
+    width:min(100%,560px)!important;
+    min-height:0!important;
+    margin:0 auto!important;
+    padding:1px 8px!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) .social-ribbon-head {
+    margin:0 0 2px!important;
+    font-size:9px!important;
+    line-height:1.1!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) .social-ribbon-links {
+    gap:4px!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:31px!important;
+    padding:1px!important;
+    gap:1px!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) .social-ribbon-link svg {
+    width:18px!important;
+    height:18px!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .main-view > .social-ribbon:not(.compact) .social-ribbon-link .social-name {
+    font-size:8px!important;
+    line-height:1.1!important;
+  }
+
+  #app.app-shell:has(.welcome-panel) > .footer {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    flex:0 0 58px!important;
+    width:min(760px,calc(100% - 40px))!important;
+    max-width:760px!important;
+    height:58px!important;
+    min-height:58px!important;
+    margin:0 auto!important;
+    padding:3px 12px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:12px!important;
+    overflow:hidden!important;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+}
+
+/* New tribute context is desktop-only so the existing mobile welcome layout is preserved. */
+@media (max-width:760px) {
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-intro,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-context,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-thanks {
+    display:none!important;
+  }
+}
