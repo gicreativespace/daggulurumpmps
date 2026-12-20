@@ -1829,3 +1829,83 @@
     z-index:100!important;
   }
 }
+
+
+/* FINAL MOBILE ROOT SCROLL + SHARED STICKY HEADER
+   Root cause audit: the shared header was explicitly reset to position:relative
+   on mobile, while entry screens had multiple competing fixed-height/overflow
+   rules. Use one document scroll surface for Login and App Lock. */
+@media (max-width:700px) {
+  html, body {
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+  }
+
+  #app.app-shell {
+    display:flex!important;
+    flex-direction:column!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+
+  /* Shared header remains visible while the document scrolls on every screen. */
+  #app.app-shell > .topbar {
+    position:sticky!important;
+    top:0!important;
+    z-index:150!important;
+    flex:0 0 72px!important;
+    height:72px!important;
+    min-height:72px!important;
+    max-height:72px!important;
+    align-self:stretch!important;
+  }
+
+  /* Role Login and App Lock: do not create a second/nested scroll container. */
+  #app.app-shell:has(.role-login-layout) > .main-view,
+  #app.app-shell:has(.dmb-app-lock) > .main-view {
+    position:relative!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior: auto!important;
+    -webkit-overflow-scrolling:auto!important;
+    touch-action:pan-y!important;
+    padding:4px 0 calc(100px + env(safe-area-inset-bottom,0px))!important;
+  }
+
+  #app.app-shell:has(.role-login-layout) .role-login-layout,
+  #app.app-shell:has(.role-login-layout) .role-login-panel,
+  #app.app-shell:has(.dmb-app-lock) .dmb-app-lock {
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+
+  /* Keep the existing footer fixed, visible and separate from scroll gestures. */
+  #app.app-shell > .footer {
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    top:auto!important;
+    transform:none!important;
+    z-index:140!important;
+    display:flex!important;
+    visibility:visible!important;
+  }
+}
