@@ -620,6 +620,7 @@ async function renderHeadMasterDashboard() {
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"headmaster",language,teachers:teacherRows,classes:classRows,parentRequests,
+      onRefreshParentRequests:renderHeadMasterDashboard,
       onApproveParentRequest:async id=>{await reviewParentLinkRequest(id,"approved");await renderHeadMasterDashboard();},
       onRejectParentRequest:async id=>{await reviewParentLinkRequest(id,"rejected");await renderHeadMasterDashboard();},
       onHome:switchRoleSelection,onLogout:lockCurrentRole,
