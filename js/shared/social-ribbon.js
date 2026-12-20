@@ -1,4 +1,4 @@
-/* Digital Mana Badi social ribbon — original destinations and responsive placement. */
+/* Digital Mana Badi social ribbon — one responsive placement controller. */
 (() => {
   const SOCIAL_LINKS = {
     website: "https://daggulurumppschoolno1.pages.dev/",
@@ -15,64 +15,80 @@
     facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0866FF"/><path fill="#fff" d="M13.5 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.3-1.4 1.4-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8.1V13h2.4v7Z"/></svg>'
   };
   const labels = [["whatsapp","WhatsApp"],["youtube","YouTube"],["website","Website"],["instagram","Instagram"],["facebook","Facebook"]];
-  function createRibbon() {
-    const ribbon = document.createElement("aside");
-    ribbon.className = "social-ribbon";
-    ribbon.id = "socialMediaRibbon";
-    ribbon.setAttribute("aria-label", "Connect with us");
-    ribbon.innerHTML = '<button type="button" class="social-ribbon-toggle" aria-expanded="false" aria-label="Open social links"><span>‹</span></button><div class="social-ribbon-panel"><div class="social-ribbon-head">CONNECT WITH US</div><div class="social-ribbon-links"></div></div>';
-    const links = ribbon.querySelector(".social-ribbon-links");
-    labels.forEach(([key,label]) => {
-      const href = SOCIAL_LINKS[key];
-      const item = document.createElement(href ? "a" : "span");
-      item.className = "social-ribbon-link";
-      if (href) { item.href = href; item.target = "_blank"; item.rel = "noopener noreferrer"; }
-      else { item.setAttribute("aria-disabled","true"); item.title = label + " link will be added"; }
+
+  function createRibbon(){
+    const ribbon=document.createElement("aside");
+    ribbon.className="social-ribbon";
+    ribbon.id="socialMediaRibbon";
+    ribbon.setAttribute("aria-label","Connect with us");
+    ribbon.innerHTML='<button type="button" class="social-ribbon-toggle" aria-expanded="false" aria-label="Open social links"><span>‹</span></button><div class="social-ribbon-panel"><div class="social-ribbon-head">CONNECT</div><div class="social-ribbon-links"></div></div>';
+    const links=ribbon.querySelector(".social-ribbon-links");
+    labels.forEach(([key,label])=>{
+      const href=SOCIAL_LINKS[key];
+      const item=document.createElement(href?"a":"span");
+      item.className="social-ribbon-link";
+      if(href){item.href=href;item.target="_blank";item.rel="noopener noreferrer";}
+      else{item.setAttribute("aria-disabled","true");item.title=label+" link will be added";}
       item.setAttribute("aria-label",label);
-      item.innerHTML = icons[key] + '<span class="social-name"></span>';
-      item.querySelector(".social-name").textContent = label;
+      item.innerHTML=icons[key]+'<span class="social-name"></span>';
+      item.querySelector(".social-name").textContent=label;
       links.append(item);
     });
-    const toggle = ribbon.querySelector(".social-ribbon-toggle");
-    toggle.addEventListener("click", () => {
-      const expanded = ribbon.classList.toggle("is-expanded");
-      toggle.setAttribute("aria-expanded", String(expanded));
-      toggle.setAttribute("aria-label", expanded ? "Close social links" : "Open social links");
-      toggle.querySelector("span").textContent = expanded ? "›" : "‹";
+    const toggle=ribbon.querySelector(".social-ribbon-toggle");
+    toggle.addEventListener("click",()=>{
+      const expanded=ribbon.classList.toggle("is-expanded");
+      toggle.setAttribute("aria-expanded",String(expanded));
+      toggle.setAttribute("aria-label",expanded?"Close social links":"Open social links");
+      toggle.querySelector("span").textContent=expanded?"›":"‹";
     });
     return ribbon;
   }
-  function start() {
-    const view = document.getElementById("view");
-    if (!view) return;
-    const ribbon = createRibbon();
-    let placement = "";
-    const place = () => {
-      const welcome = view.querySelector(".welcome-panel");
-      const roles = view.querySelector(".role-stack");
-      const lockScreen = view.querySelector(".dmb-app-lock");
-      const roleLogin = view.querySelector(".role-login-layout");
-      if ((welcome && roles) || lockScreen || roleLogin) {
-        const isLock = Boolean(lockScreen);
-        const isLogin = !isLock && !(welcome && roles) && Boolean(roleLogin);
-        const anchor = isLock ? lockScreen : (isLogin ? roleLogin : roles);
-        const nextPlacement = isLock ? "lock" : (isLogin ? "login" : "welcome");
-        if (placement !== nextPlacement) ribbon.classList.remove("compact","is-expanded");
-        placement = nextPlacement;
+
+  function start(){
+    const view=document.getElementById("view");
+    if(!view)return;
+    const ribbon=createRibbon();
+    let lastPlacement="";
+    const place=()=>{
+      const welcome=view.querySelector(".welcome-panel");
+      const roles=view.querySelector(".role-stack");
+      const lock=view.querySelector(".dmb-app-lock");
+      const login=view.querySelector(".role-login-layout");
+      const isWelcome=Boolean(welcome&&roles);
+      const isEntry=Boolean(lock||login);
+      const isDesktop=window.matchMedia("(min-width:701px)").matches;
+
+      if(isEntry&&isDesktop){
+        lastPlacement="entry-side";
+        ribbon.classList.remove("compact","is-expanded","social-auto-hidden");
+        ribbon.classList.add("entry-side","social-auto-visible");
+        if(ribbon.parentElement!==document.body)document.body.append(ribbon);
+        return;
+      }
+
+      ribbon.classList.remove("entry-side");
+      if(isWelcome||isEntry){
+        const anchor=lock||login||(isWelcome?roles:null);
+        const nextPlacement=lock?"lock":login?"login":"welcome";
+        if(lastPlacement!==nextPlacement)ribbon.classList.remove("compact","is-expanded");
+        lastPlacement=nextPlacement;
         ribbon.classList.add("social-auto-visible");
         ribbon.classList.remove("social-auto-hidden");
-        if (ribbon.parentElement !== view || anchor.nextElementSibling !== ribbon) anchor.insertAdjacentElement("afterend",ribbon);
-      } else {
-        if (placement !== "side") ribbon.classList.remove("is-expanded");
-        placement = "side";
+        if(anchor&&(ribbon.parentElement!==view||anchor.nextElementSibling!==ribbon)){
+          anchor.insertAdjacentElement("afterend",ribbon);
+        }
+      }else{
+        lastPlacement="dashboard-side";
+        ribbon.classList.remove("entry-side","is-expanded","social-auto-visible");
         ribbon.classList.add("compact","social-auto-hidden");
-        ribbon.classList.remove("social-auto-visible");
-        if (ribbon.parentElement !== document.body) document.body.append(ribbon);
+        if(ribbon.parentElement!==document.body)document.body.append(ribbon);
       }
     };
     place();
     new MutationObserver(place).observe(view,{childList:true,subtree:false});
+    window.addEventListener("resize",place,{passive:true});
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
