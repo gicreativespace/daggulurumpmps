@@ -324,23 +324,81 @@ async function renderCreateTeacher(){
   rememberPage("create-teacher");
   const classesSnap=await getDocs(collection(db,"classes"));
   const classes=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
-  const subjectsForClass = classId => Number(String(classId).replace("class-","")) <= 2
-    ? ["Telugu","English","Maths"]
-    : ["Telugu","English","Maths","EVS"];
-  shell("", "", `<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="teacherForm"><h2>Add Teacher</h2><p class="subtext">Create teacher account and assign classes and subjects.</p><div class="field"><label>Teacher Name</label><input name="name" required maxlength="80"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label>Mobile Number</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div><div class="field"><label>Class and Subject Assignments</label>${classes.length?`<div class="check-grid">${classes.map(c=>`<label class="check-item"><input type="checkbox" name="class" value="${escapeHtml(c.id)}"> ${escapeHtml(c.className||c.id)}</label>`).join("")}</div>`:'<p class="notice">No classes are available yet. Create the class first, then return here to assign subjects.</p>'}</div><div id="subjectArea"></div><button class="primary full" type="submit" ${classes.length?"":"disabled"}>Create Teacher</button><div id="formMessage"></div></form>`);
+  const subjectsForClass=classId=>Number(String(classId).replace("class-",""))<=2?["Telugu","English","Maths"]:["Telugu","English","Maths","EVS"];
+  const assignmentsByClass=new Map();
+  const classLabel=c=>c.className||c.name||c.id;
+  const subjectAreaMarkup=()=>{
+    if(!assignmentsByClass.size)return '<div class="teacher-assignment-empty"><span>＋</span><strong>No classes added yet</strong><small>Select a class above and add it to assign subjects.</small></div>';
+    return [...assignmentsByClass.entries()].map(([classId,selectedSubjects])=>{
+      const cls=classes.find(c=>c.id===classId);
+      const label=escapeHtml(cls?classLabel(cls):classId);
+      return '<section class="teacher-assignment-card" data-assignment-class="'+escapeHtml(classId)+'"><div class="teacher-assignment-card-head"><div><span class="teacher-assignment-kicker">CLASS ASSIGNMENT</span><h3>'+label+'</h3><p>Choose the subjects this teacher will handle.</p></div><button type="button" class="teacher-remove-class" data-remove-class="'+escapeHtml(classId)+'" aria-label="Remove '+label+'">Remove</button></div><div class="teacher-subject-options">'+subjectsForClass(classId).map(subject=>'<label class="teacher-subject-option '+(selectedSubjects.has(subject)?"is-selected":"")+'"><input type="checkbox" data-assignment-subject="'+escapeHtml(classId)+'" value="'+subject+'" '+(selectedSubjects.has(subject)?"checked":"")+'><span class="teacher-subject-check" aria-hidden="true">✓</span><span>'+subject+'</span></label>').join("")+'</div><div class="teacher-assignment-foot"><span>'+selectedSubjects.size+' selected</span><small>'+subjectsForClass(classId).length+' available subjects</small></div></section>';
+    }).join("");
+  };
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card teacher-create-form" id="teacherForm"><div class="teacher-create-heading"><span class="teacher-create-icon" aria-hidden="true">＋</span><div><span class="teacher-create-kicker">SCHOOL TEAM</span><h2>Add Teacher</h2><p class="subtext">Create a teacher account and assign classes and subjects.</p></div></div><div class="teacher-form-section"><div class="teacher-form-section-title"><span>01</span><div><h3>Teacher Details</h3><p>Enter the teacher personal and contact information.</p></div></div><div class="field"><label>Teacher Name</label><input name="name" required maxlength="80" autocomplete="name" placeholder="Enter full name"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label>Mobile Number</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number"></div></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div></div><div class="teacher-form-section teacher-assignment-section"><div class="teacher-form-section-title"><span>02</span><div><h3>Class & Subject Assignment</h3><p>Add one or more classes, then tick the subjects assigned to this teacher.</p></div></div>'+(classes.length?'<div class="teacher-class-picker"><div class="field"><label for="teacherClassSelect">Choose Class</label><select id="teacherClassSelect"><option value="">Select a class to add</option>'+classes.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(classLabel(c))+'</option>').join("")+'</select></div><button type="button" class="teacher-add-class" id="addTeacherClass" disabled><span>＋</span> Add Class</button></div><div class="teacher-assignment-list" id="subjectArea">'+subjectAreaMarkup()+'</div>':'<p class="notice">No classes are available yet. Create a class first, then return here to assign subjects.</p>')+'</div><div class="teacher-assignment-summary" id="teacherAssignmentSummary"><span class="teacher-summary-icon">✓</span><span><strong id="teacherAssignmentCount">0 classes added</strong><small>At least one subject is required for every assigned class.</small></span></div><button class="primary full teacher-create-submit" type="submit" '+(classes.length?"":"disabled")+'>Create Teacher <span aria-hidden="true">→</span></button><div id="formMessage"></div></form>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   const f=view.querySelector("#teacherForm");
-  f.querySelectorAll('input[name="class"]').forEach(ch=>ch.addEventListener("change",()=>{
-    const selected=[...f.querySelectorAll('input[name="class"]:checked')];
-    view.querySelector("#subjectArea").innerHTML=selected.map(c=>`<div class="field"><label>${escapeHtml(classes.find(x=>x.id===c.value)?.className||c.value)} — Subjects</label><div class="check-grid">${subjectsForClass(c.value).map(s=>`<label class="check-item"><input type="checkbox" name="subject-${escapeHtml(c.value)}" value="${s}"> ${s}</label>`).join("")}</div></div>`).join("");
-  }));
+  const classSelect=f.querySelector("#teacherClassSelect");
+  const addClassButton=f.querySelector("#addTeacherClass");
+  const subjectArea=f.querySelector("#subjectArea");
+  const updateAssignmentUI=()=>{
+    if(subjectArea)subjectArea.innerHTML=subjectAreaMarkup();
+    const count=assignmentsByClass.size;
+    const countNode=f.querySelector("#teacherAssignmentCount");
+    if(countNode)countNode.textContent=count+" "+(count===1?"class":"classes")+" added";
+    if(classSelect){
+      const current=classSelect.value;
+      [...classSelect.options].forEach(option=>{if(option.value)option.disabled=assignmentsByClass.has(option.value);});
+      if(current&&assignmentsByClass.has(current))classSelect.value="";
+      addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);
+    }
+  };
+  if(classSelect){
+    classSelect.addEventListener("change",()=>{addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);});
+    addClassButton.addEventListener("click",()=>{
+      const classId=classSelect.value;
+      if(!classId||assignmentsByClass.has(classId))return;
+      assignmentsByClass.set(classId,new Set());
+      updateAssignmentUI();
+    });
+    subjectArea.addEventListener("change",event=>{
+      const input=event.target.closest("input[data-assignment-subject]");
+      if(!input)return;
+      const selected=assignmentsByClass.get(input.dataset.assignmentSubject);
+      if(!selected)return;
+      if(input.checked)selected.add(input.value);else selected.delete(input.value);
+      const card=input.closest(".teacher-assignment-card");
+      const count=card?.querySelector(".teacher-assignment-foot span");
+      if(count)count.textContent=selected.size+" selected";
+      input.closest(".teacher-subject-option")?.classList.toggle("is-selected",input.checked);
+    });
+    subjectArea.addEventListener("click",event=>{
+      const remove=event.target.closest("[data-remove-class]");
+      if(!remove)return;
+      assignmentsByClass.delete(remove.dataset.removeClass);
+      updateAssignmentUI();
+    });
+  }
   f.onsubmit=async e=>{
-    e.preventDefault();const b=f.querySelector("button[type=submit]")||f.querySelector("button.primary");b.disabled=true;
-    const assignments=[...f.querySelectorAll('input[name="class"]:checked')].map(c=>({classId:c.value,subjects:[...f.querySelectorAll('input[name^="subject-"]:checked')].filter(s=>s.name==='subject-'+c.value).map(s=>s.value)}));
-    if(!assignments.length||assignments.some(a=>!a.subjects.length)){f.querySelector("#formMessage").innerHTML='<p class="error">Select at least one class and one subject for each class.</p>';b.disabled=false;return;}
-    try{const fd=new FormData(f);const result=await httpsCallable(functions,"createTeacher")({name:String(fd.get("name")||"").trim(),gender:String(fd.get("gender")||""),mobile:String(fd.get("mobile")||"").replace(/\D/g,""),dob:String(fd.get("dob")||""),assignments});
-      shell("", "", `<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>${escapeHtml(result.data.mobile)}</b><br>Master PIN: <b>${escapeHtml(result.data.masterPin)}</b></div><button class="primary full" id="done">Back to dashboard</button></section>`);view.querySelector("#done").onclick=renderHeadMasterDashboard;
-    }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
+    e.preventDefault();
+    const b=f.querySelector("button[type=submit]");
+    const assignments=[...assignmentsByClass.entries()].map(([classId,subjects])=>({classId,subjects:[...subjects]}));
+    const message=f.querySelector("#formMessage");
+    if(!assignments.length||assignments.some(a=>!a.subjects.length)){
+      message.innerHTML='<p class="error">Add at least one class and select one or more subjects for every class.</p>';
+      f.querySelector(".teacher-assignment-section")?.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    b.disabled=true;
+    try{
+      const fd=new FormData(f);
+      const result=await httpsCallable(functions,"createTeacher")({name:String(fd.get("name")||"").trim(),gender:String(fd.get("gender")||""),mobile:String(fd.get("mobile")||"").replace(/\D/g,""),dob:String(fd.get("dob")||""),assignments});
+      shell("", "", '<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>'+escapeHtml(result.data.mobile)+'</b><br>Master PIN: <b>'+escapeHtml(result.data.masterPin)+'</b></div><button class="primary full" id="done">Back to dashboard</button></section>');
+      view.querySelector("#done").onclick=renderHeadMasterDashboard;
+    }catch(error){
+      message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';
+      b.disabled=false;
+    }
   };
 }
 async function renderCreateClass(existing){
