@@ -1,8 +1,7 @@
-/* Social ribbon — one shared horizontal/side placement system. */
+/* Social ribbon — shared responsive placement system. */
 .social-ribbon{
-  position:relative;z-index:25;display:block;
-  width:min(100%,620px);box-sizing:border-box;
-  margin:8px auto 10px;padding:5px 7px;
+  position:relative;z-index:25;display:block;width:min(100%,620px);
+  box-sizing:border-box;margin:8px auto 10px;padding:5px 7px;
   border:0;border-radius:0;background:transparent;box-shadow:none;
 }
 .social-ribbon-panel{width:100%;min-width:0}
@@ -19,7 +18,7 @@
 .social-ribbon-link .social-name{display:block;max-width:100%;font-size:9px;line-height:1.2;color:var(--muted);white-space:nowrap}
 .social-ribbon-toggle{display:none}
 
-/* Authenticated dashboard: existing compact side tab, intentionally tucked away. */
+/* Dashboard retains its compact, expandable side ribbon. */
 .social-ribbon.compact{
   position:fixed;right:-58px;top:52%;z-index:90;width:83px;
   display:flex;align-items:center;margin:0;padding:0;
@@ -45,30 +44,35 @@
 .social-ribbon.compact .social-name{display:none}
 .social-ribbon.compact.is-expanded{right:0}
 
-/* PC Role Login and App Lock: fixed at the right edge and always visible. */
+/* PC Role Login and App Lock: identical full-height right rail, logos only. */
 @media(min-width:761px){
   .social-ribbon.entry-side{
-    position:fixed!important;right:0!important;top:50%!important;left:auto!important;
-    z-index:95!important;display:block!important;
-    width:104px!important;max-width:104px!important;
-    margin:0!important;padding:10px 7px!important;
-    transform:translateY(-50%)!important;
-    border:1px solid rgba(47,128,80,.16)!important;
-    border-right:0!important;border-radius:15px 0 0 15px!important;
-    background:rgba(255,255,255,.94)!important;
-    box-shadow:-7px 8px 24px rgba(31,73,48,.12)!important;
-    backdrop-filter:blur(12px)!important;
-    transition:none!important;
+    position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+    z-index:95!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    width:82px!important;max-width:82px!important;height:100vh!important;height:100dvh!important;
+    margin:0!important;padding:72px 8px 26px!important;box-sizing:border-box!important;
+    transform:none!important;overflow:hidden!important;
+    border:0!important;border-left:1px solid rgba(47,128,80,.13)!important;border-radius:0!important;
+    background:rgba(255,255,255,.86)!important;
+    box-shadow:-5px 0 22px rgba(31,73,48,.08)!important;
+    backdrop-filter:blur(14px)!important;transition:none!important;
   }
-  .social-ribbon.entry-side .social-ribbon-toggle{display:none!important}
-  .social-ribbon.entry-side .social-ribbon-head{margin:0 0 7px;font-size:8px;letter-spacing:.08em}
-  .social-ribbon.entry-side .social-ribbon-links{display:flex;flex-direction:column;gap:5px}
+  .social-ribbon.entry-side .social-ribbon-panel{width:100%!important;min-width:0!important}
+  .social-ribbon.entry-side .social-ribbon-toggle,
+  .social-ribbon.entry-side .social-ribbon-head,
+  .social-ribbon.entry-side .social-name{display:none!important}
+  .social-ribbon.entry-side .social-ribbon-links{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:clamp(22px,4.2vh,42px)!important;
+  }
   .social-ribbon.entry-side .social-ribbon-link{
-    min-height:34px;flex-direction:row;justify-content:flex-start;gap:7px;
-    padding:4px 3px;border-radius:8px;
+    display:grid!important;place-items:center!important;flex:0 0 48px!important;
+    width:48px!important;height:48px!important;min-height:48px!important;
+    padding:5px!important;margin:0!important;border:0!important;border-radius:14px!important;
+    background:transparent!important;
   }
-  .social-ribbon.entry-side .social-ribbon-link svg{width:18px;height:18px}
-  .social-ribbon.entry-side .social-name{font-size:9px;white-space:normal}
+  .social-ribbon.entry-side .social-ribbon-link:hover{background:rgba(47,128,80,.08)!important}
+  .social-ribbon.entry-side .social-ribbon-link svg{width:34px!important;height:34px!important}
 }
 @media(max-width:760px){
   .social-ribbon{width:calc(100% - 10px);margin:6px auto 10px;padding:5px 6px}
