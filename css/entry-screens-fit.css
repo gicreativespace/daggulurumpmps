@@ -432,35 +432,8 @@
 }
 
 
-/* Entry-screen visual refinement: full-bleed header, school photography,
-   compact login and a better App Lock photo crop. Scoped to entry screens. */
-#app.app-shell:has(.welcome-panel) > .topbar,
-#app.app-shell:has(.role-login-layout) > .topbar,
-#app.app-shell:has(.dmb-app-lock) > .topbar{
-  width:100vw!important;
-  max-width:none!important;
-  margin-left:calc(50% - 50vw)!important;
-  margin-right:calc(50% - 50vw)!important;
-  padding-left:max(18px,calc((100vw - 1040px)/2 + 24px))!important;
-  padding-right:max(18px,calc((100vw - 1040px)/2 + 24px))!important;
-  box-sizing:border-box!important;
-}
-#app.app-shell:has(.welcome-panel) > .topbar::before,
-#app.app-shell:has(.role-login-layout) > .topbar::before,
-#app.app-shell:has(.dmb-app-lock) > .topbar::before{
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  height:13px;
-  background:linear-gradient(90deg,#e58b36,#f2a64e 50%,#e58b36);
-  pointer-events:none;
-}
-#app.app-shell:has(.welcome-panel) > .topbar::after,
-#app.app-shell:has(.role-login-layout) > .topbar::after,
-#app.app-shell:has(.dmb-app-lock) > .topbar::after{
-  height:7px!important;
-  background:#247548!important;
-}
+/* Keep the exact shared Dashboard header styling on all entry screens.
+   Header dimensions, flag bands, logo and controls are inherited from styles.css. */
 #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified{
   max-width:680px!important;
   margin:clamp(5px,1vh,10px) auto!important;
@@ -525,12 +498,6 @@
   object-position:center 43%!important;
 }
 @media(max-width:700px){
-  #app.app-shell:has(.role-login-layout) > .topbar,
-  #app.app-shell:has(.dmb-app-lock) > .topbar,
-  #app.app-shell:has(.welcome-panel) > .topbar{
-    padding-left:14px!important;
-    padding-right:14px!important;
-  }
   #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified{
     width:100%!important;
     margin:4px auto 8px!important;
@@ -561,27 +528,8 @@
 }
 
 
-/* Desktop-only full-bleed header correction.
-   The app shell was clipping the 100vw header to its centered max-width.
-   Keep mobile rules and the approved desktop content layouts unchanged. */
+/* Desktop image sizing only. Shared header remains identical to Dashboard. */
 @media (min-width:701px){
-  #app.app-shell:has(.welcome-panel),
-  #app.app-shell:has(.role-login-layout),
-  #app.app-shell:has(.dmb-app-lock){
-    overflow:visible!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .topbar,
-  #app.app-shell:has(.role-login-layout) > .topbar,
-  #app.app-shell:has(.dmb-app-lock) > .topbar{
-    position:relative!important;
-    left:50%!important;
-    width:100vw!important;
-    max-width:none!important;
-    margin:0!important;
-    transform:translateX(-50%)!important;
-    flex:0 0 82px!important;
-    box-sizing:border-box!important;
-  }
   #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified{
     width:min(100%,700px)!important;
     max-width:700px!important;
