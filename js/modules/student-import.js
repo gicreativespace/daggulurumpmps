@@ -75,17 +75,20 @@ function readWorkbook(file, onlyClassLevel) {
   if(!parsed.length) throw new Error("No student rows found. Fill the Class sheets and try again.");
   return parsed;
 }
+function makeStudentId(level,roll,existing) {
+  return String(existing?.academicYearStart||new Date().getFullYear())+pad2(level)+pad2(roll);
+}
 function validateAgainstExisting(parsed, existingByLevel) {
   const errors=[];
   for(const group of parsed) {
     const existing=existingByLevel.get(group.level);
-    const rolls=new Set((existing?.students||[]).map(s=>Number(s.rollNumber)));
-    const ids=new Set((existing?.students||[]).map(s=>String(s.studentId||"")));
+    const rolls=new Set(group.level===1?[]:(existing?.students||[]).map(s=>Number(s.rollNumber)));
+    const ids=new Set(group.level===1?[]:(existing?.students||[]).map(s=>String(s.studentId||"")));
     const incoming=new Set();
     for(const student of group.students) {
       if(rolls.has(student.rollNumber)||incoming.has(student.rollNumber)) errors.push("Class "+group.level+": Roll No "+student.rollNumber+" already exists or is repeated.");
       incoming.add(student.rollNumber);
-      const id=String(existing?.academicYearStart||new Date().getFullYear())+pad2(group.level)+pad2(student.rollNumber);
+      const id=makeStudentId(group.level,student.rollNumber,existing);
       if(ids.has(id)) errors.push("Class "+group.level+": Student ID "+id+" already exists.");
     }
   }
@@ -97,7 +100,7 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
   const title=onlyClass?"Import Students · Class "+onlyClass:"Bulk Student Import";
   const back=()=>onBack?.();
   const render=()=>{
-    view.innerHTML='<button class="back" id="importBack">← Back</button><section class="form-card dmb-import-card"><div class="dmb-import-heading"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>'+escapeHtml(title)+'</h2><p class="subtext">Upload the Digital Mana Badi Excel workbook. Existing student records will never be replaced.</p></div><div class="dmb-import-rules"><b>ADD ONLY · Existing data is protected</b><span>Only new roll numbers are added. Duplicate roll numbers stop the import.</span></div><label class="dmb-import-drop" for="studentExcelFile"><span class="dmb-import-icon">⇧</span><strong>Choose Excel Workbook</strong><small>Supported format: .xlsx or .xls</small><input id="studentExcelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label><div id="importFileName" class="dmb-import-file-name">'+(fileName?escapeHtml(fileName):"No file selected")+'</div><div id="importMessage" aria-live="polite"></div><div id="importPreview"></div><div class="dmb-import-actions"><button type="button" class="secondary" id="clearImport">Clear</button><button type="button" class="primary" id="confirmImport" disabled>Confirm Import</button></div></section>';
+    view.innerHTML='<button class="back" id="importBack">← Back</button><section class="form-card dmb-import-card"><div class="dmb-import-heading"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>'+escapeHtml(title)+'</h2><p class="subtext">Upload one workbook for Classes 1–5. Class 1 demo records will be replaced; Classes 2–5 will receive new students only.</p></div><div class="dmb-import-rules"><b>CLASS 1 · REPLACE DEMO RECORDS</b><span>Class 1 existing student list will be replaced by its Excel sheet. Classes 2–5 remain Add Only; duplicate roll numbers stop those class imports.</span></div><label class="dmb-import-drop" for="studentExcelFile"><span class="dmb-import-icon">⇧</span><strong>Choose Excel Workbook</strong><small>Supported format: .xlsx or .xls</small><input id="studentExcelFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label><div id="importFileName" class="dmb-import-file-name">'+(fileName?escapeHtml(fileName):"No file selected")+'</div><div id="importMessage" aria-live="polite"></div><div id="importPreview"></div><div class="dmb-import-actions"><button type="button" class="secondary" id="clearImport">Clear</button><button type="button" class="primary" id="confirmImport" disabled>Confirm Import</button></div></section>';
     view.querySelector("#importBack").onclick=back;
     view.querySelector("#studentExcelFile").onchange=handleFile;
     view.querySelector("#clearImport").onclick=()=>{parsed=[];fileName="";render();};
@@ -123,9 +126,9 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
         return;
       }
       const count=parsed.reduce((n,g)=>n+g.students.length,0);
-      const body=parsed.map(group=>'<section class="dmb-import-class-preview"><h3>Class '+group.level+' <span>'+group.students.length+' new students</span></h3><div class="dmb-import-table-wrap"><table><thead><tr><th>Roll</th><th>Student Name</th><th>Gender</th><th>DOB</th><th>Student ID</th><th>PIN</th></tr></thead><tbody>'+group.students.map(s=>'<tr><td>'+s.rollNumber+'</td><td>'+escapeHtml(s.name)+'</td><td>'+s.gender+'</td><td>'+s.dob.split("-").reverse().join("-")+'</td><td>'+escapeHtml(String(existingByLevel.get(group.level)?.academicYearStart||new Date().getFullYear())+pad2(group.level)+pad2(s.rollNumber))+'</td><td>Auto-generated</td></tr>').join("")+'</tbody></table></div></section>').join("");
-      view.querySelector("#importPreview").innerHTML='<div class="dmb-import-summary"><strong>'+count+' students ready to import</strong><span>'+parsed.length+' class sheet(s) · Add Only</span></div>'+body;
-      message("Validation successful. Existing students will remain unchanged.","success");
+      const body=parsed.map(group=>'<section class="dmb-import-class-preview"><h3>Class '+group.level+' <span>'+group.students.length+' new students</span></h3><div class="dmb-import-table-wrap"><table><thead><tr><th>Roll</th><th>Student Name</th><th>Gender</th><th>DOB</th><th>Student ID</th><th>PIN</th></tr></thead><tbody>'+group.students.map(s=>'<tr><td>'+s.rollNumber+'</td><td>'+escapeHtml(s.name)+'</td><td>'+s.gender+'</td><td>'+s.dob.split("-").reverse().join("-")+'</td><td>'+escapeHtml(makeStudentId(group.level,s.rollNumber,existingByLevel.get(group.level)))+'</td><td>Auto-generated</td></tr>').join("")+'</tbody></table></div></section>').join("");
+      view.querySelector("#importPreview").innerHTML='<div class="dmb-import-summary"><strong>'+count+' students ready to import</strong><span>Class 1: Replace · Classes 2–5: Add Only</span></div>'+(parsed.some(g=>g.level===1)?'<p class="dmb-import-warning">Important: all currently saved Class 1 student records will be replaced by the Class 1 sheet. This cannot be undone from this screen.</p>':'')+body;
+      message("Validation successful. Class 1 will be replaced; existing students in Classes 2–5 will remain unchanged.","success");
       view.querySelector("#confirmImport").disabled=false;
     } catch(error) {
       view.querySelector("#importFileName").textContent=fileName;
@@ -137,7 +140,7 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
   const commitImport=async()=>{
     const button=view.querySelector("#confirmImport");button.disabled=true;button.textContent="Importing…";
     try {
-      const prepared=await Promise.all(parsed.map(async group=>({level:group.level,students:await Promise.all(group.students.map(async s=>({...s,...await hashStudentSecurityCode(s.securityCode)})))})));
+      const prepared=await Promise.all(parsed.map(async group=>({level:group.level,students:await Promise.all(group.students.map(async s=>({rollNumber:s.rollNumber,studentId:makeStudentId(group.level,s.rollNumber,existingByLevel.get(group.level)),name:s.name,dob:s.dob,gender:s.gender,...await hashStudentSecurityCode(s.securityCode)})))})));
       const teacherSnap=await getDocs(collection(db,"teachers"));
       const teachers=teacherSnap.docs.map(d=>d.data());
       const refs=prepared.map(g=>({level:g.level,ref:doc(db,"classes","class-"+g.level)}));
@@ -147,14 +150,14 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
         const conflicts=[];
         for(let i=0;i<prepared.length;i++) {
           const group=prepared[i],snap=snapshots[i],old=snap.exists()?snap.data():{},existing=old.students||[];
-          const used=new Set(existing.map(s=>Number(s.rollNumber)));
+          const used=new Set(group.level===1?[]:existing.map(s=>Number(s.rollNumber)));
           for(const student of group.students) if(used.has(student.rollNumber)) conflicts.push("Class "+group.level+" Roll No "+student.rollNumber);
         }
         if(conflicts.length) throw new Error("Import stopped because these roll numbers were added after preview: "+conflicts.join(", ")+". Refresh the file preview and try again.");
         for(let i=0;i<prepared.length;i++) {
           const group=prepared[i],snap=snapshots[i],old=snap.exists()?snap.data():{},existing=old.students||[];
-          const additions=group.students.map(({securityCode,...student})=>student);
-          const combined=[...existing,...additions].sort((a,b)=>Number(a.rollNumber)-Number(b.rollNumber));
+          const additions=group.students;
+          const combined=(group.level===1?additions:[...existing,...additions]).sort((a,b)=>Number(a.rollNumber)-Number(b.rollNumber));
           if(snap.exists()) {
             tx.update(refs[i].ref,{students:combined,strength:combined.length,updatedAt:serverTimestamp()});
           } else {
