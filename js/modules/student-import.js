@@ -66,7 +66,7 @@ function readWorkbook(file, onlyClassLevel) {
       if(!gender) throw new Error(sheetName+", row "+(i+1)+": Gender must be Male, Female or Other.");
       if(!dob) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid. Use DD-MM-YYYY.");
       const date=new Date(dob+"T00:00:00");
-      if(Number.isNaN(date.getTime())||date.toISOString().slice(0,10)!==dob||date>new Date(new Date().toDateString())) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid or in the future.");
+      if(Number.isNaN(date.getTime())||date.getFullYear()!==Number(dob.slice(0,4))||date.getMonth()+1!==Number(dob.slice(5,7))||date.getDate()!==Number(dob.slice(8,10))||date>new Date(new Date().toDateString())) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid or in the future.");
       const securityCode=makeMasterPin(dob);
       students.push({rollNumber:roll,name,gender,dob,securityCode});
     }
