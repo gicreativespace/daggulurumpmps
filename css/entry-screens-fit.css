@@ -1640,3 +1640,88 @@
     overflow-y:auto!important;
   }
 }
+
+
+/* =========================================================
+   MOBILE SCROLL + WHITE FOOTER FIX
+   Scoped to mobile entry screens; desktop and app logic untouched.
+   ========================================================= */
+@media (max-width:700px) {
+  html, body {
+    min-height:100%!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Welcome uses document scrolling with its footer in normal flow. */
+  #app.app-shell:has(.welcome-panel) {
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view {
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer {
+    position:relative!important;
+    background:#fff!important;
+    border-top:1px solid #e5ece5!important;
+    box-shadow:0 -3px 14px rgba(35,75,48,.06)!important;
+  }
+
+  /* Role Login and App Lock use a reliably scrollable content viewport. */
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.dmb-app-lock) {
+    display:flex!important;
+    flex-direction:column!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.role-login-layout) > .main-view,
+  #app.app-shell:has(.dmb-app-lock) > .main-view {
+    display:block!important;
+    flex:1 1 0%!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+  }
+
+  /* Consistent white footer ribbon on all mobile screens. */
+  #app.app-shell > .footer {
+    background:#fff!important;
+    border-top:1px solid #e5ece5!important;
+    box-shadow:0 -3px 14px rgba(35,75,48,.06)!important;
+    color:#244c35!important;
+    z-index:100!important;
+  }
+  #app.app-shell > .footer #footerMessage {color:#244c35!important}
+  #app.app-shell > .footer #footerSignature {color:#718477!important}
+
+  /* Keep the social ribbon in scroll flow, above the footer. */
+  #app > .main-view > #socialMediaRibbon:not(.compact) {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    display:block!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    margin:8px auto 14px!important;
+  }
+}
