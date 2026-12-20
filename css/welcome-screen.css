@@ -848,3 +848,51 @@
     background:color-mix(in srgb,var(--surface) 86%,var(--deep) 14%);
   }
 }
+
+
+/* Desktop-only tribute stories entry point.
+   Keep the approved Welcome Screen layout and all mobile styling unchanged. */
+@media(min-width:701px){
+  #app:has(.welcome-panel) .welcome-honourees-launch{
+    box-sizing:border-box;
+    margin:7px auto 4px;
+    padding:9px 12px 8px;
+    border:1px solid color-mix(in srgb,var(--deep) 20%,transparent);
+    border-radius:13px;
+    background:color-mix(in srgb,var(--surface) 94%,var(--deep) 6%);
+    text-align:center;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .18s ease,border-color .18s ease;
+  }
+  #app:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:center;
+    gap:12px;
+    width:100%!important;
+    margin:0 auto!important;
+  }
+  #app:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees h2{
+    padding:0!important;
+    text-align:center;
+    white-space:normal;
+    line-height:1.25!important;
+  }
+  #app:has(.welcome-panel) .welcome-honourees-action{
+    display:block;
+    margin-top:7px;
+    color:var(--deep);
+    font-size:11px;
+    font-weight:800;
+    line-height:1.2;
+    text-align:center;
+  }
+  #app:has(.welcome-panel) .welcome-honourees-launch:hover{
+    border-color:color-mix(in srgb,var(--deep) 38%,transparent);
+    background:color-mix(in srgb,var(--surface) 88%,var(--deep) 12%);
+  }
+  #app:has(.welcome-panel) .welcome-honourees-launch:focus-visible{
+    outline:2px solid var(--deep);
+    outline-offset:3px;
+  }
+}
