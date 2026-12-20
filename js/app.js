@@ -565,8 +565,18 @@ async function renderTeacherDashboard(mobile){
     for(const id of classIds){
       loadingStage="class";
       loadingClassId=id;
-      const c=await getDoc(doc(db,"classes",id));
-      if(c.exists())classRows.push({id:c.id,...c.data()});
+      try {
+        const c=await getDoc(doc(db,"classes",id));
+        if(c.exists())classRows.push({id:c.id,...c.data()});
+      } catch(classError) {
+        // Teacher authentication is based on the teacher profile, not class membership.
+        // A class the teacher cannot read must not block the entire teacher dashboard.
+        if(classError.code==="permission-denied") {
+          console.warn("Skipping inaccessible teacher class:",id);
+          continue;
+        }
+        throw classError;
+      }
     }
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"teacher",language,teacher,classes:classRows,
