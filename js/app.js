@@ -386,13 +386,22 @@ function renderAdminLogin(expectedRole) {
   const heading=isSuper?t("GI సూపర్ అడ్మిన్ లాగిన్","GI Super Admin Login"):t("ప్రధానోపాధ్యాయుల లాగిన్","Head Master Login");
   const subtitle=isSuper?t("GI Education నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your GI Super Admin account"):t("మీ పాఠశాల నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your school administrator account");
   shell("", "", `
-    <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
-    <form class="form-card" id="adminLogin">
-      <h2>${heading}</h2><p class="subtext">${subtitle}</p>
-      <div class="field"><label>${t("ఇమెయిల్","Email")}</label><input name="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label>${t("పాస్‌వర్డ్","Password")}</label><input name="password" type="password" autocomplete="current-password" required></div>
-      <button class="primary full" type="submit">${t("లాగిన్","Sign in")}</button><div id="formMessage"></div>
-    </form>`);
+    <section class="role-login-layout login-unified" data-role="${isSuper?"superadmin":"hm"}" aria-label="${heading}">
+      <div class="role-login-panel">
+        <div class="role-login-panel-heading">
+          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--logo" src="./assets/branding/digital-mana-badi-logo.png" alt="Digital Mana Badi"></div>
+          <p class="login-role-quote">${t("విద్యతో ఎదుగుదాం… బాధ్యతతో ముందుకు సాగుదాం.","Learning with purpose, leading with responsibility.")}</p>
+          <h2>${heading}</h2>
+          <p class="subtext">${subtitle}</p>
+        </div>
+        <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
+        <form class="form-card" id="adminLogin">
+          <div class="field"><label>${t("ఇమెయిల్","Email")}</label><input name="email" type="email" autocomplete="username" required></div>
+          <div class="field"><label>${t("పాస్‌వర్డ్","Password")}</label><input name="password" type="password" autocomplete="current-password" required></div>
+          <button class="primary full role-login-submit" type="submit">${t("లాగిన్","Sign in")}</button><div id="formMessage"></div>
+        </form>
+      </div>
+    </section>`);
   view.querySelector("#back").onclick=renderWelcome;
   view.querySelector("#adminLogin").addEventListener("submit",async e=>{
     e.preventDefault();const form=e.currentTarget;const button=form.querySelector("button[type=submit]");button.disabled=true;
@@ -425,13 +434,22 @@ function renderSuperAdminDashboard(){
 function renderTeacherLogin() {
   activeScreenRenderer=()=>renderTeacherLogin();
   shell("", "", `
-    <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
-    <form class="form-card" id="teacherLogin">
-      <h2>${t("ఉపాధ్యాయుల లాగిన్","Teacher Login")}</h2><p class="subtext">${t("మొబైల్ నంబర్ మరియు PIN నమోదు చేయండి","Enter your mobile number and PIN")}</p>
-      <div class="field"><label>${t("మొబైల్ నంబర్","Mobile Number")}</label><input name="mobile" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required></div>
-      <div class="field"><label>PIN</label><input name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" required></div>
-      <button class="primary full" type="submit">${t("కొనసాగించండి","Continue")}</button><div id="formMessage"></div>
-    </form>`);
+    <section class="role-login-layout login-unified" data-role="teacher" aria-label="Teacher Login">
+      <div class="role-login-panel">
+        <div class="role-login-panel-heading">
+          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--logo" src="./assets/branding/digital-mana-badi-logo.png" alt="Digital Mana Badi"></div>
+          <p class="login-role-quote">${t("మీ బోధన… పిల్లల భవిష్యత్తుకు వెలుగు.","Your teaching lights the path to every child's future.")}</p>
+          <h2>${t("ఉపాధ్యాయుల లాగిన్","Teacher Login")}</h2>
+          <p class="subtext">${t("మొబైల్ నంబర్ మరియు PIN నమోదు చేయండి","Enter your mobile number and PIN")}</p>
+        </div>
+        <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
+        <form class="form-card" id="teacherLogin">
+          <div class="field"><label>${t("మొబైల్ నంబర్","Mobile Number")}</label><input name="mobile" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required></div>
+          <div class="field"><label>PIN</label><input name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" required></div>
+          <button class="primary full role-login-submit" type="submit">${t("కొనసాగించండి","Continue")}</button><div id="formMessage"></div>
+        </form>
+      </div>
+    </section>`);
   view.querySelector("#back").onclick=renderWelcome;
   view.querySelector("#teacherLogin").addEventListener("submit",async e=>{
     e.preventDefault(); const form=e.currentTarget; const button=form.querySelector("button[type=submit]"); button.disabled=true;
