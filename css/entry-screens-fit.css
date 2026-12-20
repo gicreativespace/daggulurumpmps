@@ -1963,3 +1963,178 @@
     visibility:visible!important;
   }
 }
+
+
+/* FINAL WELCOME MOBILE FIT — isolated to the Welcome screen only.
+   Preserve role-card readability, show the social ribbon and footer together.
+   Other screens and every desktop breakpoint retain their existing rules. */
+@media (max-width:700px) and (min-height:700px) {
+  html:has(#app .welcome-panel),
+  body:has(#app .welcome-panel) {
+    height:100%!important;
+    min-height:100%!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.welcome-panel) {
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .topbar {
+    flex:0 0 64px!important;
+    height:64px!important;
+    min-height:64px!important;
+    max-height:64px!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view {
+    display:flex!important;
+    flex:1 1 0%!important;
+    flex-direction:column!important;
+    justify-content:space-evenly!important;
+    align-items:stretch!important;
+    width:100%!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:hidden!important;
+    padding:5px 12px 6px!important;
+    gap:clamp(4px,.8vh,8px)!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-panel {
+    flex:0 0 auto!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch {
+    margin:3px auto!important;
+    padding:5px 7px!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees {
+    gap:2px!important;
+    margin:2px auto!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees h2 {
+    font-size:clamp(11px,3vw,13px)!important;
+    line-height:1.12!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-intro,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-context {
+    margin:1px auto!important;
+    line-height:1.12!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-divider {
+    margin:3px auto!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-panel h1 {
+    margin:2px 0!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-school,
+  #app.app-shell:has(.welcome-panel) .welcome-motto {
+    margin:2px auto!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-prompt {
+    margin:3px auto 0!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-stack {
+    display:grid!important;
+    flex:0 0 auto!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,clamp(112px,16.2vh,145px)) auto!important;
+    gap:7px!important;
+    width:100%!important;
+    max-width:520px!important;
+    margin:0 auto!important;
+    align-content:center!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-card.role-tile {
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    aspect-ratio:auto!important;
+    padding:10px!important;
+    border-radius:14px!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-tile .role-copy {
+    left:10px!important;
+    right:23px!important;
+    bottom:9px!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-tile .role-copy strong,
+  #app.app-shell:has(.welcome-panel) .role-tile[data-role="community"] .role-copy strong {
+    font-size:clamp(12px,3.15vw,15px)!important;
+    line-height:1.2!important;
+  }
+  #app.app-shell:has(.welcome-panel) .role-theme-strip {
+    display:grid!important;
+    grid-column:1/-1!important;
+    gap:2px!important;
+    padding-top:1px!important;
+    font-size:clamp(6.5px,1.65vw,8px)!important;
+    letter-spacing:0!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    display:block!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:520px!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:4px 6px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-head {
+    margin:0 0 3px!important;
+    font-size:9px!important;
+    line-height:1.1!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-links {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    justify-content:space-around!important;
+    gap:2px!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link {
+    min-width:0!important;
+    min-height:28px!important;
+    padding:1px!important;
+    gap:1px!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link svg {
+    width:17px!important;
+    height:17px!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link .social-name {
+    font-size:7.5px!important;
+    line-height:1.05!important;
+    white-space:nowrap!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    flex:0 0 54px!important;
+    width:100%!important;
+    height:54px!important;
+    min-height:54px!important;
+    max-height:54px!important;
+    margin:0!important;
+    padding:2px 10px!important;
+    overflow:hidden!important;
+  }
+}
+
+/* On short phones, keep the established document-scroll fallback rather than
+   compressing the welcome text or role cards below readable sizes. */
