@@ -1,6 +1,7 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard } from "./modules/role-dashboards.js";
+import { mountStudentImport } from "./modules/student-import.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -362,7 +363,7 @@ async function renderHeadMasterDashboard() {
       view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
       onHome:switchRoleSelection,onLogout:lockCurrentRole,
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
-      onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),
+      onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),onBulkImport:()=>renderStudentImport(null),
       onEditTeacher:id=>{const row=teacherRows.find(x=>x.id===id);if(row)renderEditTeacher(row);},
       onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);},onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);},onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);}
     });
@@ -475,6 +476,10 @@ async function renderEditTeacher(teacher){
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
+function renderStudentImport(classLevel=null,returnTo=renderHeadMasterDashboard){
+  return mountStudentImport({view,db,currentUser,classLevel,onBack:returnTo});
+}
+
 function renderClassDetails(cls){
   rememberPage("headmaster-dashboard");
   const students=cls.students||[];
@@ -482,9 +487,10 @@ function renderClassDetails(cls){
     const pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
     return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div></div></article>';
   }).join("");
-  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note"></p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
+  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note"></p><button class="secondary full" id="importClassStudents">⇧ Import Students from Excel</button><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
+  view.querySelector("#importClassStudents").onclick=()=>renderStudentImport(cls.classLevel||Number(String(cls.id).replace("class-","")),()=>renderClassDetails(cls));
   view.querySelectorAll("[data-student-detail-pin]").forEach(button=>button.addEventListener("click",()=>{
     const pin=button.parentElement.querySelector("input"),reveal=pin.type==="password";
     pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
