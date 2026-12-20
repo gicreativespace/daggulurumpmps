@@ -8,20 +8,21 @@ service cloud.firestore {
         && get(adminDoc()).data.role == "HEAD_MASTER"
         && get(adminDoc()).data.status == "active";
     }
-    function isTeacher() { return signedIn() && request.auth.token.loginRole == "teacher"; }
     match /platformAdmins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
     }
     match /teachers/{mobile} {
-      allow get: if isHeadMaster() || (isTeacher() && request.auth.token.loginId == mobile);
+      allow get: if isHeadMaster() || (signedIn() && resource.data.uid == request.auth.uid);
       allow list: if isHeadMaster();
-      allow write: if false;
+      allow create, update, delete: if isHeadMaster();
     }
     match /classes/{classId} {
-      allow get, list: if isHeadMaster() || (isTeacher() && request.auth.uid in resource.data.teacherUids);
-      allow write: if false;
+      allow get, list: if isHeadMaster() || (signedIn() && request.auth.uid in resource.data.teacherUids);
+      allow create, update, delete: if isHeadMaster();
     }
-    match /{document=**} { allow read, write: if false; }
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
