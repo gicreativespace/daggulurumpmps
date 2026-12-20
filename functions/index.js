@@ -116,3 +116,59 @@ exports.setTeacherPin = onCall({region:REGION,maxInstances:10},async request=>{
   await ref.update({pinSalt:hashed.salt,pinHash:hashed.hash,mustChangePin:false,pinUpdatedAt:admin.firestore.FieldValue.serverTimestamp()});
   return {customToken:await auth.createCustomToken(snap.data().uid,{loginRole:"teacher",loginId:mobile})};
 });
+
+exports.parentPreviewStudent = onCall({region:REGION,maxInstances:10},async request=>{
+  if(!request.auth?.uid) throw new HttpsError("unauthenticated","Parent device session required.");
+  const level=Number(request.data?.classLevel),roll=Number(request.data?.rollNumber);
+  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99)
+    throw new HttpsError("invalid-argument","Choose a valid class and roll number.");
+  const snap=await db.collection("classes").doc("class-"+level).get();
+  const student=(snap.exists?snap.data().students||[]:[]).find(s=>Number(s.rollNumber)===roll);
+  if(!student) throw new HttpsError("not-found","Student record was not found. Check the class and roll number.");
+  return {studentName:String(student.name||"")};
+});
+exports.parentLinkStudent = onCall({region:REGION,maxInstances:10},async request=>{
+  const uid=request.auth?.uid;
+  if(!uid) throw new HttpsError("unauthenticated","Parent device session required.");
+  const level=Number(request.data?.classLevel),roll=Number(request.data?.rollNumber);
+  const dob=String(request.data?.dob||""),schoolPin=String(request.data?.schoolPin||"");
+  const parentName=String(request.data?.parentName||"").trim().slice(0,80);
+  const relation=String(request.data?.relation||"").trim().slice(0,40);
+  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99||
+     !/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||!/^[0-9]{6}$/.test(schoolPin)||
+     parentName.length<2||!relation) throw new HttpsError("invalid-argument","Complete all parent and student details.");
+  const classRef=db.collection("classes").doc("class-"+level),parentRef=db.collection("parents").doc(uid);
+  let linkedStudent;
+  await db.runTransaction(async tx=>{
+    const [classSnap,parentSnap]=await Promise.all([tx.get(classRef),tx.get(parentRef)]);
+    if(!classSnap.exists) throw new HttpsError("not-found","Class record was not found.");
+    const data=classSnap.data(),students=[...(data.students||[])],index=students.findIndex(s=>Number(s.rollNumber)===roll);
+    if(index<0) throw new HttpsError("not-found","Student record was not found.");
+    const student=students[index];
+    if(student.dob!==dob) throw new HttpsError("permission-denied","Date of birth does not match school records.");
+    if(!student.securityCodeSalt||!student.securityCodeHash) throw new HttpsError("failed-precondition","Student Security PIN is not available. Contact the school.");
+    const actual=Buffer.from(pinHash(schoolPin,student.securityCodeSalt),"hex"),expected=Buffer.from(student.securityCodeHash,"hex");
+    if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))
+      throw new HttpsError("permission-denied","School Security PIN is incorrect.");
+    if(student.parentUid&&student.parentUid!==uid)
+      throw new HttpsError("already-exists","This student is already linked to another Parent account. Contact the school.");
+    const child={classId:classRef.id,classLevel:level,rollNumber:roll,studentId:String(student.studentId||""),studentName:String(student.name||""),relation};
+    const profile=parentSnap.exists?parentSnap.data():{uid,parentName,linkedChildren:[],createdAt:admin.firestore.FieldValue.serverTimestamp()};
+    const linked=[...(profile.linkedChildren||[])];
+    const oldIndex=linked.findIndex(item=>item.classId===classRef.id&&Number(item.rollNumber)===roll);
+    if(oldIndex>=0) linked[oldIndex]=child; else linked.push(child);
+    students[index]={...student,parentUid:uid,parentName, parentRelation:relation,parentLinkedAt:admin.firestore.FieldValue.serverTimestamp()};
+    tx.update(classRef,{students,updatedAt:admin.firestore.FieldValue.serverTimestamp()});
+    tx.set(parentRef,{...profile,uid,parentName,linkedChildren:linked,updatedAt:admin.firestore.FieldValue.serverTimestamp()});
+    linkedStudent=child;
+  });
+  return {success:true,student:linkedStudent};
+});
+exports.parentGetProfile = onCall({region:REGION,maxInstances:10},async request=>{
+  const uid=request.auth?.uid;
+  if(!uid) throw new HttpsError("unauthenticated","Parent device session required.");
+  const snap=await db.collection("parents").doc(uid).get();
+  if(!snap.exists) return {registered:false};
+  const data=snap.data();
+  return {registered:true,parentName:String(data.parentName||""),linkedChildren:Array.isArray(data.linkedChildren)?data.linkedChildren:[]};
+});
