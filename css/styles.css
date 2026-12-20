@@ -1681,8 +1681,6 @@ body{font-size:18px;line-height:1.65}
 
  .app-shell:has(.role-login-layout[data-role="hm"]){height:100vh;height:100dvh;min-height:0;overflow:hidden}
 
- .app-shell:has(.role-login-layout[data-role="hm"]) .topbar{height:54px;flex:0 0 54px;position:relative}
-
  .app-shell:has(.role-login-layout[data-role="hm"]) .main-view{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;padding:5px 0!important}
 
  .app-shell:has(.role-login-layout[data-role="hm"]) .footer{display:none}
@@ -1857,8 +1855,7 @@ body{font-size:18px;line-height:1.65}
 
 @media(max-width:700px){
 
-  html.is-mobile-browser,
-  html.is-mobile-browser body{
+  html.is-mobile-browser,html.is-mobile-browser body{
     height:auto!important;
     min-height:100%!important;
     overflow-x:hidden!important;
@@ -2411,7 +2408,6 @@ body.contact-popup-open{overflow:hidden}
   #app > .main-view{padding-bottom:calc(var(--gcs-footer-height) + 24px + env(safe-area-inset-bottom,0px))!important}
   body.has-authenticated-role #app > .main-view{padding-bottom:calc(var(--gcs-footer-height) + var(--ribbon-height) + 24px + env(safe-area-inset-bottom,0px))!important}
   #app .bottom-nav{bottom:calc(var(--gcs-footer-height) + env(safe-area-inset-bottom,0px))!important}
-  /* Do not hide the shared footer on Head Master or any other login screen. */
   #app:has(.role-login-layout[data-role="hm"]) > .footer{display:flex!important}
 }
 #app > .footer{
@@ -2819,8 +2815,7 @@ body.has-authenticated-role #app > .main-view{
 
 
 @media(min-width:701px){
-  #app > .footer,
-  [data-theme="dark"] #app > .footer{
+  #app > .footer,[data-theme="dark"] #app > .footer{
     position:static!important;
     left:auto!important;
     right:auto!important;
@@ -2834,8 +2829,7 @@ body.has-authenticated-role #app > .main-view{
     margin:0 auto!important;
     padding:10px 18px!important;
   }
-  #app > .main-view,
-  body.has-authenticated-role #app > .main-view{
+  #app > .main-view,body.has-authenticated-role #app > .main-view{
     padding-bottom:38px!important;
   }
 }
@@ -2952,11 +2946,6 @@ body.has-authenticated-role #app > .main-view{
   #app:has(.dmb-app-lock) > .main-view{
     padding-bottom:calc(var(--gcs-footer-height,68px) + 24px + env(safe-area-inset-bottom,0px))!important;
   }
-}
-
-@media(min-width:761px){
-  #app>.topbar{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important}
-  #app>.topbar::before,#app>.topbar::after{left:50%!important;right:auto!important;width:100vw!important;transform:translateX(-50%)!important}
 }
 
 
