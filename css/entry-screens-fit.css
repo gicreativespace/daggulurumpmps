@@ -1172,3 +1172,37 @@
     display:none!important;
   }
 }
+
+
+/* PC Welcome tribute — compact, centered copy with tightly grouped names. */
+@media (min-width:761px) {
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-block {
+    margin:0 auto 2px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    gap:3px!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-intro,
+  #app.app-shell:has(.welcome-panel) .welcome-honourees-context {
+    width:100%!important;
+    margin:0 auto!important;
+    font-size:clamp(13px,1.55vh,16px)!important;
+    line-height:1.18!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees {
+    grid-template-columns:repeat(3,max-content)!important;
+    justify-content:center!important;
+    gap:clamp(8px,1.1vw,16px)!important;
+    width:100%!important;
+    margin:2px auto 0!important;
+  }
+  #app.app-shell:has(.welcome-panel) .welcome-honourees h2 {
+    padding:0 2px!important;
+    font-size:clamp(14px,1.7vh,18px)!important;
+    line-height:1.16!important;
+    white-space:nowrap!important;
+  }
+}
