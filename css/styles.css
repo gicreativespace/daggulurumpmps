@@ -3286,3 +3286,72 @@ html,body{
   #app > .footer #footerMessage{font-size:12px!important}
   #app > .footer #footerSignature{font-size:8px!important}
 }
+
+
+/* Daily footer visibility refinement — larger pencil sketch and stronger contrast in both themes. */
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  min-height:92px!important;
+  padding:12px 18px!important;
+  gap:18px!important;
+}
+#app > .footer .daily-footer-sketch{
+  width:104px!important;
+  height:64px!important;
+  flex:0 0 104px!important;
+  color:#536b59!important;
+  stroke-width:2!important;
+}
+#app > .footer #footerMessage{
+  color:#214a30!important;
+  font-size:15px!important;
+  line-height:1.4!important;
+  font-weight:800!important;
+}
+#app > .footer #footerSignature{
+  color:#52665a!important;
+  font-size:10.5px!important;
+  line-height:1.35!important;
+  font-weight:700!important;
+  letter-spacing:.035em!important;
+}
+[data-theme="dark"] #app > .footer .daily-footer-sketch{
+  color:#c1d5c4!important;
+}
+[data-theme="dark"] #app > .footer #footerMessage{
+  color:#edf6ee!important;
+}
+[data-theme="dark"] #app > .footer #footerSignature{
+  color:#c3d2c6!important;
+}
+#app > .footer:hover #footerMessage,
+#app > .footer:focus #footerMessage,
+#app > .footer:focus-within #footerMessage{
+  color:#214a30!important;
+}
+[data-theme="dark"] #app > .footer:hover #footerMessage,
+[data-theme="dark"] #app > .footer:focus #footerMessage,
+[data-theme="dark"] #app > .footer:focus-within #footerMessage{
+  color:#edf6ee!important;
+}
+@media(max-width:700px){
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    min-height:84px!important;
+    padding:10px 14px!important;
+    gap:13px!important;
+  }
+  #app > .footer .daily-footer-sketch{
+    width:88px!important;
+    height:56px!important;
+    flex:0 0 88px!important;
+  }
+  #app > .footer #footerMessage{
+    font-size:14px!important;
+    line-height:1.35!important;
+  }
+  #app > .footer #footerSignature{
+    font-size:10px!important;
+    line-height:1.3!important;
+  }
+}
