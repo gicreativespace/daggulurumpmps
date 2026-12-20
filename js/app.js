@@ -389,7 +389,7 @@ function renderAdminLogin(expectedRole) {
     <section class="role-login-layout login-unified" data-role="${isSuper?"superadmin":"hm"}" aria-label="${heading}">
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
-          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--logo" src="./assets/branding/digital-mana-badi-logo.png" alt="Digital Mana Badi"></div>
+          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
           <p class="login-role-quote">${t("విద్యతో ఎదుగుదాం… బాధ్యతతో ముందుకు సాగుదాం.","Learning with purpose, leading with responsibility.")}</p>
           <h2>${heading}</h2>
           <p class="subtext">${subtitle}</p>
@@ -437,7 +437,7 @@ function renderTeacherLogin() {
     <section class="role-login-layout login-unified" data-role="teacher" aria-label="Teacher Login">
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
-          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--logo" src="./assets/branding/digital-mana-badi-logo.png" alt="Digital Mana Badi"></div>
+          <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
           <p class="login-role-quote">${t("మీ బోధన… పిల్లల భవిష్యత్తుకు వెలుగు.","Your teaching lights the path to every child's future.")}</p>
           <h2>${t("ఉపాధ్యాయుల లాగిన్","Teacher Login")}</h2>
           <p class="subtext">${t("మొబైల్ నంబర్ మరియు PIN నమోదు చేయండి","Enter your mobile number and PIN")}</p>
