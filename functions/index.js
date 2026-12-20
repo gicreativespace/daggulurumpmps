@@ -42,56 +42,43 @@ function validateAssignments(assignments) {
 }
 exports.createTeacher = onCall({region:REGION,maxInstances:5},async request=>{
   const creator=await requireHeadMaster(request);
-  const name=String(request.data?.name||"").trim().slice(0,80);
-  const gender=String(request.data?.gender||"").trim();
-  const mobile=cleanMobile(request.data?.mobile);
-  const dob=String(request.data?.dob||"");
-  const assignments=request.data?.assignments;
-  if(name.length<2||!/^[0-9]{10}$/.test(mobile)||!["Male","Female","Other"].includes(gender))
-    throw new HttpsError("invalid-argument","Enter valid teacher details.");
+  const name=String(request.data?.name||"").trim().slice(0,80),gender=String(request.data?.gender||"").trim();
+  const mobile=cleanMobile(request.data?.mobile),dob=String(request.data?.dob||""),assignments=request.data?.assignments;
+  if(name.length<2||!/^[0-9]{10}$/.test(mobile)||!["Male","Female","Other"].includes(gender))throw new HttpsError("invalid-argument","Enter valid teacher details.");
   validateAssignments(assignments);
-  const masterPin=masterPinFromDob(dob);
-  const teacherRef=db.collection("teachers").doc(mobile);
-  const accountRef=db.collection("teacherAccounts").doc(mobile);
-  const existing=await teacherRef.get();
-  if(existing.exists) throw new HttpsError("already-exists","A teacher with this mobile number already exists.");
-  const uid="teacher_"+mobile;
-  const hashed=makePinHash(masterPin);
-  const normalized=[];
-  for(const a of assignments) {
-    const classRef=db.collection("classes").doc(a.classId);
-    const classSnap=await classRef.get();
-    if(!classSnap.exists) throw new HttpsError("failed-precondition","Create the assigned class before assigning a teacher.");
-    normalized.push({classId:a.classId,className:classSnap.data().className,subjects:[...new Set(a.subjects)]});
-  }
+  const masterPin=masterPinFromDob(dob),teacherRef=db.collection("teachers").doc(mobile),accountRef=db.collection("teacherAccounts").doc(mobile);
+  const existing=await teacherRef.get();if(existing.exists)throw new HttpsError("already-exists","A teacher with this mobile number already exists.");
+  const uid="teacher_"+mobile,hashed=makePinHash(masterPin);
+  const normalized=assignments.map(a=>({classId:a.classId,className:"Class "+Number(String(a.classId).replace("class-","")),subjects:[...new Set(a.subjects)]}));
   const batch=db.batch();
   batch.create(teacherRef,{uid,name,gender,mobile,dob,assignments:normalized,status:"active",createdBy:creator,createdAt:admin.firestore.FieldValue.serverTimestamp()});
   batch.create(accountRef,{uid,mobile,pinSalt:hashed.salt,pinHash:hashed.hash,mustChangePin:true,status:"active",createdAt:admin.firestore.FieldValue.serverTimestamp()});
-  for(const a of normalized) batch.update(db.collection("classes").doc(a.classId),{teacherUids:admin.firestore.FieldValue.arrayUnion(uid)});
-  await batch.commit();
-  return {mobile,masterPin};
+  for(const a of normalized){const classRef=db.collection("classes").doc(a.classId),classSnap=await classRef.get();if(classSnap.exists)batch.update(classRef,{teacherUids:admin.firestore.FieldValue.arrayUnion(uid)});}
+  await batch.commit();return {mobile,masterPin};
 });
 exports.createClass = onCall({region:REGION,maxInstances:5},async request=>{
   const creator=await requireHeadMaster(request);
-  const level=Number(request.data?.classLevel),students=request.data?.students;
-  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(students)||students.length<1||students.length>100||Number(request.data?.strength)!==students.length)
-    throw new HttpsError("invalid-argument","Choose Class 1–5 and enter the correct student strength.");
+  const level=Number(request.data?.classLevel),yearStart=Number(request.data?.academicYearStart),students=request.data?.students;
+  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(yearStart)||yearStart<2000||yearStart>2099||!Array.isArray(students)||students.length<1||students.length>99||Number(request.data?.strength)!==students.length)
+    throw new HttpsError("invalid-argument","Choose a valid academic year, Class 1–5 and enter the correct student strength (1–99).");
   const cleanStudents=students.map((s,i)=>{
-    const name=String(s?.name||"").trim().slice(0,80),dob=String(s?.dob||""),gender=String(s?.gender||"").trim();
-    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
-    if(name.length<2||!m||!["Male","Female","Other"].includes(gender)) throw new HttpsError("invalid-argument","Every student must have a name, valid date of birth, and selected gender.");
+    const name=String(s?.name||"").trim().slice(0,80),dob=String(s?.dob||""),gender=String(s?.gender||"").trim(),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+    if(name.length<2||!m||!["Male","Female","Other"].includes(gender))throw new HttpsError("invalid-argument","Every student must have a name, valid date of birth, and selected gender.");
     const year=m[1],month=m[2],day=m[3],date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
-    if(date.getUTCFullYear()!==Number(year)||date.getUTCMonth()!==Number(month)-1||date.getUTCDate()!==Number(day)||date.getTime()>Date.now()) throw new HttpsError("invalid-argument","Enter a valid student date of birth.");
+    if(date.getUTCFullYear()!==Number(year)||date.getUTCMonth()!==Number(month)-1||date.getUTCDate()!==Number(day)||date.getTime()>Date.now())throw new HttpsError("invalid-argument","Enter a valid student date of birth.");
     const securityCode=String(919720-Number(day+month+year.slice(-2)));
-    if(!/^\d{6}$/.test(securityCode)||String(s?.securityCode||"")!==securityCode) throw new HttpsError("invalid-argument","Student security code does not match the DOB formula.");
+    if(!/^\d{6}$/.test(securityCode)||String(s?.securityCode||"")!==securityCode)throw new HttpsError("invalid-argument","Student security code does not match the DOB formula.");
+    const studentId=String(yearStart)+String(level).padStart(2,"0")+String(i+1).padStart(2,"0");
+    if(String(s?.studentId||"")!==studentId)throw new HttpsError("invalid-argument","Student ID does not match the selected academic year, class and roll number.");
     const hashed=makePinHash(securityCode);
-    return {rollNumber:i+1,name,dob,gender,securityCodeSalt:hashed.salt,securityCodeHash:hashed.hash,_displayCode:securityCode};
+    return {rollNumber:i+1,studentId,name,dob,gender,securityCodeSalt:hashed.salt,securityCodeHash:hashed.hash,_displayCode:securityCode};
   });
-  const ref=db.collection("classes").doc("class-"+level);
-  const snap=await ref.get();
-  if(snap.exists) throw new HttpsError("already-exists","This class already exists. Edit support will be added next.");
-  await ref.create({classId:"class-"+level,className:"Class "+level,classLevel:level,strength:cleanStudents.length,students:cleanStudents.map(({_displayCode,...student})=>student),teacherUids:[],status:"active",createdBy:creator,createdAt:admin.firestore.FieldValue.serverTimestamp(),updatedAt:admin.firestore.FieldValue.serverTimestamp()});
-  return {classId:ref.id,students:cleanStudents.map(s=>({rollNumber:s.rollNumber,name:s.name,gender:s.gender,securityCode:s._displayCode}))};
+  const ref=db.collection("classes").doc("class-"+level),snap=await ref.get();
+  if(snap.exists)throw new HttpsError("already-exists","This class already exists. Edit support will be added next.");
+  const teachersSnap=await db.collection("teachers").get();
+  const teacherUids=teachersSnap.docs.filter(d=>(d.data().assignments||[]).some(a=>a.classId==="class-"+level)).map(d=>d.data().uid).filter(Boolean);
+  await ref.create({classId:ref.id,className:"Class "+level,classLevel:level,academicYearStart:yearStart,strength:cleanStudents.length,students:cleanStudents.map(({_displayCode,...student})=>student),teacherUids,status:"active",createdBy:creator,createdAt:admin.firestore.FieldValue.serverTimestamp(),updatedAt:admin.firestore.FieldValue.serverTimestamp()});
+  return {classId:ref.id,students:cleanStudents.map(s=>({rollNumber:s.rollNumber,studentId:s.studentId,name:s.name,gender:s.gender,securityCode:s._displayCode}))};
 });
 async function loginRateLimit(mobile) {
   const ref=db.collection("teacherLoginLimits").doc(crypto.createHash("sha256").update(mobile).digest("hex"));
