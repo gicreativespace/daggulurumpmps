@@ -25,6 +25,14 @@ function cacheParentProfile(uid,profile){
     localStorage.setItem(parentCacheKey(uid),JSON.stringify(safeProfile));
   }catch{}
 }
+export function getCachedParentProfile(){
+  const uid=parentAuth.currentUser?.uid;
+  if(!uid)return null;
+  try{
+    const cached=JSON.parse(localStorage.getItem(parentCacheKey(uid))||"null");
+    return cached&&cached.parentUid===uid?cached:null;
+  }catch{return null;}
+}
 export async function getParentProfile(){
   const uid=parentAuth.currentUser?.uid;
   if(!uid)return {registered:false};
