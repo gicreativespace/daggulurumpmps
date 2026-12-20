@@ -508,7 +508,7 @@ async function renderEditClass(cls){
       const row=input.closest(".student-row-card"),pin=row.querySelector('[name="studentCodePreview"]'),eye=row.querySelector("[data-edit-pin-toggle]");
       let code="";try{code=makeMasterPin(input.value);}catch{}
       pin.value=code;pin.type="password";eye.textContent="◉";eye.disabled=!code;
-      row.querySelector(".student-pin-state").textContent=code?"Generated · Hidden":"Enter a valid DOB";
+      
     }));
     host.querySelectorAll("[data-edit-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
       const pin=button.parentElement.querySelector("input");if(!pin.value)return;
@@ -560,7 +560,7 @@ async function renderCreateClass(existing){
     studentHost.querySelectorAll('input[name="studentDob"]').forEach(input=>input.addEventListener("change",()=>{
       const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value),code=m?String(919720-Number(m[3]+m[2]+m[1].slice(-2))):"";
       const row=input.closest(".student-row-card"),pin=row.querySelector('input[name="studentCodePreview"]');
-      pin.value=/^\d{6}$/.test(code)?code:"";row.querySelector(".student-pin-state").textContent=pin.value?"Generated · Hidden":"Enter a valid DOB";
+      pin.value=/^\d{6}$/.test(code)?code:"";
       const eye=row.querySelector("[data-pin-toggle]");eye.textContent="◉";eye.setAttribute("aria-label","Show security PIN");eye.title="Show PIN";pin.type="password";
     }));
     studentHost.querySelectorAll("[data-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
