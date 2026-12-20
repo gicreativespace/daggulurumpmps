@@ -1,0 +1,218 @@
+/* Entry screens: compact one-viewport desktop layout.
+   Scoped to Welcome, first-time role login, and App Lock only. */
+@media (min-width:761px) and (min-height:680px) {
+  #app.app-shell:has(.welcome-panel),
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.dmb-app-lock) {
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+  }
+
+  #app:has(.welcome-panel) > .main-view,
+  #app:has(.role-login-layout) > .main-view,
+  #app:has(.dmb-app-lock) > .main-view {
+    flex:1 1 0;
+    min-height:0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:stretch;
+    gap:clamp(5px,1vh,10px);
+    padding:clamp(6px,1.2vh,12px) 18px!important;
+  }
+
+  #app:has(.welcome-panel) > .footer,
+  #app:has(.role-login-layout) > .footer,
+  #app:has(.dmb-app-lock) > .footer {
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:760px!important;
+    min-height:64px!important;
+    height:auto!important;
+    margin:0 auto!important;
+    padding:5px 14px!important;
+    display:flex!important;
+    visibility:visible!important;
+  }
+
+  /* Welcome: two cards per row, preserving the existing card artwork. */
+  #app:has(.welcome-panel) .welcome-panel {
+    flex:0 0 auto;
+    margin:0 0 4px!important;
+  }
+  #app:has(.welcome-panel) .role-stack {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(0,1fr);
+    gap:10px!important;
+    width:100%;
+    max-width:660px;
+    margin:0 auto!important;
+  }
+  #app:has(.welcome-panel) .role-card.role-tile {
+    min-height:clamp(108px,17vh,145px)!important;
+    max-height:150px;
+    aspect-ratio:2.05/1!important;
+    padding:12px 14px!important;
+    border-radius:16px!important;
+  }
+  #app:has(.welcome-panel) .role-tile .role-index {
+    top:9px!important;
+    left:10px!important;
+  }
+  #app:has(.welcome-panel) .role-tile .role-copy strong {
+    font-size:clamp(14px,1.25vw,17px)!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) {
+    flex:0 0 auto;
+    width:min(100%,660px)!important;
+    min-height:0!important;
+    margin:2px auto 0!important;
+    padding:2px 0!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head {
+    margin:0 0 3px!important;
+    font-size:9px!important;
+  }
+  #app:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:38px!important;
+  }
+
+  /* First-time login: same compact rhythm for all four role variants. */
+  #app:has(.role-login-layout) .role-login-layout {
+    flex:0 1 auto;
+    width:100%;
+    max-width:620px;
+    min-height:0;
+    margin:0 auto!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel {
+    padding:10px 18px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel-heading {
+    margin:0 0 6px!important;
+  }
+  #app:has(.role-login-layout) .login-hero-image,
+  #app:has(.role-login-layout) .hm-school-photo,
+  #app:has(.role-login-layout) .login-hero-image-frame {
+    height:clamp(88px,13vh,112px)!important;
+    max-height:112px!important;
+    margin-bottom:7px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel-heading h2,
+  #app:has(.role-login-layout) .hm-welcome-title {
+    font-size:clamp(18px,2vw,22px)!important;
+    margin:2px 0 4px!important;
+  }
+  #app:has(.role-login-layout) .login-role-quote,
+  #app:has(.role-login-layout) .hm-welcome-quote {
+    font-size:12px!important;
+    line-height:1.3!important;
+    margin:0 auto 5px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel .field {
+    margin:5px 0!important;
+    gap:3px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel .field label {
+    font-size:13px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel .field input,
+  #app:has(.role-login-layout) .role-login-panel .field select {
+    min-height:39px!important;
+    padding:8px 11px!important;
+  }
+  #app:has(.role-login-layout) .role-login-submit {
+    min-height:41px!important;
+    margin-top:3px!important;
+  }
+  #app:has(.role-login-layout) .role-login-panel .link-row {
+    margin-top:3px!important;
+  }
+  #app:has(.role-login-layout) .role-login-alert,
+  #app:has(.role-login-layout) .demo-note {
+    margin-top:5px!important;
+    padding:6px 9px!important;
+  }
+  #app:has(.role-login-layout) .social-ribbon:not(.compact) {
+    flex:0 0 auto;
+    width:min(100%,620px)!important;
+    margin:2px auto 0!important;
+    padding:2px 0!important;
+  }
+  #app:has(.role-login-layout) .social-ribbon:not(.compact) .social-ribbon-head {
+    margin:0 0 3px!important;
+    font-size:9px!important;
+  }
+  #app:has(.role-login-layout) .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:38px!important;
+  }
+
+  /* App Lock: retain all controls and image while reducing excess vertical gaps. */
+  #app:has(.dmb-app-lock) .dmb-app-lock {
+    flex:0 1 auto;
+    width:min(100%,680px);
+    max-height:100%;
+    margin:0 auto!important;
+    padding:8px 16px!important;
+    gap:6px!important;
+    border-radius:19px;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-school-photo {
+    max-height:clamp(88px,14vh,118px)!important;
+    aspect-ratio:16/5.6;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-role-title {
+    font-size:clamp(22px,3vw,29px)!important;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-inspiration {
+    padding:6px 12px!important;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-form {
+    padding:8px 13px!important;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-form input[name="pin"] {
+    padding:7px 10px!important;
+    margin-bottom:6px!important;
+  }
+  #app:has(.dmb-app-lock) .dmb-lock-form .primary {
+    min-height:40px!important;
+  }
+  #app:has(.dmb-app-lock) .social-ribbon:not(.compact) {
+    flex:0 0 auto;
+    margin:2px auto 0!important;
+    padding:2px 0!important;
+  }
+  #app:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-head {
+    margin:0 0 3px!important;
+    font-size:9px!important;
+  }
+  #app:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link {
+    min-height:38px!important;
+  }
+}
+
+/* Short desktop windows: never clip a form or hide the footer. */
+@media (min-width:761px) and (max-height:679px) {
+  #app.app-shell:has(.welcome-panel),
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.dmb-app-lock) {
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+  #app:has(.welcome-panel) > .main-view,
+  #app:has(.role-login-layout) > .main-view,
+  #app:has(.dmb-app-lock) > .main-view {
+    flex:1 0 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
