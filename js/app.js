@@ -2,10 +2,10 @@ import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard } from "./modules/role-dashboards.js";
 import { APP_CONFIG } from "../config/school-config.js";
-import { auth, db, functions } from "./firebase-client.js";
+import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-import { httpsCallable } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
 
 const view = document.querySelector("#view");
 const t = (te, en) => language === "te" ? te : en;
@@ -31,6 +31,12 @@ function readPage() {
   try { return JSON.parse(sessionStorage.getItem(PAGE_STATE_KEY)||"null"); } catch { return null; }
 }
 function appPinStorageKey() { return currentUser?.uid ? `${APP_PIN_KEY}:${currentUser.uid}` : APP_PIN_KEY; }
+
+function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
+function makeTeacherEmail(mobile) { return \`\${mobile}@teachers.digitalmanabadi.app\`; }
+function makeMasterPin(dob) { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||"")); if(!m) throw new Error("Enter a valid date of birth."); const pin=String(919720-Number(m[3]+m[2]+m[1].slice(-2))); if(!/^\d{6}$/.test(pin)) throw new Error("This date of birth cannot generate a valid 6-digit Master PIN."); return pin; }
+async function hashStudentSecurityCode(code) { const saltBytes=crypto.getRandomValues(new Uint8Array(16)); const salt=btoa(String.fromCharCode(...saltBytes)); const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+code)); return {securityCodeSalt:salt,securityCodeHash:btoa(String.fromCharCode(...new Uint8Array(digest)))}; }
+
 function markPinUnlocked() { appPinUnlocked=true; try{if(currentUser?.uid)sessionStorage.setItem(PIN_SESSION_KEY,currentUser.uid);}catch{} }
 function hasPinSession() { try{return !!currentUser?.uid && sessionStorage.getItem(PIN_SESSION_KEY)===currentUser.uid;}catch{return false;} }
 function clearPinSession(){try{sessionStorage.removeItem(PIN_SESSION_KEY);sessionStorage.removeItem(PAGE_STATE_KEY);}catch{}appPinUnlocked=false;}
@@ -47,7 +53,7 @@ async function restoreLastPage() {
       return renderHeadMasterDashboard();
     }
     case "teacher-dashboard": {
-      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      const mobile=teacherMobileForUser();
       if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
       return renderTeacherDashboard(mobile);
     }
@@ -272,30 +278,15 @@ function renderTeacherLogin() {
     try {
       authFlowInProgress=true;
       teacherLoginId=form.mobile.value.trim();
-      const result=await httpsCallable(functions,"teacherLogin")({mobile:teacherLoginId,pin:form.pin.value});
-      if(result.data.requiresPinSetup) return renderTeacherPinSetup(teacherLoginId,form.pin.value);
-      const {user}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
-      const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
-      const credential=await signInWithCustomToken(auth,result.data.customToken);
-      currentUser=credential.user; authFlowInProgress=false; if(!hasAppPin())return renderAppPinSetup(); if(!appPinUnlocked)return renderAppPinUnlock(); renderWelcome();
+      const credential=await signInWithEmailAndPassword(auth,makeTeacherEmail(teacherLoginId),form.pin.value);
+      const teacherSnap=await getDoc(doc(db,"teachers",teacherLoginId));
+      if(!teacherSnap.exists() || teacherSnap.data().uid!==credential.user.uid){await signOut(auth);throw new Error("Teacher account is not registered. Contact the Head Master.");}
+      currentUser=credential.user; authFlowInProgress=false;
+      if(!hasAppPin())return renderAppPinSetup();
+      if(!appPinUnlocked)return renderAppPinUnlock();
+      renderWelcome();
     } catch(error) { authFlowInProgress=false; form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
   });
-}
-function renderTeacherPinSetup(mobile,masterPin) {
-  shell("", "", `<form class="form-card" id="pinSetup"><h2>${t("కొత్త PIN సెట్ చేయండి","Set Your New PIN")}</h2><p class="subtext">${t("మొదటి లాగిన్ కోసం మీ వ్యక్తిగత 4 అంకెల PIN సెట్ చేయండి.","Create your personal 4-digit PIN for future logins.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="primary full">${t("PIN సేవ్ చేయండి","Save PIN")}</button><div id="formMessage"></div></form>`);
-  view.querySelector("#pinSetup").onsubmit=async e=>{
-    e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");
-    if(f.pin.value!==f.confirm.value){f.querySelector("#formMessage").innerHTML='<p class="error">PINs do not match.</p>';return;}
-    b.disabled=true;
-    try{const result=await httpsCallable(functions,"setTeacherPin")({mobile,masterPin,newPin:f.pin.value});
-      const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
-      const credential=await signInWithCustomToken(auth,result.data.customToken);
-      currentUser=credential.user;authFlowInProgress=false;
-      if(!hasAppPin()) return renderAppPinSetup();
-      if(!appPinUnlocked) return renderAppPinUnlock();
-      return renderWelcome();
-    }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
-  };
 }
 async function renderHeadMasterDashboard() {
   rememberPage("headmaster-dashboard");
@@ -374,8 +365,13 @@ async function renderCreateTeacher(){
     b.disabled=true;
     try{
       const fd=new FormData(f);
-      const result=await httpsCallable(functions,"createTeacher")({name:String(fd.get("name")||"").trim(),gender:String(fd.get("gender")||""),mobile:String(fd.get("mobile")||"").replace(/\D/g,""),dob:String(fd.get("dob")||""),assignments});
-      shell("", "", '<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>'+escapeHtml(result.data.mobile)+'</b><br>Master PIN: <b>'+escapeHtml(result.data.masterPin)+'</b></div><button class="primary full" id="done">Back to dashboard</button></section>');
+      const name=String(fd.get("name")||"").trim(),gender=String(fd.get("gender")||""),mobile=String(fd.get("mobile")||"").replace(/\D/g,""),dob=String(fd.get("dob")||""),masterPin=makeMasterPin(dob);
+      if(name.length<2 || !/^[0-9]{10}$/.test(mobile) || !["Male","Female","Other"].includes(gender))throw new Error("Enter valid teacher details.");
+      const teacherUid=await createTeacherAuthAccount(mobile,masterPin);
+      const normalized=assignments.map(a=>({classId:a.classId,className:"Class "+Number(a.classId.replace("class-","")),subjects:[...new Set(a.subjects)]}));
+      await setDoc(doc(db,"teachers",mobile),{uid:teacherUid,name,gender,mobile,dob,assignments:normalized,status:"active",createdBy:currentUser.uid,createdAt:serverTimestamp()});
+      for(const assignment of normalized){const classRef=doc(db,"classes",assignment.classId),classSnap=await getDoc(classRef);if(classSnap.exists())await updateDoc(classRef,{teacherUids:arrayUnion(teacherUid)});}
+      shell("", "", '<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial 6-digit Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>'+escapeHtml(mobile)+'</b><br>Master PIN: <b>'+escapeHtml(masterPin)+'</b></div><button class="primary full" id="done">Back to dashboard</button></section>');
       view.querySelector("#done").onclick=renderHeadMasterDashboard;
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
@@ -421,8 +417,13 @@ async function renderCreateClass(existing){
     }
     b.disabled=true;
     try{
-      const result=await httpsCallable(functions,"createClass")({academicYearStart:yearStart,classLevel:level,strength:students.length,students});
-      const rows=(result.data.students||[]).map(s=>'<tr><td>'+s.rollNumber+'</td><td><b>'+escapeHtml(s.studentId)+'</b></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.gender)+'</td><td><div class="student-pin-control"><input type="password" value="'+escapeHtml(s.securityCode)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-result-pin-toggle>◉</button></div></td></tr>').join("");
+      const classId="class-"+level,classRef=doc(db,"classes",classId),existingClass=await getDoc(classRef);
+      if(existingClass.exists())throw new Error("This class already exists. Please use the existing class record.");
+      const teachersSnap=await getDocs(collection(db,"teachers"));
+      const teacherUids=teachersSnap.docs.filter(d=>(d.data().assignments||[]).some(a=>a.classId===classId)).map(d=>d.data().uid).filter(Boolean);
+      const savedStudents=await Promise.all(students.map(async s=>{const {securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(s.securityCode);return {rollNumber:s.rollNumber,studentId:s.studentId,name:s.name,dob:s.dob,gender:s.gender,securityCodeSalt,securityCodeHash};}));
+      await setDoc(classRef,{classId,className:"Class "+level,classLevel:level,academicYearStart:yearStart,strength:students.length,students:savedStudents,teacherUids,status:"active",createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+      const rows=students.map(s=>'<tr><td>'+s.rollNumber+'</td><td><b>'+escapeHtml(s.studentId)+'</b></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.gender)+'</td><td><div class="student-pin-control"><input type="password" value="'+escapeHtml(s.securityCode)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-result-pin-toggle>◉</button></div></td></tr>').join("");
       shell("", "", '<section class="form-card"><h2>Class '+level+' created successfully</h2><p class="notice">Student IDs are saved. Security PINs are hidden by default; use the eye button to reveal one when needed.</p><div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student ID</th><th>Student Name</th><th>Gender</th><th>Security PIN</th></tr></thead><tbody>'+rows+'</tbody></table></div><button class="primary full" id="done">Back to dashboard</button></section>');
       view.querySelectorAll("[data-result-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
         const pin=button.parentElement.querySelector("input"),reveal=pin.type==="password";pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
@@ -443,7 +444,7 @@ async function renderTeacherDashboard(mobile){
   }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="logout">Log out</button>`);view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};}
 }
 function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
-  rememberPage(currentUser && String(currentUser.uid||"").startsWith("teacher_") ? "learning-teacher" : "learning-headmaster",{mobile});
+  rememberPage(currentUser && teacherMobileForUser() ? "learning-teacher" : "learning-headmaster",{mobile});
   activeScreenRenderer=()=>mountLettersPractice({view,language,onBack:()=>{activeScreenRenderer=null;onBack();}});
   activeScreenRenderer();
 }
