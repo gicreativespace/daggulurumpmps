@@ -1,5 +1,5 @@
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTeacher,onCreateClass,onEditTeacher,onEditClass,teachers=[],classes=[],teacher=null}) {
+export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTeacher,onCreateClass,onEditTeacher,onEditClass,onLogout,teachers=[],classes=[],teacher=null}) {
   let lang=language,page="overview";
   const t=(te,en)=>lang==="te"?te:en;
   const title=role==="headmaster"?t("ప్రధానోపాధ్యాయుల డాష్‌బోర్డ్","Head Master Dashboard"):t("ఉపాధ్యాయుల డాష్‌బోర్డ్","Teacher Dashboard");
@@ -29,7 +29,7 @@ export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTe
     }
     view.innerHTML='<div class="role-dashboard"><div class="dashboard-head"><div><h1>'+title+'</h1><p>'+t("డిజిటల్ మన బడి","Digital Mana Badi")+'</p></div><div class="dashboard-actions"><button class="secondary" id="dashHome">'+t("హోమ్","Home")+'</button><button class="secondary" id="dashLogout">'+t("లాగ్ అవుట్","Log out")+'</button></div></div><nav class="bottom-nav">'+nav.map(([id,te,en])=>'<button type="button" data-page="'+id+'" class="'+(page===id?"active":"")+'"><span class="nav-icon">'+(id==="overview"?"⌂":id==="classes"?"▦":"♙")+'</span><small>'+t(te,en)+'</small></button>').join("")+'</nav><main class="dmb-page">'+content+'</main></div>';
     view.querySelector("#dashHome").onclick=onHome;
-    view.querySelector("#dashLogout").onclick=()=>{if(window.__dmbLogout)window.__dmbLogout();};
+    view.querySelector("#dashLogout").onclick=()=>{onLogout?.();};
     view.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
     view.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==="create-class")onCreateClass?.();else if(a==="add-teacher")onAddTeacher?.();else if(a.startsWith("edit-class:"))onEditClass?.(a.slice(11));else if(a.startsWith("edit-teacher:"))onEditTeacher?.(a.slice(13));});
   }
