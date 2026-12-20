@@ -56,7 +56,7 @@
       const login=view.querySelector(".role-login-layout");
       const isWelcome=Boolean(welcome&&roles);
       const isEntry=Boolean(lock||login);
-      const isDesktop=window.matchMedia("(min-width:701px)").matches;
+      const isDesktop=window.matchMedia("(min-width:761px)").matches;
 
       if(isEntry&&isDesktop){
         lastPlacement="entry-side";
