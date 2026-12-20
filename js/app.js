@@ -3,7 +3,7 @@ import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
-import { mountParentRegistration, mountParentDashboard, getParentProfile } from "./modules/parent-portal.js";
+import { mountParentRegistration, mountParentDashboard, getParentProfile, verifyParentStudentPin } from "./modules/parent-portal.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -36,6 +36,9 @@ function readPage() {
 function activeAuthUser() { return currentRole === "parent" ? parentAuth.currentUser : currentUser; }
 function activeAuthUid() { return activeAuthUser()?.uid || ""; }
 function appPinStorageKey() { const uid=activeAuthUid(); return uid ? APP_PIN_KEY+":"+uid : APP_PIN_KEY; }
+function parentStudentVerifiedKey(){const uid=parentAuth.currentUser?.uid;return uid?"dmb-parent-student-verified-v1:"+uid:"";}
+function hasParentStudentVerification(){try{const key=parentStudentVerifiedKey();return !!key&&localStorage.getItem(key)==="1";}}
+function markParentStudentVerified(){try{const key=parentStudentVerifiedKey();if(key)localStorage.setItem(key,"1");}catch{}}
 
 function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
 function makeTeacherEmail(mobile) { return String(mobile) + "@teachers.digitalmanabadi.app"; }
@@ -59,7 +62,7 @@ case "superadmin-dashboard": return renderSuperAdminDashboard();
       if(adminData.role!=="HEAD_MASTER"||adminData.status!=="active") return renderWelcome();
       return renderHeadMasterDashboard();
     }
-    case "parent-dashboard": { const profile=await getParentProfile(); if(!profile.registered)return renderWelcome(); return renderParentDashboard(profile); }
+    case "parent-dashboard": { const profile=await getParentProfile(); if(!profile.registered)return renderWelcome(); if(!hasParentStudentVerification())return renderParentStudentPinVerification(profile); return renderParentDashboard(profile); }
     case "teacher-dashboard": {
       const mobile=teacherMobileForUser();
       if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
@@ -108,6 +111,34 @@ function hasAppPin() {
 async function verifyAppPin(pin) {
   try { const saved=readStoredAppPin(); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
   catch { return false; }
+}
+function renderParentStudentPinVerification(profile){
+  activeScreenRenderer=()=>renderParentStudentPinVerification(profile);
+  const child=(profile.linkedChildren||[])[0]||{};
+  shell("","",`<form class="form-card" id="parentStudentPinVerify">
+    <h2>${t("మీ విద్యార్థి 6 అంకెల PIN ధృవీకరించండి","Verify your student's 6-digit PIN")}</h2>
+    <p class="subtext">${t("ప్రధానోపాధ్యాయులు మీ Parent Linking అభ్యర్థనను ఆమోదించారు. విద్యార్థికి కేటాయించిన 6 అంకెల Security PIN నమోదు చేసి, తర్వాత మీ App Lock PIN ఏర్పాటు చేసుకోండి.","The Head Master has approved your Parent Linking request. Enter the student's 6-digit Security PIN, then set your own App Lock PIN.")}</p>
+    <p class="notice">${t("తరగతి","Class")} ${escapeHtml(child.classLevel||"")} · ${t("రోల్ నంబర్","Roll Number")} ${escapeHtml(child.rollNumber||"")}</p>
+    <div class="field"><label>${t("విద్యార్థి 6 అంకెల Security PIN","Student 6-digit Security PIN")}</label><input name="securityPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required autofocus></div>
+    <button class="primary full" type="submit">${t("ధృవీకరించండి","Verify")}</button><div id="formMessage"></div>
+  </form>`);
+  view.querySelector("#parentStudentPinVerify").onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]"),message=form.querySelector("#formMessage");
+    button.disabled=true;
+    try{
+      const valid=await verifyParentStudentPin(profile,form.elements.securityPin.value);
+      if(!valid)throw new Error(t("6 అంకెల PIN సరిపోలలేదు. మళ్లీ పరిశీలించండి.","The 6-digit PIN does not match. Please check and try again."));
+      markParentStudentVerified();
+      if(!hasAppPin())return renderAppPinSetup();
+      return renderAppPinUnlock();
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||t("ధృవీకరణ విఫలమైంది.","Verification failed."))+'</p>';button.disabled=false;form.elements.securityPin.value="";form.elements.securityPin.focus();}
+  };
+}
+async function continueParentAfterApproval(profile){
+  if(!hasParentStudentVerification())return renderParentStudentPinVerification(profile);
+  if(!hasAppPin())return renderAppPinSetup();
+  if(!appPinUnlocked)return renderAppPinUnlock();
+  return renderParentDashboard(profile);
 }
 function renderAppPinSetup() {
   activeScreenRenderer=null;
@@ -265,7 +296,7 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
-  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return renderParentDashboard(profile); }
+  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return continueParentAfterApproval(profile); }
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
 }
@@ -275,11 +306,7 @@ async function startParentAccess(){
     if(!parentAuth.currentUser){await signInAnonymously(parentAuth);}
     currentRole="parent";authFlowInProgress=false;
     const profile=await getParentProfile();
-    if(profile.registered){
-      if(!hasAppPin())return renderAppPinSetup();
-      if(!appPinUnlocked)return renderAppPinUnlock();
-      return renderParentDashboard(profile);
-    }
+    if(profile.registered)return continueParentAfterApproval(profile);
     return renderParentRegistration(profile);
   }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
 }
@@ -287,8 +314,8 @@ function renderParentRegistration(initialProfile=null){
   activeScreenRenderer=()=>renderParentRegistration(initialProfile);
   mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
     const profile=await getParentProfile();
-    if(!hasAppPin())return renderAppPinSetup();
-    markPinUnlocked();return renderParentDashboard(profile);
+    if(!profile.registered)return renderParentRegistration(profile);
+    return continueParentAfterApproval(profile);
   }});
 }
 function renderParentDashboard(profile){
@@ -626,7 +653,7 @@ async function reviewParentLinkRequest(requestId,decision){
     const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
     if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
     const updatedStudents=students.map((s,i)=>i===index?{...s,parentUid:request.parentUid,parentName:request.parentName,parentRelation:request.relation,parentLinkedAt:new Date().toISOString()}:s);
-    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name};
+    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name,securityCodeSalt:student.securityCodeSalt||"",securityCodeHash:student.securityCodeHash||""};
     tx.update(classRef,{students:updatedStudents,updatedAt:serverTimestamp()});
     tx.set(parentRef,{parentUid:request.parentUid,parentName:request.parentName,linkedChildren:[...linkedChildren,child],updatedAt:serverTimestamp()},{merge:true});
     tx.update(requestRef,{status:"approved",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
@@ -1038,7 +1065,9 @@ function routeAfterAuthReady(){
   const savedPage=readPage();
   if(savedPage?.page==="parent-dashboard" && parentAuth.currentUser){
     currentRole="parent";
-    if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
+    if(!hasParentStudentVerification()){
+      getParentProfile().then(profile=>profile.registered?renderParentStudentPinVerification(profile):renderWelcome()).catch(()=>renderWelcome());
+    }else if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
     else if(hasAppPin())renderAppPinUnlock();
     else renderAppPinSetup();
     return;
