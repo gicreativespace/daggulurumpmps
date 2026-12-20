@@ -25,6 +25,15 @@ function cacheParentProfile(uid,profile){
     localStorage.setItem(parentCacheKey(uid),JSON.stringify(safeProfile));
   }catch{}
 }
+function cacheParentRequest(uid,request){
+  try{
+    localStorage.setItem(parentCacheKey(uid),JSON.stringify({
+      parentUid:uid,parentName:request.parentName||"",relation:request.relation||"",
+      request:{classLevel:request.classLevel,rollNumber:request.rollNumber,status:request.status||"pending"},
+      cachedAt:Date.now()
+    }));
+  }catch{}
+}
 export function getCachedParentProfile(){
   const uid=parentAuth.currentUser?.uid;
   if(!uid)return null;
@@ -52,11 +61,11 @@ export async function getParentProfile(){
   }
   const requests=await getOwnParentRequests();
   const pending=requests.find(item=>item.status==="pending");
-  if(pending)return {registered:false,pending:true,request:pending};
+  if(pending){cacheParentRequest(uid,pending);return {registered:false,pending:true,request:pending};}
   const approved=requests.find(item=>item.status==="approved");
-  if(approved)return {registered:false,approved:true,request:approved};
+  if(approved){cacheParentRequest(uid,approved);return {registered:false,approved:true,request:approved};}
   const rejected=requests.find(item=>item.status==="rejected");
-  if(rejected)return {registered:false,rejected:true,request:rejected};
+  if(rejected){cacheParentRequest(uid,rejected);return {registered:false,rejected:true,request:rejected};}
   return {registered:false};
 }
 export async function verifyParentStudentPin(profile,pin){
@@ -128,9 +137,9 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
           if(existingPending){renderParentRequestStatus(view,"pending",onBack,existingPending,onComplete);return;}
           const existingApproved=existing.find(item=>item.status==="approved");
           if(existingApproved){renderParentApprovedNotice(view,onBack,existingApproved,onComplete);return;}
-          await addDoc(collection(parentDb,"parentLinkRequests"),{
-            parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()
-          });
+          const request={parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()};
+          await addDoc(collection(parentDb,"parentLinkRequests"),request);
+          cacheParentRequest(uid,{parentName,relation,classLevel:level,rollNumber:roll,status:"pending"});
           renderParentRequestStatus(view,"pending",onBack,{parentName,relation,classLevel:level,rollNumber:roll,createdAt:new Date()},onComplete);
         }
       }catch(error){msg.textContent=error?.message||t("దయచేసి మళ్లీ ప్రయత్నించండి.","Please try again.");button.disabled=false;}
