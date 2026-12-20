@@ -287,7 +287,21 @@ function renderTeacherLogin() {
       currentUser=credential.user; authFlowInProgress=false;
       if(enteredPin.length===6)return renderTeacherPinSetup(teacherLoginId);
       await saveAppPin(enteredPin);markPinUnlocked();renderTeacherDashboard(teacherLoginId);
-    } catch(error) { authFlowInProgress=false; form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
+    } catch(error) {
+      authFlowInProgress=false;
+      const messages={
+        "auth/invalid-credential":"Mobile number or PIN is incorrect. Check the initial Master PIN supplied by the Head Master or your saved 4-digit PIN.",
+        "auth/user-not-found":"No teacher login account was found for this mobile number. Ask the Head Master to check the teacher record.",
+        "auth/wrong-password":"The PIN is incorrect. Please try again.",
+        "auth/too-many-requests":"Too many attempts. Please wait a little and try again.",
+        "auth/network-request-failed":"Network connection failed. Check your internet and try again.",
+        "auth/operation-not-allowed":"Email/Password sign-in is disabled in Firebase Authentication.",
+        "auth/user-disabled":"This teacher login is disabled. Contact the Head Master."
+      };
+      const detail=messages[error.code]||("Login failed ("+(error.code||"unknown")+"): "+error.message);
+      form.querySelector("#formMessage").innerHTML='<p class="error">'+escapeHtml(detail)+'</p>';
+      button.disabled=false;
+    }
   });
 }
 function renderTeacherPinSetup(mobile) {
@@ -508,7 +522,8 @@ async function renderTeacherDashboard(mobile){
       view,role:"teacher",language,teacher,classes:classRows,
       onHome:renderWelcome,
       onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();},
-      onLearning:()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile)
+      onLearning:()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile),
+      onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();}
     });
     activeScreenRenderer();
   } catch(error) {
