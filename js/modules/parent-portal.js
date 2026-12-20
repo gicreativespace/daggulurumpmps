@@ -37,7 +37,7 @@ export async function getParentProfile(){
       const approved=requests.find(item=>item.status==="approved"&&children.some(child=>
         child.classId==="class-"+Number(item.classLevel)&&Number(child.rollNumber)===Number(item.rollNumber)
       ));
-      if(approved)profile.verificationDob=approved.dob||"";
+      if(approved){profile.verificationDob=approved.dob||"";profile.verificationClassLevel=Number(approved.classLevel);profile.verificationRollNumber=Number(approved.rollNumber);}
     }
     cacheParentProfile(uid,profile);
     return profile;
@@ -53,18 +53,19 @@ export async function getParentProfile(){
 }
 export async function verifyParentStudentPin(profile,pin){
   const code=String(pin||"");
-  if(!/^\\d{6}$/.test(code))return false;
-  const child=(profile?.linkedChildren||[])[0];
+  if(!/^\d{6}$/.test(code))return false;
+  const children=profile?.linkedChildren||[];
+  const child=children.find(item=>item.securityCodeSalt&&item.securityCodeHash)||children.find(item=>item.classId==="class-"+Number(profile?.verificationClassLevel)&&Number(item.rollNumber)===Number(profile?.verificationRollNumber))||children[0];
   if(child?.securityCodeSalt&&child?.securityCodeHash){
     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(child.securityCodeSalt+":"+code));
     const actual=btoa(String.fromCharCode(...new Uint8Array(digest)));
     return actual===child.securityCodeHash;
   }
   const dob=String(profile?.verificationDob||"");
-  const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dob);
+  const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
   if(!match)return false;
   const expected=String(919720-Number(match[3]+match[2]+match[1].slice(-2)));
-  return /^\\d{6}$/.test(expected)&&expected===code;
+  return /^\d{6}$/.test(expected)&&expected===code;
 }
 function renderParentApprovedNotice(view,onBack,request,onApproved){
   const dateValue=request?.reviewedAt?.toDate?request.reviewedAt.toDate():request?.reviewedAt?new Date(request.reviewedAt):null;
@@ -90,7 +91,7 @@ function renderParentRequestStatus(view,status,onBack,request=null,onApproved=nu
   const timeline='<div class="dmb-parent-timeline"><div class="dmb-parent-step done"><i>✓</i><span><strong>'+t("అభ్యర్థన పంపబడింది","Request submitted")+'</strong><small>'+submittedDate+'</small></span></div><div class="dmb-parent-step '+(pending?"current":"done")+'"><i>'+(pending?"2":"✓")+'</i><span><strong>'+t("పాఠశాల ధృవీకరణ","School verification")+'</strong><small>'+(pending?t("ప్రధానోపాధ్యాయుల పరిశీలనలో ఉంది","Awaiting Head Master review"):t("పాఠశాల పరిశీలన పూర్తయింది","School review completed"))+'</small></span></div><div class="dmb-parent-step '+(pending?"upcoming":"rejected")+'"><i>'+(pending?"3":"!")+'</i><span><strong>'+t("ఖాతా అనుసంధానం","Account linking")+'</strong><small>'+(pending?t("ఆమోదం తర్వాత అందుబాటులోకి వస్తుంది","Available after approval"):t("ఆమోదం లభించలేదు — పాఠశాలను సంప్రదించండి","Not approved — contact the school"))+'</small></span></div></div>';
   view.innerHTML='<section class="dmb-parent-portal dmb-parent-status-page"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("Parent Linking","Parent Linking")+'</h1><p>'+t("మీ అభ్యర్థన స్థితిని ఇక్కడ తెలుసుకోండి.","Track your parent-linking request here.")+'</p></div><section class="dmb-parent-status-card"><div class="dmb-parent-status-top"><span class="dmb-parent-status-icon">'+(pending?"⌛":"!")+'</span><span class="dmb-parent-status-pill '+(pending?"pending":"rejected")+'">'+(pending?t("ఆమోదం కోసం వేచి ఉంది","Approval pending"):t("ఆమోదం లభించలేదు","Not approved"))+'</span></div><h2>'+(pending?t("మీ అభ్యర్థన పాఠశాలకు చేరింది","Your request is with the school"):t("అభ్యర్థనపై పాఠశాల సమీక్ష అవసరం","School follow-up required"))+'</h2><p>'+(pending?t("ప్రధానోపాధ్యాయులు విద్యార్థి వివరాలను పరిశీలిస్తున్నారు. ఆమోదం పూర్తయ్యే వరకు మళ్లీ నమోదు చేయాల్సిన అవసరం లేదు.","The Head Master is reviewing the student details. You do not need to register again while this request is pending."):t("దయచేసి పాఠశాల సిబ్బందిని సంప్రదించి వివరాలను సరిచూసుకోండి.","Please contact the school to verify the submitted details."))+'</p></section><section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+t("అభ్యర్థన వివరాలు","Request details")+'</h2><p>'+t("మీరు సమర్పించిన సమాచారం","Information you submitted")+'</p></div><div class="dmb-parent-status-grid">'+detail(t("తల్లిదండ్రుల పేరు","Parent name"),request?.parentName)+detail(t("సంబంధం","Relation"),request?.relation)+detail(t("తరగతి","Class"),request?.classLevel)+detail(t("రోల్ నంబర్","Roll number"),request?.rollNumber)+detail(t("సమర్పించిన తేదీ","Submitted on"),submittedDate)+'</div></section><section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+t("ప్రాసెస్ స్థితి","Request progress")+'</h2><p>'+t("మీ అభ్యర్థన ప్రయాణం","Your request journey")+'</p></div>'+timeline+'</section><div class="dmb-parent-status-actions"><button type="button" class="dmb-parent-back" id="parentBackToHome">'+t("← హోమ్‌కు వెనక్కి","← Back to home")+'</button><button type="button" class="dmb-parent-refresh" id="parentRefreshStatus">'+t("స్థితిని మళ్లీ చూడండి ↻","Refresh status ↻")+'</button></div></section>';
   view.querySelector("#parentBackToHome").onclick=()=>{if(typeof onBack==="function")onBack();};
-  view.querySelector("#parentRefreshStatus").onclick=async e=>{const button=e.currentTarget;button.disabled=true;button.textContent=t("చూస్తున్నాం…","Checking…");try{const latest=await getParentProfile();if(latest.registered){if(typeof onApproved==="function"){onApproved(latest);return;}button.textContent=t("ఆమోదం పూర్తయింది","Approved");return;}if(latest.pending||latest.rejected){renderParentRequestStatus(view,latest.pending?"pending":"rejected",onBack,latest.request);return;}button.textContent=t("రిక్వెస్ట్ కనిపించలేదు","No request found");}catch(error){button.disabled=false;button.textContent=t("మళ్లీ ప్రయత్నించండి","Try again");}};
+  view.querySelector("#parentRefreshStatus").onclick=async e=>{const button=e.currentTarget;button.disabled=true;button.textContent=t("చూస్తున్నాం…","Checking…");try{const latest=await getParentProfile();if(latest.registered){if(typeof onApproved==="function"){onApproved(latest);return;}button.textContent=t("ఆమోదం పూర్తయింది","Approved");return;}if(latest.approved){renderParentApprovedNotice(view,onBack,latest.request,onApproved);return;}if(latest.pending||latest.rejected){renderParentRequestStatus(view,latest.pending?"pending":"rejected",onBack,latest.request,onApproved);return;}button.textContent=t("రిక్వెస్ట్ కనిపించలేదు","No request found");}catch(error){button.disabled=false;button.textContent=t("మళ్లీ ప్రయత్నించండి","Try again");}};
 }
 export function mountParentRegistration({view,onComplete,onBack,initialProfile=null}){
   let stage=1,level="",roll="",dob="";
