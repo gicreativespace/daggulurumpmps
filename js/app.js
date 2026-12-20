@@ -464,20 +464,51 @@ async function renderEditTeacher(teacher){
 function renderClassDetails(cls){
   rememberPage("headmaster-dashboard");
   const students=cls.students||[];
-  const rows=students.map((st,i)=>'<article class="dmb-student-profile"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><span class="dmb-student-pin-status">PIN protected</span></article>').join("");
-  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PINs are stored as protected hashes and cannot be displayed again. Use a secure reset process if a student needs a new PIN.</p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
+  const rows=students.map((st,i)=>{
+    const pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
+    return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div><small class="student-pin-state">'+(pin?'Hidden by default':'PIN unavailable for this DOB')+'</small></div></article>';
+  }).join("");
+  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PINs are generated from the registered date of birth and are visible only in this Head Master section. No reset option is provided.</p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
+  view.querySelectorAll("[data-student-detail-pin]").forEach(button=>button.addEventListener("click",()=>{
+    const pin=button.parentElement.querySelector("input"),reveal=pin.type==="password";
+    pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
+    button.setAttribute("aria-label",reveal?"Hide student PIN":"Show student PIN");
+    button.title=reveal?"Hide PIN":"Show PIN";
+  }));
 }
 async function renderEditClass(cls){
   rememberPage("headmaster-dashboard");
   const original=cls.students||[];
   const pad2=n=>String(n).padStart(2,"0");
-  const makeRows=(count,values=original)=>Array.from({length:count},(_,i)=>{const st=values[i]||{};return '<article class="student-row-card"><div class="student-row-number">'+pad2(i+1)+'</div><div class="student-row-id"><small>STUDENT ID</small><strong>'+(st.studentId||String(cls.academicYearStart||new Date().getFullYear())+pad2(cls.classLevel||1)+pad2(i+1))+'</strong></div><div class="field"><label>Student Name</label><input name="studentName" value="'+escapeHtml(st.name||"")+'" required></div><div class="field"><label>Gender</label><select name="studentGender"><option value="">Select</option><option value="Male" '+(st.gender==="Male"?"selected":"")+'>Male</option><option value="Female" '+(st.gender==="Female"?"selected":"")+'>Female</option><option value="Other" '+(st.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="field"><label>Date of Birth</label><input name="studentDob" type="date" value="'+escapeHtml(st.dob||"")+'" required></div></article>';}).join("");
-  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="editClassForm"><h2>Edit '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">Update the class register and student details.</p><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" value="'+original.length+'" required></div><div id="editStudentRows">'+makeRows(original.length)+'</div><button class="primary full" type="submit">Save Class Changes</button><div id="formMessage"></div></form>');
+  const makeRows=(count,values=original)=>Array.from({length:count},(_,i)=>{
+    const st=values[i]||{},pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
+    return '<article class="student-row-card"><div class="student-row-number">'+pad2(i+1)+'</div><div class="student-row-id"><small>STUDENT ID</small><strong>'+(st.studentId||String(cls.academicYearStart||new Date().getFullYear())+pad2(cls.classLevel||1)+pad2(i+1))+'</strong></div><div class="student-row-name"><label>Student Name</label><input name="studentName" value="'+escapeHtml(st.name||"")+'" required maxlength="80"></div><div class="student-row-gender"><label>Gender</label><select name="studentGender"><option value="">Select</option><option value="Male" '+(st.gender==="Male"?"selected":"")+'>Male</option><option value="Female" '+(st.gender==="Female"?"selected":"")+'>Female</option><option value="Other" '+(st.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="student-row-dob"><label>Date of Birth</label><input name="studentDob" type="date" value="'+escapeHtml(st.dob||"")+'" required></div><div class="student-row-pin"><label>Security PIN</label><div class="student-pin-control"><input name="studentCodePreview" type="password" value="'+escapeHtml(pin)+'" placeholder="After DOB" readonly autocomplete="off"><button type="button" class="student-pin-eye" data-edit-pin-toggle aria-label="Show security PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div><small class="student-pin-state">'+(pin?'Generated · Hidden':'Enter a valid DOB')+'</small></div></article>';
+  }).join("");
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card class-create-form" id="editClassForm"><div class="class-create-heading"><span class="teacher-create-kicker">CLASSROOM REGISTER</span><h2>Edit '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">Update student details. Existing PINs remain unchanged unless the date of birth is edited.</p></div><div class="class-setup-grid edit-class-setup"><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" value="'+original.length+'" required></div></div><div class="student-register-toolbar"><div><h3>Student Register</h3><p>Student PINs are hidden by default.</p></div><span class="student-register-count">'+original.length+' STUDENTS</span></div><div class="student-register-table-head"><span>ROLL</span><span>STUDENT ID</span><span>STUDENT NAME</span><span>GENDER</span><span>DATE OF BIRTH</span><span>SECURITY PIN</span></div><div id="editStudentRows">'+makeRows(original.length)+'</div><button class="primary full" type="submit">Save Class Changes</button><div id="formMessage"></div></form>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   const f=view.querySelector("#editClassForm"),host=f.querySelector("#editStudentRows");
-  f.elements.strength.onchange=()=>{const count=Math.min(99,Math.max(1,Number(f.elements.strength.value)||1));const current=[...host.querySelectorAll(".student-row-card")].map(row=>({name:row.querySelector('[name="studentName"]').value,gender:row.querySelector('[name="studentGender"]').value,dob:row.querySelector('[name="studentDob"]').value}));host.innerHTML=makeRows(count,current);};
+  const bindPinControls=()=>{
+    host.querySelectorAll('[name="studentDob"]').forEach(input=>input.addEventListener("change",()=>{
+      const row=input.closest(".student-row-card"),pin=row.querySelector('[name="studentCodePreview"]'),eye=row.querySelector("[data-edit-pin-toggle]");
+      let code="";try{code=makeMasterPin(input.value);}catch{}
+      pin.value=code;pin.type="password";eye.textContent="◉";eye.disabled=!code;
+      row.querySelector(".student-pin-state").textContent=code?"Generated · Hidden":"Enter a valid DOB";
+    }));
+    host.querySelectorAll("[data-edit-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
+      const pin=button.parentElement.querySelector("input");if(!pin.value)return;
+      const reveal=pin.type==="password";pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
+      button.setAttribute("aria-label",reveal?"Hide security PIN":"Show security PIN");button.title=reveal?"Hide PIN":"Show PIN";
+    }));
+  };
+  bindPinControls();
+  f.elements.strength.onchange=()=>{
+    const count=Math.min(99,Math.max(1,Number(f.elements.strength.value)||1));
+    const current=[...host.querySelectorAll(".student-row-card")].map(row=>({name:row.querySelector('[name="studentName"]').value,gender:row.querySelector('[name="studentGender"]').value,dob:row.querySelector('[name="studentDob"]').value}));
+    host.innerHTML=makeRows(count,current);bindPinControls();
+    f.querySelector(".student-register-count").textContent=count+" STUDENTS";
+  };
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('button[type="submit"]'),message=f.querySelector("#formMessage");b.disabled=true;
     try{
@@ -495,6 +526,7 @@ async function renderEditClass(cls){
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
+
 async function renderCreateClass(existing){
   rememberPage("create-class");
   const currentYear=new Date().getFullYear();
