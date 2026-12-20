@@ -129,3 +129,13 @@
   .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-name,
   .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-name{font-size:8px!important}
 }
+
+
+/* Final welcome/app-lock spacing: keep the social links clear of the fixed
+   mobile daily footer while preserving the clean, borderless ribbon on desktop. */
+@media(max-width:700px){
+  .main-view:has(.welcome-panel) .social-ribbon:not(.compact),
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
+    margin-bottom:calc(var(--gcs-footer-height,68px) + 20px)!important;
+  }
+}
