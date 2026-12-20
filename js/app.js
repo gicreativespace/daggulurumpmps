@@ -485,17 +485,81 @@ function renderClassDetails(cls){
   const students=cls.students||[];
   const rows=students.map((st,i)=>{
     const pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
-    return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div></div></article>';
+    const key=escapeHtml(st.studentId||String(st.rollNumber||i+1));
+    return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div></div><div class="dmb-student-actions"><button type="button" class="secondary" data-edit-student="'+key+'">Edit</button><button type="button" class="danger" data-delete-student="'+key+'">Delete</button></div></article>';
   }).join("");
-  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note"></p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
+  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-class-student-toolbar"><button class="primary" id="addStudent">＋ Add Student</button><button class="secondary" id="editClassDetails">Edit Class Register</button></div><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PIN is generated from date of birth. Keep student information private.</p></section>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
+  view.querySelector("#addStudent").onclick=()=>renderAddStudent(cls);
+  view.querySelectorAll("[data-edit-student]").forEach(button=>button.onclick=()=>{
+    const student=(cls.students||[]).find(s=>String(s.studentId||s.rollNumber)===button.dataset.editStudent);
+    if(student)renderEditStudent(cls,student);
+  });
+  view.querySelectorAll("[data-delete-student]").forEach(button=>button.onclick=async()=>{
+    const studentId=button.dataset.deleteStudent,student=(cls.students||[]).find(s=>String(s.studentId||s.rollNumber)===studentId);
+    if(!student)return;
+    if(!confirm('Delete '+(student.name||'this student')+' from '+(cls.className||'this class')+'? This cannot be undone.'))return;
+    button.disabled=true;
+    try{
+      const ref=doc(db,"classes",cls.id),snap=await getDoc(ref);
+      if(!snap.exists())throw new Error("Class record not found.");
+      const latest=snap.data(),next=(latest.students||[]).filter(s=>String(s.studentId||s.rollNumber)!==studentId);
+      if(next.length===(latest.students||[]).length)throw new Error("Student record changed. Refresh and try again.");
+      await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+      const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
+    }catch(error){alert(error.message||"Could not delete student.");button.disabled=false;}
+  });
   view.querySelectorAll("[data-student-detail-pin]").forEach(button=>button.addEventListener("click",()=>{
     const pin=button.parentElement.querySelector("input"),reveal=pin.type==="password";
     pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
-    button.setAttribute("aria-label",reveal?"Hide student PIN":"Show student PIN");
-    button.title=reveal?"Hide PIN":"Show PIN";
+    button.setAttribute("aria-label",reveal?"Hide student PIN":"Show student PIN");button.title=reveal?"Hide PIN":"Show PIN";
   }));
+}
+function renderAddStudent(cls){
+  rememberPage("headmaster-dashboard");
+  shell("", "", '<button class="back" id="studentFormBack">← Back to Class</button><form class="form-card dmb-student-single-form" id="addSingleStudent"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>Add Student · '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">A new roll number, Student ID and Security PIN will be generated automatically.</p><div class="field"><label>Student Name</label><input name="name" maxlength="80" required></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select</option><option value="Boy">Boy</option><option value="Girl">Girl</option></select></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div></div><div id="singleStudentMessage"></div><button class="primary full" type="submit">Save Student</button></form>');
+  view.querySelector("#studentFormBack").onclick=()=>renderClassDetails(cls);
+  const form=view.querySelector("#addSingleStudent");
+  form.onsubmit=async e=>{
+    e.preventDefault();const button=form.querySelector('[type="submit"]'),message=form.querySelector("#singleStudentMessage");button.disabled=true;
+    try{
+      const name=form.elements.name.value.trim(),gender=form.elements.gender.value,dob=form.elements.dob.value;
+      if(name.length<2||name.length>80||!["Boy","Girl"].includes(gender))throw new Error("Enter a valid student name and choose Boy or Girl.");
+      const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);
+      const ref=doc(db,"classes",cls.id),snap=await getDoc(ref);if(!snap.exists())throw new Error("Class record not found.");
+      const latest=snap.data(),list=latest.students||[],roll=Math.max(0,...list.map(s=>Number(s.rollNumber)||0))+1;
+      if(roll>99)throw new Error("This class has reached the maximum of 99 students.");
+      const studentId=String(latest.academicYearStart||new Date().getFullYear())+String(latest.classLevel||cls.classLevel||1).padStart(2,"0")+String(roll).padStart(2,"0");
+      if(list.some(s=>s.studentId===studentId||Number(s.rollNumber)===roll))throw new Error("A matching roll number or Student ID already exists. Refresh and try again.");
+      const next=[...list,{rollNumber:roll,studentId,name,gender,dob,...hashed}];
+      await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+      const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not add student.")+'</p>';button.disabled=false;}
+  };
+}
+function renderEditStudent(cls,student){
+  rememberPage("headmaster-dashboard");
+  const identity=String(student.studentId||student.rollNumber),pin=(()=>{try{return makeMasterPin(student.dob);}catch{return "";}})();
+  shell("", "", '<button class="back" id="studentFormBack">← Back to Class</button><form class="form-card dmb-student-single-form" id="editSingleStudent"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>Edit Student</h2><p class="subtext">'+escapeHtml(student.studentId||"")+' · Roll '+escapeHtml(student.rollNumber||"")+'</p><div class="field"><label>Student Name</label><input name="name" maxlength="80" value="'+escapeHtml(student.name||"")+'" required></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="Boy" '+(student.gender==="Boy"?"selected":"")+'>Boy</option><option value="Girl" '+(student.gender==="Girl"?"selected":"")+'>Girl</option></select></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" value="'+escapeHtml(student.dob||"")+'" required></div></div><div class="field"><label>Security PIN Preview</label><input id="singleStudentPin" type="password" value="'+escapeHtml(pin)+'" readonly><small class="subtext">PIN is regenerated only if the date of birth changes.</small></div><div id="singleStudentMessage"></div><button class="primary full" type="submit">Save Changes</button></form>');
+  view.querySelector("#studentFormBack").onclick=()=>renderClassDetails(cls);
+  const form=view.querySelector("#editSingleStudent"),dobInput=form.elements.dob,pinInput=form.querySelector("#singleStudentPin");
+  dobInput.onchange=()=>{try{pinInput.value=makeMasterPin(dobInput.value);}catch{pinInput.value="";}pinInput.type="password";};
+  form.onsubmit=async e=>{
+    e.preventDefault();const button=form.querySelector('[type="submit"]'),message=form.querySelector("#singleStudentMessage");button.disabled=true;
+    try{
+      const name=form.elements.name.value.trim(),gender=form.elements.gender.value,dob=dobInput.value;
+      if(name.length<2||name.length>80||!["Boy","Girl"].includes(gender))throw new Error("Enter a valid student name and choose Boy or Girl.");
+      const ref=doc(db,"classes",cls.id),snap=await getDoc(ref);if(!snap.exists())throw new Error("Class record not found.");
+      const latest=snap.data(),list=latest.students||[],index=list.findIndex(s=>String(s.studentId||s.rollNumber)===identity);
+      if(index<0)throw new Error("Student record changed. Refresh and try again.");
+      let updated={...list[index],name,gender,dob};
+      if(list[index].dob!==dob){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
+      const next=list.map((s,i)=>i===index?updated:s);
+      await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+      const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not update student.")+'</p>';button.disabled=false;}
+  };
 }
 async function renderEditClass(cls){
   rememberPage("headmaster-dashboard");
