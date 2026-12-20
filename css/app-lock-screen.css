@@ -1,0 +1,22 @@
+/* Dedicated App Lock screen styles. Kept separate from existing dashboard and welcome styles. */
+.dmb-app-lock{width:min(100%,620px);margin:clamp(10px,3vh,28px) auto;padding:clamp(14px,3vw,25px);border:1px solid var(--border);border-radius:26px;background:var(--surface);box-shadow:var(--shadow);color:var(--text)}
+.dmb-lock-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dmb-lock-role{font-size:10px;font-weight:850;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+.dmb-lock-switch{border:1px solid color-mix(in srgb,var(--green) 24%,var(--border));border-radius:999px;padding:8px 13px;background:var(--surface2);color:var(--green);font-size:12px;font-weight:800;cursor:pointer}
+.dmb-lock-switch:hover{border-color:var(--green);background:var(--surface)}
+.dmb-lock-heading{text-align:center;margin:0 0 14px}
+.dmb-lock-overline{font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--green)}
+.dmb-lock-heading h1{margin:5px 0 2px;color:var(--deep);font-size:clamp(20px,4vw,28px);line-height:1.2}
+.dmb-lock-heading p{margin:0;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em}
+.dmb-lock-school-photo{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:19px;border:1px solid var(--border);background:var(--surface2);box-shadow:0 8px 24px rgba(22,65,39,.10)}
+.dmb-lock-school-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.dmb-lock-message{margin:13px 0;padding:13px 16px;border:1px solid color-mix(in srgb,var(--green) 18%,var(--border));border-radius:15px;background:linear-gradient(110deg,color-mix(in srgb,var(--green) 8%,var(--surface)),var(--surface2));text-align:center}
+.dmb-lock-message strong{display:block;color:var(--deep);font-size:clamp(14px,2.6vw,17px);line-height:1.5}
+.dmb-lock-message p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.dmb-lock-form{width:min(100%,390px);margin:0 auto;padding:17px;border:1px solid var(--border);border-radius:17px;background:var(--surface2);text-align:center}
+.dmb-lock-form h2{margin:0;color:var(--deep);font-size:19px}
+.dmb-lock-form>p{margin:4px 0 12px;color:var(--muted);font-size:12px}
+.dmb-lock-form input[name="pin"]{display:block;width:100%;max-width:210px;margin:0 auto 12px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:24px;font-weight:800;letter-spacing:.55em;text-align:center;outline-offset:2px}
+.dmb-lock-form .primary{max-width:100%;min-height:44px}
+.dmb-lock-form #formMessage:empty{display:none}
+@media(max-width:520px){.dmb-app-lock{margin:8px auto;padding:12px;border-radius:20px}.dmb-lock-switch-row{margin-bottom:10px}.dmb-lock-school-photo{border-radius:15px}.dmb-lock-message{padding:11px 12px;margin:10px 0}.dmb-lock-message p{font-size:12px}.dmb-lock-form{padding:14px}}
