@@ -3585,3 +3585,31 @@ body.has-authenticated-role #app > .main-view{
     margin:0 auto!important;
   }
 }
+
+
+/* Welcome layout: keep role cards equal and reserve real space above the fixed footer. */
+@media(max-width:700px){
+  #app.app-shell:has(.welcome-panel){
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+  #app:has(.welcome-panel) > .main-view{
+    flex:1 0 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    padding-bottom:calc(var(--gcs-footer-height,68px) + 24px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #app:has(.welcome-panel) .role-stack{
+    grid-auto-rows:1fr!important;
+    align-items:stretch!important;
+  }
+  #app:has(.welcome-panel) .role-card{
+    height:100%!important;
+    min-height:clamp(112px,14.5vh,126px)!important;
+    box-sizing:border-box!important;
+  }
+  #app:has(.dmb-app-lock) > .main-view{
+    padding-bottom:calc(var(--gcs-footer-height,68px) + 24px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
