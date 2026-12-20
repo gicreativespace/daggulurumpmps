@@ -1,4 +1,4 @@
-import { auth, db } from "../firebase-client.js";
+import { parentAuth, parentDb } from "../firebase-client.js";
 import {
   doc, getDoc, collection, addDoc, getDocs, query, where, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
@@ -10,16 +10,16 @@ const say=value=>{if(!("speechSynthesis" in window))return;window.speechSynthesi
 const section=(title,sub,body)=>'<section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+title+'</h2><p>'+sub+'</p></div>'+body+'</section>';
 
 async function getOwnParentRequests(){
-  const uid=auth.currentUser?.uid;
+  const uid=parentAuth.currentUser?.uid;
   if(!uid)return [];
-  const q=query(collection(db,"parentLinkRequests"),where("parentUid","==",uid),limit(10));
+  const q=query(collection(parentDb,"parentLinkRequests"),where("parentUid","==",uid),limit(10));
   const snap=await getDocs(q);
   return snap.docs.map(item=>({id:item.id,...item.data()}));
 }
 export async function getParentProfile(){
-  const uid=auth.currentUser?.uid;
+  const uid=parentAuth.currentUser?.uid;
   if(!uid)return {registered:false};
-  const profileSnap=await getDoc(doc(db,"parents",uid));
+  const profileSnap=await getDoc(doc(parentDb,"parents",uid));
   if(profileSnap.exists())return {registered:true,...profileSnap.data()};
   const requests=await getOwnParentRequests();
   const pending=requests.find(item=>item.status==="pending");
@@ -56,13 +56,13 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
           if(!Number.isInteger(level)||level<1||level>5||!/^[0-9]{1,2}$/.test(roll)||Number(roll)<1||!/^\d{4}-\d{2}-\d{2}$/.test(dob))throw new Error(t("వివరాలను సరిచూసుకోండి.","Please check the details."));
           stage=2;render();
         }else{
-          const uid=auth.currentUser?.uid;
+          const uid=parentAuth.currentUser?.uid;
           if(!uid)throw new Error(t("లాగిన్ సెషన్ లేదు. మళ్లీ Parent ఎంచుకోండి.","No sign-in session. Please select Parent again."));
           const parentName=form.elements.parentName.value.trim(),relation=form.elements.relation.value;
           if(!parentName||parentName.length>100||!relation||relation.length>50)throw new Error(t("తల్లిదండ్రుల వివరాలను సరిచూసుకోండి.","Please check the parent details."));
           const existing=await getOwnParentRequests();
           if(existing.some(item=>item.status==="pending")){renderParentRequestStatus(view,"pending",onBack,existing.find(item=>item.status==="pending"),onComplete);return;}
-          await addDoc(collection(db,"parentLinkRequests"),{
+          await addDoc(collection(parentDb,"parentLinkRequests"),{
             parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()
           });
           renderParentRequestStatus(view,"pending",onBack,{parentName,relation,classLevel:level,rollNumber:roll,createdAt:new Date()},onComplete);
