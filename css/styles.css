@@ -3613,3 +3613,9 @@ body.has-authenticated-role #app > .main-view{
     padding-bottom:calc(var(--gcs-footer-height,68px) + 24px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+/* Desktop tricolour header bands: full viewport width. */
+@media(min-width:761px){
+  #app>.topbar{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important}
+  #app>.topbar::before,#app>.topbar::after{left:50%!important;right:auto!important;width:100vw!important;transform:translateX(-50%)!important}
+}
