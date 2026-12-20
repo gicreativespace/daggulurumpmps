@@ -33,7 +33,8 @@ function readPage() {
 function appPinStorageKey() { return currentUser?.uid ? `${APP_PIN_KEY}:${currentUser.uid}` : APP_PIN_KEY; }
 
 function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
-function makeTeacherEmail(mobile) { return \`\${mobile}@teachers.digitalmanabadi.app\`; }
+function makeTeacherEmail(mobile) { return String(mobile) + "@teachers.digitalmanabadi.app"; }
+function makeTeacherPassword(mobile,pin) { return "DMB-TEACHER-" + String(mobile) + "-" + String(pin); }
 function makeMasterPin(dob) { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||"")); if(!m) throw new Error("Enter a valid date of birth."); const pin=String(919720-Number(m[3]+m[2]+m[1].slice(-2))); if(!/^\d{6}$/.test(pin)) throw new Error("This date of birth cannot generate a valid 6-digit Master PIN."); return pin; }
 async function hashStudentSecurityCode(code) { const saltBytes=crypto.getRandomValues(new Uint8Array(16)); const salt=btoa(String.fromCharCode(...saltBytes)); const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+code)); return {securityCodeSalt:salt,securityCodeHash:btoa(String.fromCharCode(...new Uint8Array(digest)))}; }
 
