@@ -2554,3 +2554,14 @@ body:not(.tribute-splash-active) #app > .main-view{
 .dmb-student-actions .danger{border:1px solid #e5b9b9;background:#fff3f3;color:#a52c2c;border-radius:10px;font-weight:800;cursor:pointer}
 .dmb-student-single-form{width:min(720px,100%);max-width:720px}
 @media(max-width:680px){.dmb-class-student-toolbar{display:grid;grid-template-columns:1fr}.dmb-class-student-toolbar button{width:100%}.dmb-student-actions{width:100%;margin-left:46px}.dmb-student-actions button{flex:1}}
+
+/* Compact single actions menu for each student */
+.dmb-student-actions{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 40px;margin-left:4px}
+.dmb-student-more{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.dmb-student-more:hover,.dmb-student-more[aria-expanded="true"]{background:var(--surface2);border-color:var(--green)}
+.dmb-student-action-menu{position:absolute;z-index:20;right:0;top:calc(100% + 6px);display:grid;gap:3px;min-width:148px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 12px 30px rgba(20,35,25,.16)}
+.dmb-student-action-menu[hidden]{display:none}
+.dmb-student-action-menu button{width:100%;min-height:38px;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:12px;font-weight:700;cursor:pointer}
+.dmb-student-action-menu button:hover{background:var(--surface2)}
+.dmb-student-action-menu .delete-action{color:#b52d35}
+@media(max-width:680px){.dmb-student-actions{grid-column:2;grid-row:1;justify-self:end;margin:0}.dmb-student-action-menu{right:0}.dmb-student-profile-pin .dmb-headmaster-pin{grid-column:1 / -1}.dmb-student-profile-pin .dmb-student-main{padding-right:42px}}
