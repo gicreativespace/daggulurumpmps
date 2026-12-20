@@ -382,7 +382,9 @@ function renderWelcome() {
       <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
     </section>`);
   view.querySelector("[data-open-tribute]")?.addEventListener("click", () => {
-    showTributeIntroduction(() => {});
+    showTributeIntroduction(() => {
+      document.body.classList.remove("tribute-intro-active");
+    });
   });
   view.querySelectorAll("[data-role]").forEach(button => button.addEventListener("click", () => {
     const role = button.dataset.role;
@@ -971,9 +973,6 @@ if(footerTrigger&&contactPopup){
 }
 
 showTributeSplash(() => {
-  showTributeIntroduction(() => {
-    document.body.classList.remove("tribute-intro-active");
-    splashReady=true;
-    routeAfterAuthReady();
-  });
+  splashReady=true;
+  routeAfterAuthReady();
 }, 2000);
