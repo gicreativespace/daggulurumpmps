@@ -293,6 +293,7 @@ function renderParentDashboard(profile){
   mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:renderParentRegistration});
 }
 async function switchRoleSelection() {
+  if(currentRole==="parent"&&currentUser?.isAnonymous){clearPinSession();currentRole="";teacherLoginId="";renderWelcome();return;}
   // Suppress auth-state routing while deliberately leaving the current role.
   authFlowInProgress=true;
   try {
@@ -315,6 +316,9 @@ function lockCurrentRole() {
   renderAppPinUnlock();
 }
 async function openSelectedRole(role) {
+  if(currentUser?.isAnonymous&&role!=="parent"){
+    authFlowInProgress=true;try{await signOut(auth);}catch{}currentUser=null;currentRole="";authFlowInProgress=false;
+  }
   if(!currentUser) {
     if(role==="headmaster")return renderHeadMasterLogin();
     if(role==="teacher")return renderTeacherLogin();
