@@ -616,7 +616,8 @@ async function reviewParentLinkRequest(requestId,decision){
     const index=students.findIndex(s=>Number(s.rollNumber)===Number(request.rollNumber));
     if(index<0)throw new Error("Roll number not found in this class.");
     const student=students[index];
-    const schoolDob=normalizeParentDob(student.dob),parentDob=normalizeParentDob(request.dob);\n    if(!schoolDob||!parentDob||schoolDob!==parentDob)throw new Error("Date of birth does not match the school register. Please verify the date in the school record.");
+    const schoolDob=normalizeParentDob(student.dob),parentDob=normalizeParentDob(request.dob);
+    if(!schoolDob||!parentDob||schoolDob!==parentDob)throw new Error("Date of birth does not match the school register. Please verify the date in the school record.");
     if(student.parentUid)throw new Error("This student is already linked to a Parent account.");
     const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
     if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
