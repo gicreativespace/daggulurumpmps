@@ -455,14 +455,6 @@ function renderClassDetails(cls){
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
   view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
 }
-function renderClassDetails(cls){
-  rememberPage("headmaster-dashboard");
-  const students=cls.students||[];
-  const rows=students.map((st,i)=>'<article class="dmb-student-profile"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><span class="dmb-student-pin-status">PIN protected</span></article>').join("");
-  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PINs are stored as protected hashes and cannot be displayed again. Use a secure reset process if a student needs a new PIN.</p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
-  view.querySelector("#back").onclick=renderHeadMasterDashboard;
-  view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
-}
 async function renderEditClass(cls){
   rememberPage("headmaster-dashboard");
   const original=cls.students||[];
