@@ -105,8 +105,8 @@ async function verifyAppPin(pin) {
   catch { return false; }
 }
 function renderAppPinSetup() {
-  activeScreenRenderer=()=>renderAppPinSetup();
   activeScreenRenderer=null;
+  activeScreenRenderer=()=>renderAppPinSetup();
   shell("", "", `<form class="form-card" id="devicePinSetup"><h2>${t("ఫోన్ App PIN సెట్ చేయండి","Set Your Phone App PIN")}</h2><p class="subtext">${t("ఈ ఫోన్‌లో App తెరిచినప్పుడు అడిగే 4 అంకెల PIN సెట్ చేయండి.","Create a 4-digit PIN required whenever this app is opened on this phone.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><button class="primary full" type="submit">${t("PIN సేవ్ చేయండి","Save App PIN")}</button><div id="formMessage"></div></form>`);
   view.querySelector("#devicePinSetup").onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");
