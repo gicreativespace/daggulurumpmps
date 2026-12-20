@@ -50,12 +50,16 @@
     const place = () => {
       const welcome = view.querySelector(".welcome-panel");
       const roles = view.querySelector(".role-stack");
-      if (welcome && roles) {
-        if (placement !== "welcome") ribbon.classList.remove("compact","is-expanded");
-        placement = "welcome";
+      const lockScreen = view.querySelector(".dmb-app-lock");
+      if ((welcome && roles) || lockScreen) {
+        const isLock = Boolean(lockScreen);
+        const anchor = isLock ? lockScreen : roles;
+        const nextPlacement = isLock ? "lock" : "welcome";
+        if (placement !== nextPlacement) ribbon.classList.remove("compact","is-expanded");
+        placement = nextPlacement;
         ribbon.classList.add("social-auto-visible");
         ribbon.classList.remove("social-auto-hidden");
-        if (ribbon.parentElement !== view || roles.nextElementSibling !== ribbon) roles.insertAdjacentElement("afterend",ribbon);
+        if (ribbon.parentElement !== view || anchor.nextElementSibling !== ribbon) anchor.insertAdjacentElement("afterend",ribbon);
       } else {
         if (placement !== "side") ribbon.classList.remove("is-expanded");
         placement = "side";
