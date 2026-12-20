@@ -3,9 +3,10 @@ import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
+import { mountParentRegistration, mountParentDashboard, getParentProfile } from "./modules/parent-portal.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
@@ -56,6 +57,7 @@ case "superadmin-dashboard": return renderSuperAdminDashboard();
       if(adminData.role!=="HEAD_MASTER"||adminData.status!=="active") return renderWelcome();
       return renderHeadMasterDashboard();
     }
+    case "parent-dashboard": { const profile=await getParentProfile(); if(!profile.registered)return renderWelcome(); return renderParentDashboard(profile); }
     case "teacher-dashboard": {
       const mobile=teacherMobileForUser();
       if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
@@ -128,6 +130,7 @@ async function resolveAppLockRole() {
       if(role==="GI_SUPER_ADMIN")return currentRole="superadmin";
     }
   } catch {}
+  try { const parent=await getParentProfile(); if(parent.registered)return currentRole="parent"; } catch {}
   const mobile=teacherMobileForUser();
   if(mobile){
     try { const teacherSnap=await getDoc(doc(db,"teachers",mobile)); if(teacherSnap.exists()&&teacherSnap.data().uid===currentUser.uid)return currentRole="teacher"; } catch {}
@@ -256,9 +259,37 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
-  if(currentRole==="parent") return showMessage(t("తల్లిదండ్రుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Parent dashboard will be available in a later phase."));
+  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(); return renderParentDashboard(profile); }
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
+}
+async function startParentAccess(){
+  try{
+    authFlowInProgress=true;
+    if(!auth.currentUser){const credential=await signInAnonymously(auth);currentUser=credential.user;}
+    else currentUser=auth.currentUser;
+    currentRole="parent";authFlowInProgress=false;
+    const profile=await getParentProfile();
+    if(profile.registered){
+      if(!hasAppPin())return renderAppPinSetup();
+      if(!appPinUnlocked)return renderAppPinUnlock();
+      return renderParentDashboard(profile);
+    }
+    return renderParentRegistration();
+  }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
+}
+function renderParentRegistration(){
+  activeScreenRenderer=()=>renderParentRegistration();
+  mountParentRegistration({view,onBack:renderWelcome,onComplete:async()=>{
+    const profile=await getParentProfile();
+    if(!hasAppPin())return renderAppPinSetup();
+    markPinUnlocked();return renderParentDashboard(profile);
+  }});
+}
+function renderParentDashboard(profile){
+  activeScreenRenderer=()=>renderParentDashboard(profile);
+  rememberPage("parent-dashboard");
+  mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:renderParentRegistration});
 }
 async function switchRoleSelection() {
   // Suppress auth-state routing while deliberately leaving the current role.
@@ -286,7 +317,7 @@ async function openSelectedRole(role) {
   if(!currentUser) {
     if(role==="headmaster")return renderHeadMasterLogin();
     if(role==="teacher")return renderTeacherLogin();
-    if(role==="parent")return showMessage(t("తల్లిదండ్రుల నిజమైన లాగిన్ తదుపరి దశలో ప్రారంభమవుతుంది.","Parent sign-in will be enabled in the next implementation step."));
+    if(role==="parent")return startParentAccess();
     return;
   }
   try {
@@ -301,7 +332,7 @@ async function openSelectedRole(role) {
       if(!mobile)throw new Error("This signed-in account is not a Teacher account.");
       return renderTeacherDashboard(mobile);
     }
-    if(role==="parent")return showMessage(t("తల్లిదండ్రుల లాగిన్ ఇంకా అందుబాటులో లేదు.","Parent login is not available yet."));
+    if(role==="parent")return startParentAccess();
   } catch(error){showMessage(escapeHtml(error.message),"error");}
 }
 
