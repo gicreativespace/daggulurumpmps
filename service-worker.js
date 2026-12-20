@@ -1,4 +1,4 @@
-const CACHE="digital-mana-badi-dashboard-v29";
+const CACHE="digital-mana-badi-dashboard-v30";
 const CORE=["./","./index.html","./css/app.css","./css/styles.css","./css/welcome-screen.css","./css/headmaster-login.css","./css/tribute-splash.css","./css/social-ribbon.css","./css/letters-practice.css","./js/app.js","./js/modules/letters-practice.js","./js/modules/role-dashboards.js","./js/modules/student-import.js","./js/shared/tribute-splash.js","./js/shared/social-ribbon.js","./js/firebase-client.js","./assets/branding/digital-mana-badi-logo.png","./assets/app-icons/icon-192.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
