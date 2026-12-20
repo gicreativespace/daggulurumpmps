@@ -76,12 +76,23 @@ async function saveAppPin(pin) {
   const hash = await hashAppPin(pin,salt);
   localStorage.setItem(appPinStorageKey(),JSON.stringify({salt,hash}));
 }
+function readStoredAppPin() {
+  try {
+    const key=appPinStorageKey();
+    let raw=localStorage.getItem(key);
+    if(!raw && currentUser?.uid){
+      const legacy=localStorage.getItem(APP_PIN_KEY);
+      if(legacy){localStorage.setItem(key,legacy);localStorage.removeItem(APP_PIN_KEY);raw=legacy;}
+    }
+    return JSON.parse(raw||"null");
+  } catch { return null; }
+}
 function hasAppPin() {
-  try { const value=JSON.parse(localStorage.getItem(appPinStorageKey())||"null"); return !!(value&&value.salt&&value.hash); }
-  catch { return false; }
+  const value=readStoredAppPin();
+  return !!(value&&value.salt&&value.hash);
 }
 async function verifyAppPin(pin) {
-  try { const saved=JSON.parse(localStorage.getItem(appPinStorageKey())||"null"); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
+  try { const saved=readStoredAppPin(); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
   catch { return false; }
 }
 function renderAppPinSetup() {
@@ -267,7 +278,7 @@ function renderTeacherLogin() {
       const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
       const credential=await signInWithCustomToken(auth,result.data.customToken);
       currentUser=credential.user; authFlowInProgress=false; if(!hasAppPin())return renderAppPinSetup(); if(!appPinUnlocked)return renderAppPinUnlock(); renderWelcome();
-    } catch(error) { form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
+    } catch(error) { authFlowInProgress=false; form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
   });
 }
 function renderTeacherPinSetup(mobile,masterPin) {
