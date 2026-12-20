@@ -355,10 +355,15 @@ function renderWelcome() {
   shell("", "", `
     <section class="welcome-panel" aria-label="Digital Mana Badi welcome">
       <h2 class="welcome-intro">${t("స్వాగతం","Welcome to")}</h2>
-      <div class="welcome-honourees" aria-label="B. V. Raju, C. V. P. Murthy Raju and D. N. Raju">
-        <h2>${t("శ్రీ బి.వి. రాజు","Sri B. V. Raju")}</h2>
-        <h2>${t("శ్రీ సి.వి.పి. మూర్తి రాజు","Sri C. V. P. Murthy Raju")}</h2>
-        <h2>${t("శ్రీ దంతులూరి నారాయణ రాజు","Sri D. N. Raju")}</h2>
+      <div class="welcome-honourees-block">
+        <p class="welcome-honourees-intro">${t("పశ్చిమ గోదావరి జిల్లాకు చెందిన ప్రముఖ విద్యాదాతలు, సంఘసేవకులు","Renowned philanthropists and social workers from West Godavari district")}</p>
+        <p class="welcome-honourees-context">${t("మన జిల్లాలో విద్యాభివృద్ధికి మార్గదర్శకులు అయిన","Who guided the educational development of our district")}</p>
+        <div class="welcome-honourees" aria-label="B. V. Raju, C. V. P. Murthy Raju and D. N. Raju">
+          <h2>${t("శ్రీ బి.వి. రాజు","Sri B. V. Raju")}</h2>
+          <h2>${t("శ్రీ సి.వి.పి. మూర్తి రాజు","Sri C. V. P. Murthy Raju")}</h2>
+          <h2>${t("శ్రీ దంతులూరి నారాయణ రాజు","Sri Dantuluri Narayana Raju")}</h2>
+        </div>
+        <p class="welcome-honourees-thanks">${t("గారికి కృతజ్ఞతలతో…","With gratitude…")}</p>
       </div>
       <div class="welcome-divider" aria-hidden="true"></div>
       <h1>${t("డిజిటల్ మన బడి","DIGITAL MANA BADI")}</h1>
