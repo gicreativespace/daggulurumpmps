@@ -363,7 +363,6 @@ function renderWelcome() {
           <h2>${t("శ్రీ సి.వి.పి. మూర్తి రాజు","Sri C. V. P. Murthy Raju")}</h2>
           <h2>${t("శ్రీ దంతులూరి నారాయణ రాజు","Sri Dantuluri Narayana Raju")}</h2>
         </div>
-        <p class="welcome-honourees-thanks">${t("గారికి కృతజ్ఞతలతో…","With gratitude…")}</p>
       </div>
       <div class="welcome-divider" aria-hidden="true"></div>
       <h1>${t("డిజిటల్ మన బడి","DIGITAL MANA BADI")}</h1>
