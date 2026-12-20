@@ -109,7 +109,7 @@ function renderAppPinSetup() {
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");
     if(f.pin.value!==f.confirm.value){f.querySelector("#formMessage").innerHTML='<p class="error">PINs do not match.</p>';return;}
     b.disabled=true;
-    try{await saveAppPin(f.pin.value);markPinUnlocked();renderTeacherDashboard(mobile);}
+    try{await saveAppPin(f.pin.value);markPinUnlocked();await openAuthenticatedRoleDashboard();}
     catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
@@ -121,6 +121,21 @@ function renderAppPinUnlock() {
     if(await verifyAppPin(f.pin.value)){markPinUnlocked();restoreLastPage();}
     else{f.querySelector("#formMessage").innerHTML='<p class="error">Incorrect App PIN. Try again.</p>';b.disabled=false;f.pin.value="";f.pin.focus();}
   };
+}
+async function openAuthenticatedRoleDashboard() {
+  if(currentRole==="headmaster") return renderHeadMasterDashboard();
+  if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
+  if(currentRole==="parent") return showMessage(t("తల్లిదండ్రుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Parent dashboard will be available in a later phase."));
+  if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
+  return renderWelcome();
+}
+async function switchRoleSelection() {
+  try { if(auth.currentUser) await signOut(auth); } catch {}
+  currentUser=null; currentRole=""; clearPinSession(); renderWelcome();
+}
+function lockCurrentRole() {
+  clearPinSession();
+  renderAppPinUnlock();
 }
 async function openSelectedRole(role) {
   if(!currentUser) {
@@ -262,7 +277,7 @@ function renderSuperAdminDashboard(){
   shell("", "", `
     <div class="dashboard-head"><div><h1>${t("GI సూపర్ అడ్మిన్ డాష్‌బోర్డ్","GI Super Admin Dashboard")}</h1><p>${t("GI Education ప్లాట్‌ఫామ్ నిర్వహణ","GI Education platform administration")}</p></div><button class="secondary" id="logout">${t("లాగ్ అవుట్","Log out")}</button></div>
     <section class="panel"><h2>${t("స్వాగతం","Welcome")}</h2><p class="subtext">${t("మీ GI Super Admin ఖాతా విజయవంతంగా ధృవీకరించబడింది.","Your GI Super Admin account has been verified.")}</p><p class="notice">${t("పాఠశాలల నిర్వహణ మరియు GI స్థాయి ఫీచర్లు తదుపరి దశల్లో జోడించబడతాయి.","School management and GI-level tools will be added in upcoming phases.")}</p></section>`);
-  view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
+  view.querySelector("#logout").onclick=lockCurrentRole;
 }
 function renderTeacherLogin() {
   shell("", "", `
@@ -284,7 +299,7 @@ function renderTeacherLogin() {
       const credential=await signInWithEmailAndPassword(auth,makeTeacherEmail(teacherLoginId),firebasePassword);
       const teacherSnap=await getDoc(doc(db,"teachers",teacherLoginId));
       if(!teacherSnap.exists() || teacherSnap.data().uid!==credential.user.uid || teacherSnap.data().status!=="active"){await signOut(auth);throw new Error("Teacher account is not active. Contact the Head Master.");}
-      currentUser=credential.user; authFlowInProgress=false;
+      currentUser=credential.user; currentRole="teacher"; authFlowInProgress=false;
       if(enteredPin.length===6)return renderTeacherPinSetup(teacherLoginId);
       await saveAppPin(enteredPin);markPinUnlocked();renderTeacherDashboard(teacherLoginId);
     } catch(error) {
@@ -313,7 +328,7 @@ function renderTeacherPinSetup(mobile) {
     b.disabled=true;
     try{
       await updatePassword(auth.currentUser,makeTeacherPassword(mobile,f.pin.value));
-      await saveAppPin(f.pin.value);markPinUnlocked();renderWelcome();
+      await saveAppPin(f.pin.value);markPinUnlocked();await renderTeacherDashboard(mobile);
     }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
@@ -326,7 +341,7 @@ async function renderHeadMasterDashboard() {
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
-      onHome:renderWelcome,onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();},
+      onHome:switchRoleSelection,onLogout:lockCurrentRole,
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
       onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),
       onEditTeacher:id=>{const row=teacherRows.find(x=>x.id===id);if(row)renderEditTeacher(row);},
@@ -521,9 +536,9 @@ async function renderTeacherDashboard(mobile){
     for(const id of classIds){const c=await getDoc(doc(db,"classes",id));if(c.exists())classRows.push({id:c.id,...c.data()});}
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"teacher",language,teacher,classes:classRows,
-      onHome:renderWelcome,
+      onHome:switchRoleSelection,
       onLearning:()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile),
-      onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();}
+      onLogout:lockCurrentRole
     });
     activeScreenRenderer();
   } catch(error) {
