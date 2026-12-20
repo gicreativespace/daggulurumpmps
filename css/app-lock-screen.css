@@ -1,22 +1,93 @@
-/* Dedicated App Lock screen styles. Kept separate from existing dashboard and welcome styles. */
-.dmb-app-lock{width:min(100%,620px);margin:clamp(10px,3vh,28px) auto;padding:clamp(14px,3vw,25px);border:1px solid var(--border);border-radius:26px;background:var(--surface);box-shadow:var(--shadow);color:var(--text)}
-.dmb-lock-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.dmb-lock-role{font-size:10px;font-weight:850;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
-.dmb-lock-switch{border:1px solid color-mix(in srgb,var(--green) 24%,var(--border));border-radius:999px;padding:8px 13px;background:var(--surface2);color:var(--green);font-size:12px;font-weight:800;cursor:pointer}
-.dmb-lock-switch:hover{border-color:var(--green);background:var(--surface)}
-.dmb-lock-heading{text-align:center;margin:0 0 14px}
+/* Dedicated App Lock screen styles. Isolated from welcome and dashboard layouts. */
+.dmb-app-lock{
+  width:min(100%,680px);
+  min-height:0;
+  margin:clamp(4px,1vh,10px) auto;
+  padding:clamp(10px,1.8vh,16px) clamp(13px,2.5vw,22px);
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--surface);
+  box-shadow:0 14px 38px rgba(22,65,39,.12);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(6px,1vh,10px);
+}
+.dmb-lock-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
 .dmb-lock-overline{font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--green)}
-.dmb-lock-heading h1{margin:5px 0 2px;color:var(--deep);font-size:clamp(20px,4vw,28px);line-height:1.2}
-.dmb-lock-heading p{margin:0;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em}
-.dmb-lock-school-photo{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:19px;border:1px solid var(--border);background:var(--surface2);box-shadow:0 8px 24px rgba(22,65,39,.10)}
-.dmb-lock-school-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.dmb-lock-message{margin:13px 0;padding:13px 16px;border:1px solid color-mix(in srgb,var(--green) 18%,var(--border));border-radius:15px;background:linear-gradient(110deg,color-mix(in srgb,var(--green) 8%,var(--surface)),var(--surface2));text-align:center}
-.dmb-lock-message strong{display:block;color:var(--deep);font-size:clamp(14px,2.6vw,17px);line-height:1.5}
-.dmb-lock-message p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
-.dmb-lock-form{width:min(100%,390px);margin:0 auto;padding:17px;border:1px solid var(--border);border-radius:17px;background:var(--surface2);text-align:center}
-.dmb-lock-form h2{margin:0;color:var(--deep);font-size:19px}
-.dmb-lock-form>p{margin:4px 0 12px;color:var(--muted);font-size:12px}
-.dmb-lock-form input[name="pin"]{display:block;width:100%;max-width:210px;margin:0 auto 12px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:24px;font-weight:800;letter-spacing:.55em;text-align:center;outline-offset:2px}
-.dmb-lock-form .primary{max-width:100%;min-height:44px}
+.dmb-lock-switch{
+  border:1px solid color-mix(in srgb,var(--green) 28%,var(--border));
+  border-radius:999px;padding:7px 13px;background:var(--surface2);
+  color:var(--green);font-size:11px;font-weight:850;cursor:pointer;
+  transition:background .18s ease,transform .18s ease,border-color .18s ease
+}
+.dmb-lock-switch:hover{border-color:var(--green);background:var(--surface);transform:translateY(-1px)}
+.dmb-lock-heading{text-align:center;margin:0}
+.dmb-lock-greeting{display:block;color:var(--green);font-size:clamp(12px,1.7vw,15px);font-weight:850;letter-spacing:.04em}
+.dmb-lock-role-title{
+  margin:1px 0 3px;color:var(--deep);font-size:clamp(25px,4.4vw,36px);
+  line-height:1.2;font-weight:950;letter-spacing:-.025em
+}
+.dmb-lock-heading h2{margin:2px 0;color:var(--text);font-size:clamp(14px,2vw,18px);font-weight:850}
+.dmb-lock-location{margin:2px 0;color:var(--muted);font-size:11px;font-weight:700}
+.dmb-lock-location span{color:var(--green);font-size:14px}
+.dmb-lock-tagline{margin:3px 0 0;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.06em}
+.dmb-lock-school-photo{
+  width:100%;aspect-ratio:16/5.6;max-height:clamp(115px,22vh,190px);
+  overflow:hidden;border-radius:17px;border:1px solid var(--border);
+  background:var(--surface2);box-shadow:0 7px 22px rgba(22,65,39,.10)
+}
+.dmb-lock-school-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.dmb-lock-message{
+  margin:0;padding:clamp(8px,1.3vh,12px) 14px;
+  border:1px solid color-mix(in srgb,var(--green) 18%,var(--border));
+  border-radius:14px;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--green) 8%,var(--surface)),var(--surface2));
+  text-align:center
+}
+.dmb-lock-message strong{display:block;color:var(--deep);font-size:clamp(13px,2vw,16px);line-height:1.4}
+.dmb-lock-message p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.dmb-lock-form{
+  width:min(100%,390px);margin:0 auto;padding:clamp(10px,1.5vh,14px) 16px;
+  border:1px solid var(--border);border-radius:16px;background:var(--surface2);text-align:center
+}
+.dmb-lock-form h2{margin:0;color:var(--deep);font-size:17px;font-weight:900}
+.dmb-lock-form>p{margin:3px 0 9px;color:var(--muted);font-size:11px}
+.dmb-lock-form input[name="pin"]{
+  display:block;width:100%;max-width:210px;margin:0 auto 9px;padding:9px 12px;
+  border:1px solid var(--border);border-radius:11px;background:var(--surface);
+  color:var(--text);font-size:22px;font-weight:850;letter-spacing:.55em;
+  text-align:center;outline-offset:2px
+}
+.dmb-lock-form .primary{
+  width:100%;max-width:100%;min-height:46px;border:0;border-radius:12px;
+  background:linear-gradient(110deg,#17643c,#2d8b57 58%,#3b9c68);
+  color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em;
+  box-shadow:0 7px 16px rgba(24,105,62,.23);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease
+}
+.dmb-lock-form .primary:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 9px 20px rgba(24,105,62,.28)}
+.dmb-lock-form .primary:active{transform:translateY(0)}
+.dmb-lock-form .primary:disabled{opacity:.65;cursor:wait;transform:none}
 .dmb-lock-form #formMessage:empty{display:none}
-@media(max-width:520px){.dmb-app-lock{margin:8px auto;padding:12px;border-radius:20px}.dmb-lock-switch-row{margin-bottom:10px}.dmb-lock-school-photo{border-radius:15px}.dmb-lock-message{padding:11px 12px;margin:10px 0}.dmb-lock-message p{font-size:12px}.dmb-lock-form{padding:14px}}
+.dmb-lock-form #formMessage p{margin:6px 0 0;font-size:11px}
+@media(max-width:600px){
+  .dmb-app-lock{width:min(100%,520px);margin:3px auto;padding:9px 11px;border-radius:18px;gap:6px}
+  .dmb-lock-switch-row{gap:8px}
+  .dmb-lock-overline{font-size:9px}
+  .dmb-lock-switch{padding:6px 10px;font-size:10px}
+  .dmb-lock-role-title{font-size:clamp(23px,7vw,30px)}
+  .dmb-lock-school-photo{aspect-ratio:16/6.2;max-height:clamp(100px,18vh,145px);border-radius:13px}
+  .dmb-lock-message{padding:8px 10px}
+  .dmb-lock-message p{font-size:11px}
+  .dmb-lock-form{padding:9px 12px}
+  .dmb-lock-form input[name="pin"]{padding:8px 10px;margin-bottom:7px}
+  .dmb-lock-form .primary{min-height:43px}
+}
+@media(max-height:700px){
+  .dmb-app-lock{gap:5px;padding-top:7px;padding-bottom:7px}
+  .dmb-lock-school-photo{max-height:clamp(88px,16vh,125px)}
+  .dmb-lock-message{padding-top:7px;padding-bottom:7px}
+  .dmb-lock-form{padding-top:8px;padding-bottom:8px}
+}
