@@ -41,26 +41,38 @@
     visibility:visible!important;
   }
 
-  /* Welcome: two cards per row, preserving the existing card artwork. */
+  /* Welcome: all four role cards in one horizontal row.
+     Restore the original portrait card proportions and show each full photo. */
   #app:has(.welcome-panel) .welcome-panel {
     flex:0 0 auto;
     margin:0 0 4px!important;
   }
   #app:has(.welcome-panel) .role-stack {
     display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-auto-rows:minmax(0,1fr);
-    gap:10px!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-rows:auto;
+    gap:clamp(9px,1.1vw,15px)!important;
     width:100%;
-    max-width:660px;
+    max-width:1180px;
     margin:0 auto!important;
+    align-items:stretch!important;
   }
   #app:has(.welcome-panel) .role-card.role-tile {
-    min-height:clamp(108px,17vh,145px)!important;
-    max-height:150px;
-    aspect-ratio:2.05/1!important;
-    padding:12px 14px!important;
-    border-radius:16px!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    aspect-ratio:3/4!important;
+    padding:15px 13px 14px!important;
+    border-radius:19px!important;
+  }
+  #app:has(.welcome-panel) .role-tile .role-photo {
+    object-fit:contain!important;
+    object-position:center center!important;
+    transform:none!important;
+  }
+  #app:has(.welcome-panel) .role-tile:hover .role-photo {
+    transform:none!important;
   }
   #app:has(.welcome-panel) .role-tile .role-index {
     top:9px!important;
