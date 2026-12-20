@@ -3559,3 +3559,29 @@ body.has-authenticated-role #app > .main-view{
   box-shadow:none!important;
   outline:0!important;
 }
+
+
+/* Desktop Welcome page: allow the shared footer to remain visible after the
+   social ribbon instead of clipping it below the one-viewport welcome shell. */
+@media(min-width:701px){
+  #app.app-shell:has(.welcome-panel){
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100svh!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+  #app:has(.welcome-panel) > .main-view{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  #app:has(.welcome-panel) > .footer{
+    display:flex!important;
+    visibility:visible!important;
+    position:static!important;
+    flex:0 0 auto!important;
+    transform:none!important;
+    margin:0 auto!important;
+  }
+}
