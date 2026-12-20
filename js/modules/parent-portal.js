@@ -28,7 +28,7 @@ export async function getParentProfile(){
   if(rejected)return {registered:false,rejected:true,request:rejected};
   return {registered:false};
 }
-function renderParentRequestStatus(view,status,onBack,request=null){
+function renderParentRequestStatus(view,status,onBack,request=null,onApproved=null){
   const pending=status==="pending";
   const dateValue=request?.createdAt?.toDate?request.createdAt.toDate():request?.createdAt?new Date(request.createdAt):new Date();
   const submittedDate=Number.isNaN(dateValue.getTime())?"—":new Intl.DateTimeFormat(te()?"te-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"}).format(dateValue);
@@ -36,7 +36,7 @@ function renderParentRequestStatus(view,status,onBack,request=null){
   const timeline='<div class="dmb-parent-timeline"><div class="dmb-parent-step done"><i>✓</i><span><strong>'+t("అభ్యర్థన పంపబడింది","Request submitted")+'</strong><small>'+submittedDate+'</small></span></div><div class="dmb-parent-step '+(pending?"current":"done")+'"><i>'+(pending?"2":"✓")+'</i><span><strong>'+t("పాఠశాల ధృవీకరణ","School verification")+'</strong><small>'+(pending?t("ప్రధానోపాధ్యాయుల పరిశీలనలో ఉంది","Awaiting Head Master review"):t("పాఠశాల పరిశీలన పూర్తయింది","School review completed"))+'</small></span></div><div class="dmb-parent-step '+(pending?"upcoming":"rejected")+'"><i>'+(pending?"3":"!")+'</i><span><strong>'+t("ఖాతా అనుసంధానం","Account linking")+'</strong><small>'+(pending?t("ఆమోదం తర్వాత అందుబాటులోకి వస్తుంది","Available after approval"):t("ఆమోదం లభించలేదు — పాఠశాలను సంప్రదించండి","Not approved — contact the school"))+'</small></span></div></div>';
   view.innerHTML='<section class="dmb-parent-portal dmb-parent-status-page"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("Parent Linking","Parent Linking")+'</h1><p>'+t("మీ అభ్యర్థన స్థితిని ఇక్కడ తెలుసుకోండి.","Track your parent-linking request here.")+'</p></div><section class="dmb-parent-status-card"><div class="dmb-parent-status-top"><span class="dmb-parent-status-icon">'+(pending?"⌛":"!")+'</span><span class="dmb-parent-status-pill '+(pending?"pending":"rejected")+'">'+(pending?t("ఆమోదం కోసం వేచి ఉంది","Approval pending"):t("ఆమోదం లభించలేదు","Not approved"))+'</span></div><h2>'+(pending?t("మీ అభ్యర్థన పాఠశాలకు చేరింది","Your request is with the school"):t("అభ్యర్థనపై పాఠశాల సమీక్ష అవసరం","School follow-up required"))+'</h2><p>'+(pending?t("ప్రధానోపాధ్యాయులు విద్యార్థి వివరాలను పరిశీలిస్తున్నారు. ఆమోదం పూర్తయ్యే వరకు మళ్లీ నమోదు చేయాల్సిన అవసరం లేదు.","The Head Master is reviewing the student details. You do not need to register again while this request is pending."):t("దయచేసి పాఠశాల సిబ్బందిని సంప్రదించి వివరాలను సరిచూసుకోండి.","Please contact the school to verify the submitted details."))+'</p></section><section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+t("అభ్యర్థన వివరాలు","Request details")+'</h2><p>'+t("మీరు సమర్పించిన సమాచారం","Information you submitted")+'</p></div><div class="dmb-parent-status-grid">'+detail(t("తల్లిదండ్రుల పేరు","Parent name"),request?.parentName)+detail(t("సంబంధం","Relation"),request?.relation)+detail(t("తరగతి","Class"),request?.classLevel)+detail(t("రోల్ నంబర్","Roll number"),request?.rollNumber)+detail(t("సమర్పించిన తేదీ","Submitted on"),submittedDate)+'</div></section><section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+t("ప్రాసెస్ స్థితి","Request progress")+'</h2><p>'+t("మీ అభ్యర్థన ప్రయాణం","Your request journey")+'</p></div>'+timeline+'</section><div class="dmb-parent-status-actions"><button type="button" class="dmb-parent-back" id="parentBackToHome">'+t("← హోమ్‌కు వెనక్కి","← Back to home")+'</button><button type="button" class="dmb-parent-refresh" id="parentRefreshStatus">'+t("స్థితిని మళ్లీ చూడండి ↻","Refresh status ↻")+'</button></div></section>';
   view.querySelector("#parentBackToHome").onclick=()=>{if(typeof onBack==="function")onBack();};
-  view.querySelector("#parentRefreshStatus").onclick=async e=>{const button=e.currentTarget;button.disabled=true;button.textContent=t("చూస్తున్నాం…","Checking…");try{const latest=await getParentProfile();if(latest.registered){button.textContent=t("ఆమోదం పూర్తయింది","Approved");return;}if(latest.pending||latest.rejected){renderParentRequestStatus(view,latest.pending?"pending":"rejected",onBack,latest.request);return;}button.textContent=t("రిక్వెస్ట్ కనిపించలేదు","No request found");}catch(error){button.disabled=false;button.textContent=t("మళ్లీ ప్రయత్నించండి","Try again");}};
+  view.querySelector("#parentRefreshStatus").onclick=async e=>{const button=e.currentTarget;button.disabled=true;button.textContent=t("చూస్తున్నాం…","Checking…");try{const latest=await getParentProfile();if(latest.registered){if(typeof onApproved==="function"){onApproved(latest);return;}button.textContent=t("ఆమోదం పూర్తయింది","Approved");return;}if(latest.pending||latest.rejected){renderParentRequestStatus(view,latest.pending?"pending":"rejected",onBack,latest.request);return;}button.textContent=t("రిక్వెస్ట్ కనిపించలేదు","No request found");}catch(error){button.disabled=false;button.textContent=t("మళ్లీ ప్రయత్నించండి","Try again");}};
 }
 export function mountParentRegistration({view,onComplete,onBack,initialProfile=null}){
   let stage=1,level="",roll="",dob="";
@@ -61,18 +61,18 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
           const parentName=form.elements.parentName.value.trim(),relation=form.elements.relation.value;
           if(!parentName||parentName.length>100||!relation||relation.length>50)throw new Error(t("తల్లిదండ్రుల వివరాలను సరిచూసుకోండి.","Please check the parent details."));
           const existing=await getOwnParentRequests();
-          if(existing.some(item=>item.status==="pending")){renderParentRequestStatus(view,"pending",onBack,existing.find(item=>item.status==="pending"));return;}
+          if(existing.some(item=>item.status==="pending")){renderParentRequestStatus(view,"pending",onBack,existing.find(item=>item.status==="pending"),onComplete);return;}
           await addDoc(collection(db,"parentLinkRequests"),{
             parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()
           });
-          renderParentRequestStatus(view,"pending",onBack,{parentName,relation,classLevel:level,rollNumber:roll,createdAt:new Date()});
+          renderParentRequestStatus(view,"pending",onBack,{parentName,relation,classLevel:level,rollNumber:roll,createdAt:new Date()},onComplete);
         }
       }catch(error){msg.textContent=error?.message||t("దయచేసి మళ్లీ ప్రయత్నించండి.","Please try again.");button.disabled=false;}
     };
   };
   const showProfile=profile=>{
-    if(profile?.pending)renderParentRequestStatus(view,"pending",onBack,profile.request);
-    else if(profile?.rejected)renderParentRequestStatus(view,"rejected",onBack,profile.request);
+    if(profile?.pending)renderParentRequestStatus(view,"pending",onBack,profile.request,onComplete);
+    else if(profile?.rejected)renderParentRequestStatus(view,"rejected",onBack,profile.request,onComplete);
     else render();
   };
   if(initialProfile)showProfile(initialProfile);
