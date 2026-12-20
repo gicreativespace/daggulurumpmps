@@ -142,6 +142,12 @@ function appLockWelcome(role) {
   };
   return copy[role]||["డిజిటల్ మన బడికి స్వాగతం","మన బడి అభివృద్ధిలో మీ పాత్ర ఎంతో విలువైనది.","Welcome back","Your role makes a difference to our school."];
 }
+function appLockTimeGreeting() {
+  const hour=new Date().getHours();
+  if(hour<12)return t("శుభోదయం","Good morning");
+  if(hour<17)return t("శుభ మధ్యాహ్నం","Good afternoon");
+  return t("శుభ సాయంత్రం","Good evening");
+}
 async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
   const role=await resolveAppLockRole();
@@ -151,13 +157,15 @@ async function renderAppPinUnlock() {
   shell("", "", `
     <section class="dmb-app-lock" aria-label="Digital Mana Badi app lock">
       <div class="dmb-lock-switch-row">
-        <span class="dmb-lock-role">${escapeHtml(roleName)}</span>
+        <span class="dmb-lock-overline">DIGITAL MANA BADI</span>
         <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
       </div>
       <header class="dmb-lock-heading">
-        <span class="dmb-lock-overline">DIGITAL MANA BADI</span>
-        <h1>${schoolName}</h1>
-        <p>${t("Learn · Inspire · Motivate","Learn · Inspire · Motivate")}</p>
+        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
+        <h1 class="dmb-lock-role-title">${escapeHtml(roleName)}</h1>
+        <h2>${schoolName}</h2>
+        <p class="dmb-lock-location"><span aria-hidden="true">⌖</span> ${escapeHtml(APP_CONFIG.schoolAddress||"")}</p>
+        <p class="dmb-lock-tagline">${t("Learn · Inspire · Motivate","Learn · Inspire · Motivate")}</p>
       </header>
       <div class="dmb-lock-school-photo"><img src="./assets/branding/school/school-building.jpg" alt="${t("పాఠశాల భవనం","School building")}" fetchpriority="high"></div>
       <section class="dmb-lock-message" aria-live="polite">
