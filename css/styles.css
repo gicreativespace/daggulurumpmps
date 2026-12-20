@@ -2356,7 +2356,7 @@ body.contact-popup-open{overflow:hidden}
   bottom:auto!important;
   transform:translateX(-50%)!important;
   flex:0 0 var(--gcs-footer-height)!important;
-  width:100vw!important;
+  width:100%!important;
   max-width:none!important;
   min-height:var(--gcs-footer-height)!important;
   height:var(--gcs-footer-height)!important;
