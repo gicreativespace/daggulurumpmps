@@ -51,10 +51,12 @@
       const welcome = view.querySelector(".welcome-panel");
       const roles = view.querySelector(".role-stack");
       const lockScreen = view.querySelector(".dmb-app-lock");
-      if ((welcome && roles) || lockScreen) {
+      const roleLogin = view.querySelector(".role-login-layout");
+      if ((welcome && roles) || lockScreen || roleLogin) {
         const isLock = Boolean(lockScreen);
-        const anchor = isLock ? lockScreen : roles;
-        const nextPlacement = isLock ? "lock" : "welcome";
+        const isLogin = !isLock && !(welcome && roles) && Boolean(roleLogin);
+        const anchor = isLock ? lockScreen : (isLogin ? roleLogin : roles);
+        const nextPlacement = isLock ? "lock" : (isLogin ? "login" : "welcome");
         if (placement !== nextPlacement) ribbon.classList.remove("compact","is-expanded");
         placement = nextPlacement;
         ribbon.classList.add("social-auto-visible");
