@@ -2372,3 +2372,44 @@ body:not(.tribute-splash-active) #app > .main-view{
   .student-row-card input,.student-row-card select{min-height:45px;font-size:13px}
   .student-register-toolbar{align-items:flex-start}
 }
+
+
+/* Teacher assignment: always-visible class cards with persistent subject panels */
+.teacher-class-picker{display:block!important}
+.teacher-class-picker-panel{padding:15px;border:1px solid var(--border);border-radius:17px;background:var(--surface2)}
+.teacher-class-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.teacher-class-picker-heading strong{color:var(--deep);font-size:14px}
+.teacher-class-picker-heading small{color:var(--muted);font-size:10px}
+.teacher-class-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.teacher-class-tile{display:flex;min-width:0;min-height:106px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 8px;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease;box-shadow:0 2px 8px rgba(20,50,35,.04)}
+.teacher-class-tile:hover{transform:translateY(-2px);border-color:var(--green)}
+.teacher-class-tile.is-selected{border:2px solid var(--green);background:#eaf7ee;color:#1e7140;box-shadow:0 4px 13px rgba(35,130,75,.1)}
+.teacher-class-tile-number{font-size:25px;line-height:1;font-weight:900;letter-spacing:-.04em}
+.teacher-class-tile-name{font-size:12px;font-weight:850}
+.teacher-class-tile-status{display:flex;min-height:18px;align-items:center;gap:4px;color:var(--muted);font-size:9px;font-weight:750}
+.teacher-class-tile.is-selected .teacher-class-tile-status{color:#247b48}
+.teacher-class-selected-mark{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#25834c;color:#fff;font-size:11px}
+.teacher-assignment-card{scroll-margin-top:20px}
+.teacher-assignment-card-head{align-items:center}
+.teacher-subject-count{flex:0 0 auto;padding:6px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:10px;font-weight:850}
+.teacher-subject-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.teacher-subject-option{display:flex;min-height:48px;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer}
+.teacher-subject-option.is-selected{border-color:var(--green);background:#eef8f0}
+.teacher-subject-option input{position:absolute;opacity:0;width:1px;height:1px}
+.teacher-subject-check{display:grid;place-items:center;width:21px;height:21px;flex:0 0 21px;border:1px solid var(--border);border-radius:6px;color:transparent;font-size:13px;font-weight:900}
+.teacher-subject-option.is-selected .teacher-subject-check{border-color:#25834c;background:#25834c;color:#fff}
+.teacher-subject-option>span:last-child{color:var(--deep);font-size:12px;font-weight:800}
+@media(max-width:680px){
+ .teacher-class-picker-panel{padding:12px}
+ .teacher-class-picker-heading{display:block}
+ .teacher-class-picker-heading small{display:block;margin-top:4px}
+ .teacher-class-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .teacher-class-tile{min-height:91px;padding:10px 5px}
+ .teacher-class-tile-number{font-size:23px}
+ .teacher-class-tile-name{font-size:11px}
+ .teacher-class-tile-status{font-size:8px}
+ .teacher-assignment-card-head{align-items:flex-start}
+ .teacher-subject-count{font-size:9px}
+ .teacher-subject-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .teacher-subject-option{min-height:46px;padding:8px}
+}
