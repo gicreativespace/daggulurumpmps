@@ -116,7 +116,8 @@ function renderAppPinSetup() {
 }
 function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
-  shell("", "", `<form class="form-card" id="devicePinUnlock"><h2>${t("App PIN నమోదు చేయండి","Enter App PIN")}</h2><p class="subtext">${t("మీ ఫోన్‌లో Digital Mana Badi తెరవడానికి 4 అంకెల PIN నమోదు చేయండి.","Enter your 4-digit phone App PIN to continue.")}</p><div class="field"><label>4-digit App PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required autofocus></div><button class="primary full" type="submit">${t("తెరవండి","Unlock")}</button><div id="formMessage"></div></form>`);
+  shell("", "", `<form class="form-card" id="devicePinUnlock"><h2>${t("App PIN నమోదు చేయండి","Enter App PIN")}</h2><p class="subtext">${t("మీ ఫోన్‌లో Digital Mana Badi తెరవడానికి 4 అంకెల PIN నమోదు చేయండి.","Enter your 4-digit phone App PIN to continue.")}</p><div class="field"><label>4-digit App PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required autofocus></div><button class="primary full" type="submit">${t("తెరవండి","Unlock")}</button><button class="secondary full" type="button" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")}</button><div id="formMessage"></div></form>`);
+  view.querySelector("#switchRoleFromPin").onclick=()=>switchRoleSelection();
   view.querySelector("#devicePinUnlock").onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");b.disabled=true;
     if(await verifyAppPin(f.pin.value)){markPinUnlocked();restoreLastPage();}
