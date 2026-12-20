@@ -3165,3 +3165,32 @@ html,body{
     padding:2px 10px env(safe-area-inset-bottom,0px)!important;
   }
 }
+
+
+/* Approved compact horizontal footer flag with a centered navy Ashoka Chakra. */
+#app > .footer .footer-tricolour,
+[data-theme="dark"] #app > .footer .footer-tricolour{
+  width:112px!important;
+  height:12px!important;
+  overflow:hidden!important;
+  border-radius:99px!important;
+  display:flex!important;
+  align-items:stretch!important;
+}
+#app > .footer .footer-tricolour i,
+[data-theme="dark"] #app > .footer .footer-tricolour i{
+  display:flex!important;
+  flex:1 1 0!important;
+  height:12px!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#app > .footer .footer-tricolour i:nth-child(1){background:#e68b36!important}
+#app > .footer .footer-tricolour i:nth-child(2){background:#fffefa!important;color:#17477d!important}
+#app > .footer .footer-tricolour i:nth-child(3){background:#348653!important}
+#app > .footer .footer-tricolour .footer-chakra svg{
+  display:block!important;
+  width:11px!important;
+  height:11px!important;
+  flex:none!important;
+}
