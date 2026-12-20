@@ -359,11 +359,14 @@ function renderWelcome() {
       <div class="welcome-honourees-block">
         <p class="welcome-honourees-intro">${t("పశ్చిమ గోదావరి జిల్లాకు చెందిన ప్రముఖ విద్యాదాతలు, సంఘసేవకులు","Renowned philanthropists and social workers from West Godavari district")}</p>
         <p class="welcome-honourees-context">${t("మన జిల్లాలో విద్యాభివృద్ధికి మార్గదర్శకులు అయిన","Who guided the educational development of our district")}</p>
-        <div class="welcome-honourees" aria-label="B. V. Raju, C. V. P. Murthy Raju and D. N. Raju">
-          <h2>${t("శ్రీ బి.వి. రాజు","Sri B. V. Raju")}</h2>
-          <h2>${t("శ్రీ సి.వి.పి. మూర్తి రాజు","Sri C. V. P. Murthy Raju")}</h2>
-          <h2>${t("శ్రీ దంతులూరి నారాయణ రాజు","Sri Dantuluri Narayana Raju")}</h2>
-        </div>
+        <button type="button" class="welcome-honourees-launch" data-open-tribute aria-label="${t("మహనీయుల జీవిత కథలు చదవండి","Read the lives of our educational visionaries")}">
+          <span class="welcome-honourees" aria-label="B. V. Raju, C. V. P. Murthy Raju and D. N. Raju">
+            <h2>${t("శ్రీ బి.వి. రాజు","Sri B. V. Raju")}</h2>
+            <h2>${t("శ్రీ సి.వి.పి. మూర్తి రాజు","Sri C. V. P. Murthy Raju")}</h2>
+            <h2>${t("శ్రీ దంతులూరి నారాయణ రాజు","Sri Dantuluri Narayana Raju")}</h2>
+          </span>
+          <span class="welcome-honourees-action">${t("వారి జీవిత కథలు చదవండి","Read their life stories")} <span aria-hidden="true">↗</span></span>
+        </button>
       </div>
       <div class="welcome-divider" aria-hidden="true"></div>
       <h1>${t("డిజిటల్ మన బడి","DIGITAL MANA BADI")}</h1>
@@ -378,6 +381,9 @@ function renderWelcome() {
       ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
       <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
     </section>`);
+  view.querySelector("[data-open-tribute]")?.addEventListener("click", () => {
+    showTributeIntroduction(() => {});
+  });
   view.querySelectorAll("[data-role]").forEach(button => button.addEventListener("click", () => {
     const role = button.dataset.role;
     if (role === "community") return showMessage(t("ఈ విభాగం తదుపరి దశలో అందుబాటులోకి వస్తుంది.","This section will be available in a later phase."));
