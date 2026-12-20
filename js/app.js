@@ -7,7 +7,7 @@ import { mountParentRegistration, mountParentDashboard, getParentProfile } from 
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
 const view = document.querySelector("#view");
@@ -573,16 +573,55 @@ function renderTeacherPinSetup(mobile) {
     }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
+async function loadParentLinkRequests(){
+  const q=query(collection(db,"parentLinkRequests"),where("status","==","pending"));
+  const snap=await getDocs(q);
+  return snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+async function reviewParentLinkRequest(requestId,decision){
+  if(!["approved","rejected"].includes(decision))throw new Error("Invalid review action.");
+  const requestRef=doc(db,"parentLinkRequests",requestId);
+  await runTransaction(db,async tx=>{
+    const requestSnap=await tx.get(requestRef);
+    if(!requestSnap.exists())throw new Error("This request no longer exists.");
+    const request=requestSnap.data();
+    if(request.status!=="pending")throw new Error("This request has already been reviewed.");
+    if(decision==="rejected"){
+      tx.update(requestRef,{status:"rejected",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
+      return;
+    }
+    const classId="class-"+Number(request.classLevel);
+    const classRef=doc(db,"classes",classId);
+    const parentRef=doc(db,"parents",request.parentUid);
+    const [classSnap,parentSnap]=await Promise.all([tx.get(classRef),tx.get(parentRef)]);
+    if(!classSnap.exists())throw new Error("Class record not found. Check the class register.");
+    const classData=classSnap.data(),students=Array.isArray(classData.students)?classData.students:[];
+    const index=students.findIndex(s=>Number(s.rollNumber)===Number(request.rollNumber));
+    if(index<0)throw new Error("Roll number not found in this class.");
+    const student=students[index];
+    if(String(student.dob||"")!==String(request.dob||""))throw new Error("Date of birth does not match the school register.");
+    if(student.parentUid)throw new Error("This student is already linked to a Parent account.");
+    const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
+    if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
+    const updatedStudents=students.map((s,i)=>i===index?{...s,parentUid:request.parentUid,parentName:request.parentName,parentRelation:request.relation,parentLinkedAt:new Date().toISOString()}:s);
+    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name};
+    tx.update(classRef,{students:updatedStudents,updatedAt:serverTimestamp()});
+    tx.set(parentRef,{parentUid:request.parentUid,parentName:request.parentName,linkedChildren:[...linkedChildren,child],updatedAt:serverTimestamp()},{merge:true});
+    tx.update(requestRef,{status:"approved",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
+  });
+}
 async function renderHeadMasterDashboard() {
   activeScreenRenderer=()=>renderHeadMasterDashboard();
   rememberPage("headmaster-dashboard");
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
   try {
-    const [teachersSnap, classesSnap] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
+    const [teachersSnap, classesSnap, parentRequests] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes")),loadParentLinkRequests()]);
     const teacherRows=teachersSnap.docs.map(d=>({id:d.id,...d.data()}));
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
     activeScreenRenderer=()=>mountRoleDashboard({
-      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
+      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,parentRequests,
+      onApproveParentRequest:async id=>{await reviewParentLinkRequest(id,"approved");await renderHeadMasterDashboard();},
+      onRejectParentRequest:async id=>{await reviewParentLinkRequest(id,"rejected");await renderHeadMasterDashboard();},
       onHome:switchRoleSelection,onLogout:lockCurrentRole,
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
       onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),onBulkImport:()=>renderStudentImport(null),
