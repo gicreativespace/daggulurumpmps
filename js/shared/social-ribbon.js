@@ -14,7 +14,7 @@
     instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#E4405F" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#E4405F" stroke-width="2.1"/><circle cx="17.6" cy="6.6" r="1.3" fill="#E4405F"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0866FF"/><path fill="#fff" d="M13.5 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.3-1.4 1.4-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8.1V13h2.4v7Z"/></svg>'
   };
-  const labels = [["website","Website"],["whatsapp","WhatsApp"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"]];
+  const labels = [["whatsapp","WhatsApp"],["youtube","YouTube"],["website","Website"],["instagram","Instagram"],["facebook","Facebook"]];
   function createRibbon() {
     const ribbon = document.createElement("aside");
     ribbon.className = "social-ribbon";
