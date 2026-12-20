@@ -132,8 +132,21 @@ async function openAuthenticatedRoleDashboard() {
   return renderWelcome();
 }
 async function switchRoleSelection() {
-  try { if(auth.currentUser) await signOut(auth); } catch {}
-  currentUser=null; currentRole=""; clearPinSession(); renderWelcome();
+  // Suppress auth-state routing while deliberately leaving the current role.
+  authFlowInProgress=true;
+  try {
+    if(auth.currentUser) await signOut(auth);
+  } catch(error) {
+    authFlowInProgress=false;
+    showMessage(escapeHtml(error.message),"error");
+    return;
+  }
+  currentUser=null;
+  currentRole="";
+  teacherLoginId="";
+  clearPinSession();
+  authFlowInProgress=false;
+  renderWelcome();
 }
 function lockCurrentRole() {
   try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch {}
@@ -541,13 +554,20 @@ async function renderCreateClass(existing){
 async function renderTeacherDashboard(mobile){
   rememberPage("teacher-dashboard",{mobile});
   shell("", "", '<div class="loading">Loading your classes…</div>');
+  let loadingStage="teacher profile";
+  let loadingClassId="";
   try {
     const snap=await getDoc(doc(db,"teachers",mobile));
     if(!snap.exists())throw new Error("Teacher profile not found.");
     const teacher={id:snap.id,...snap.data()};
     const classIds=(teacher.assignments||[]).map(a=>a.classId);
     const classRows=[];
-    for(const id of classIds){const c=await getDoc(doc(db,"classes",id));if(c.exists())classRows.push({id:c.id,...c.data()});}
+    for(const id of classIds){
+      loadingStage="class";
+      loadingClassId=id;
+      const c=await getDoc(doc(db,"classes",id));
+      if(c.exists())classRows.push({id:c.id,...c.data()});
+    }
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"teacher",language,teacher,classes:classRows,
       onHome:switchRoleSelection,
@@ -556,8 +576,14 @@ async function renderTeacherDashboard(mobile){
     });
     activeScreenRenderer();
   } catch(error) {
-    shell("", "", '<p class="error">'+escapeHtml(error.message)+'</p><button class="secondary" id="logout">Log out</button>');
-view.querySelector("#logout").onclick=lockCurrentRole;
+    const detail=error.code==="permission-denied"
+      ? (loadingStage==="class"
+        ? "Firestore permission denied while loading "+loadingClassId+". Check that this teacher UID is included in that class document's teacherUids array."
+        : "Firestore permission denied while loading the teacher profile. Check the teachers document read rule.")
+      : error.message;
+    shell("", "", '<p class="error">'+escapeHtml(detail)+'</p><button class="secondary" id="retry">Retry</button> <button class="secondary" id="logout">Log out</button>');
+    view.querySelector("#retry").onclick=()=>renderTeacherDashboard(mobile);
+    view.querySelector("#logout").onclick=lockCurrentRole;
   }
 }
 function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
