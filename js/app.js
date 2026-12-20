@@ -1,6 +1,6 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
-import { mountRoleDashboard } from "./modules/role-dashboards.js";
+import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
@@ -239,6 +239,7 @@ async function renderAppPinUnlock() {
     if(await verifyAppPin(f.pin.value)){markPinUnlocked();restoreLastPage();}
     else{f.querySelector("#formMessage").innerHTML='<p class="error">Incorrect App PIN. Try again.</p>';b.disabled=false;f.pin.value="";f.pin.focus();}
   };
+  activeScreenRenderer=()=>renderAppPinUnlock();
 }
 async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
@@ -297,20 +298,24 @@ async function openSelectedRole(role) {
 function updateHeaderControls() {
   const languageButton = document.querySelector("#languageToggle");
   const themeButton = document.querySelector("#themeToggle");
-  languageButton.textContent = language === "te" ? "అ" : "A";
-  languageButton.setAttribute("aria-label", language === "te" ? "Switch to English" : "తెలుగులోకి మార్చండి");
+  languageButton.textContent = language === "te" ? "తెలుగు" : "EN";
+  languageButton.setAttribute("aria-label", language === "te" ? "Switch to English" : "Switch to Telugu");
   languageButton.title = language === "te" ? "English" : "తెలుగు";
   const dark = document.documentElement.dataset.theme === "dark";
-  themeButton.textContent = dark ? "☀" : "☾";
-  themeButton.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  themeButton.innerHTML = '<span aria-hidden="true">'+(dark ? "☀" : "☾")+'</span>';
+  themeButton.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to soft green theme");
   themeButton.title = dark ? "Light theme" : "Soft green theme";
 }
 document.documentElement.dataset.theme = localStorage.getItem("dmb-theme") === "dark" ? "dark" : "light";
 document.querySelector("#languageToggle").addEventListener("click", () => {
   language = language === "te" ? "en" : "te";
   localStorage.setItem("dmb-language", language);
-  if (activeScreenRenderer) activeScreenRenderer(); else renderWelcome();
   updateHeaderControls();
+  if (activeScreenRenderer) activeScreenRenderer();
+  else if (currentUser && !appPinUnlocked && hasAppPin()) renderAppPinUnlock();
+  else renderWelcome();
+  updateMountedRoleDashboardLanguage(language);
+  updateContactPopupLanguage();
 });
 document.querySelector("#themeToggle").addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -857,12 +862,39 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./service-worker.js").catch(() => {});
 }
 const footerTrigger=document.querySelector("#footerTrigger");
-if(footerTrigger){
-  let holdTimer=null;
-  const cancelHold=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;};
-  footerTrigger.addEventListener("pointerdown",()=>{cancelHold();holdTimer=setTimeout(()=>{currentRole="superadmin";renderSuperAdminLogin();},900);});
-  ["pointerup","pointerleave","pointercancel"].forEach(name=>footerTrigger.addEventListener(name,cancelHold));
-  footerTrigger.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();currentRole="superadmin";renderSuperAdminLogin();}});
+const contactPopup=document.querySelector("#giContactPopup");
+const closeContactPopup=()=>{
+  if(!contactPopup)return;
+  contactPopup.hidden=true;
+  document.body.classList.remove("contact-popup-open");
+  footerTrigger?.focus();
+};
+function updateContactPopupLanguage(){
+  if(!contactPopup)return;
+  const te=language==="te";
+  const title=document.querySelector("#giContactTitle");
+  const description=document.querySelector("#giContactDescription");
+  const tagline=document.querySelector("#giContactTagline");
+  const whatsapp=document.querySelector("#giWhatsappLabel");
+  const link=document.querySelector("#giWhatsappLink");
+  if(title)title.textContent=te?"మీ పాఠశాల డిజిటల్ అవసరాల కోసం":"For Your School's Digital Needs";
+  if(description)description.textContent=te
+    ?"మీ పాఠశాల కోసం వెబ్‌సైట్లు, యాప్స్ మరియు సృజనాత్మక డిజిటల్ పరిష్కారాలను రూపొందించుకుందాం."
+    :"Let's create websites, apps and creative digital solutions for your school.";
+  if(tagline)tagline.textContent=te?"మీ ఆలోచనలకు డిజిటల్ రూపం":"Turning Ideas into Digital Experiences";
+  if(whatsapp)whatsapp.textContent=te?"WhatsApp ద్వారా సంప్రదించండి":"Chat with us on WhatsApp";
+  if(link)link.href=te
+    ?"https://wa.me/918985361991?text="+encodeURIComponent("నమస్కారం GI Creative Space, మా పాఠశాల డిజిటల్ అవసరాల గురించి మాట్లాడాలనుకుంటున్నాము.")
+    :"https://wa.me/918985361991?text="+encodeURIComponent("Hello GI Creative Space, I would like to discuss digital solutions for my school.");
+}
+if(footerTrigger&&contactPopup){
+  const openContactPopup=()=>{updateContactPopupLanguage();contactPopup.hidden=false;document.body.classList.add("contact-popup-open");document.querySelector("#giContactClose")?.focus();};
+  footerTrigger.addEventListener("click",openContactPopup);
+  footerTrigger.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openContactPopup();}});
+  document.querySelector("#giContactClose")?.addEventListener("click",closeContactPopup);
+  contactPopup.addEventListener("click",event=>{if(event.target===contactPopup)closeContactPopup();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!contactPopup.hidden)closeContactPopup();});
+  updateContactPopupLanguage();
 }
 
 showTributeSplash(() => { splashReady=true; routeAfterAuthReady(); }, 2000);
