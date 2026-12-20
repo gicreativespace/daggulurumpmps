@@ -115,9 +115,63 @@ function renderAppPinSetup() {
     catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
-function renderAppPinUnlock() {
+async function resolveAppLockRole() {
+  if(currentRole)return currentRole;
+  if(!currentUser?.uid)return "";
+  try {
+    const adminSnap=await getDoc(doc(db,"platformAdmins",currentUser.uid));
+    if(adminSnap.exists()){
+      const role=adminSnap.data().role;
+      if(role==="HEAD_MASTER")return currentRole="headmaster";
+      if(role==="GI_SUPER_ADMIN")return currentRole="superadmin";
+    }
+  } catch {}
+  const mobile=teacherMobileForUser();
+  if(mobile){
+    try { const teacherSnap=await getDoc(doc(db,"teachers",mobile)); if(teacherSnap.exists()&&teacherSnap.data().uid===currentUser.uid)return currentRole="teacher"; } catch {}
+  }
+  return currentRole;
+}
+function appLockWelcome(role) {
+  const copy={
+    headmaster:["ప్రియమైన ప్రధానోపాధ్యాయులవారికి స్వాగతం","మీ నాయకత్వం పాఠశాల అభివృద్ధికి మార్గదర్శకం.","Welcome back, Head Master","Your leadership guides the growth of our school."],
+    teacher:["ప్రియమైన ఉపాధ్యాయులకు స్వాగతం","మీ బోధన పిల్లల భవిష్యత్తుకు పునాది.","Welcome back, Teacher","Your teaching builds the foundation of every child's future."],
+    parent:["ప్రియమైన తల్లిదండ్రులకు స్వాగతం","మీ ప్రోత్సాహం పిల్లల ఎదుగుదలకు బలం.","Welcome back, Parent","Your encouragement gives strength to your child's growth."],
+    community:["ప్రియమైన పూర్వ విద్యార్థులు & ప్రోత్సాహకులకు స్వాగతం","మీ సహకారం రేపటి తరాలకు స్ఫూర్తి.","Welcome back","Your support inspires the generations of tomorrow."],
+    superadmin:["GI Super Admin‌కు స్వాగతం","మీ మార్గదర్శకత్వం డిజిటల్ మన బడి అభివృద్ధికి తోడ్పడుతుంది.","Welcome back, GI Super Admin","Your guidance supports the growth of Digital Mana Badi."]
+  };
+  return copy[role]||["డిజిటల్ మన బడికి స్వాగతం","మన బడి అభివృద్ధిలో మీ పాత్ర ఎంతో విలువైనది.","Welcome back","Your role makes a difference to our school."];
+}
+async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
-  shell("", "", `<form class="form-card" id="devicePinUnlock"><h2>${t("App PIN నమోదు చేయండి","Enter App PIN")}</h2><p class="subtext">${t("మీ ఫోన్‌లో Digital Mana Badi తెరవడానికి 4 అంకెల PIN నమోదు చేయండి.","Enter your 4-digit phone App PIN to continue.")}</p><div class="field"><label>4-digit App PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required autofocus></div><button class="primary full" type="submit">${t("తెరవండి","Unlock")}</button><button class="secondary full" type="button" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")}</button><div id="formMessage"></div></form>`);
+  const role=await resolveAppLockRole();
+  const copy=appLockWelcome(role);
+  const roleName=({headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),teacher:t("ఉపాధ్యాయులు","TEACHER"),parent:t("తల్లిదండ్రులు","PARENT"),community:t("పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","ALUMNI & SPONSORS"),superadmin:"GI SUPER ADMIN"})[role]||t("సభ్యులు","MEMBER");
+  const schoolName=escapeHtml(APP_CONFIG.schoolName||"Digital Mana Badi");
+  shell("", "", `
+    <section class="dmb-app-lock" aria-label="Digital Mana Badi app lock">
+      <div class="dmb-lock-switch-row">
+        <span class="dmb-lock-role">${escapeHtml(roleName)}</span>
+        <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
+      </div>
+      <header class="dmb-lock-heading">
+        <span class="dmb-lock-overline">DIGITAL MANA BADI</span>
+        <h1>${schoolName}</h1>
+        <p>${t("Learn · Inspire · Motivate","Learn · Inspire · Motivate")}</p>
+      </header>
+      <div class="dmb-lock-school-photo"><img src="./assets/branding/school/school-building.jpg" alt="${t("పాఠశాల భవనం","School building")}" fetchpriority="high"></div>
+      <section class="dmb-lock-message" aria-live="polite">
+        <strong>${t(copy[0],copy[2])}</strong>
+        <p>${t(copy[1],copy[3])}</p>
+      </section>
+      <form class="dmb-lock-form" id="devicePinUnlock">
+        <h2>${t("App Lock","App Lock")}</h2>
+        <p>${t("మీ 4 అంకెల PIN నమోదు చేయండి","Enter your 4-digit App PIN")}</p>
+        <input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" aria-label="4-digit App PIN" required autofocus>
+        <button class="primary full" type="submit">${t("యాప్ తెరవండి","Unlock App")}</button>
+        <div id="formMessage"></div>
+      </form>
+    </section>`);
   view.querySelector("#switchRoleFromPin").onclick=()=>switchRoleSelection();
   view.querySelector("#devicePinUnlock").onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");b.disabled=true;
