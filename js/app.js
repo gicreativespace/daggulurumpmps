@@ -157,11 +157,10 @@ async function renderAppPinUnlock() {
   shell("", "", `
     <section class="dmb-app-lock" aria-label="Digital Mana Badi app lock">
       <div class="dmb-lock-switch-row">
-        <span class="dmb-lock-overline">DIGITAL MANA BADI</span>
+        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
         <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
       </div>
       <header class="dmb-lock-heading">
-        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
         <h1 class="dmb-lock-role-title">${escapeHtml(roleName)}</h1>
         <h2>${schoolName}</h2>
         <p class="dmb-lock-location"><span aria-hidden="true">⌖</span> ${escapeHtml(APP_CONFIG.schoolAddress||"")}</p>
