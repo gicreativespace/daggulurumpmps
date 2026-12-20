@@ -132,44 +132,98 @@ async function resolveAppLockRole() {
   }
   return currentRole;
 }
-function appLockWelcome(role) {
-  const copy={
-    headmaster:["ప్రియమైన ప్రధానోపాధ్యాయులవారికి స్వాగతం","మీ నాయకత్వం పాఠశాల అభివృద్ధికి మార్గదర్శకం.","Welcome back, Head Master","Your leadership guides the growth of our school."],
-    teacher:["ప్రియమైన ఉపాధ్యాయులకు స్వాగతం","మీ బోధన పిల్లల భవిష్యత్తుకు పునాది.","Welcome back, Teacher","Your teaching builds the foundation of every child's future."],
-    parent:["ప్రియమైన తల్లిదండ్రులకు స్వాగతం","మీ ప్రోత్సాహం పిల్లల ఎదుగుదలకు బలం.","Welcome back, Parent","Your encouragement gives strength to your child's growth."],
-    community:["ప్రియమైన పూర్వ విద్యార్థులు & ప్రోత్సాహకులకు స్వాగతం","మీ సహకారం రేపటి తరాలకు స్ఫూర్తి.","Welcome back","Your support inspires the generations of tomorrow."],
-    superadmin:["GI Super Admin‌కు స్వాగతం","మీ మార్గదర్శకత్వం డిజిటల్ మన బడి అభివృద్ధికి తోడ్పడుతుంది.","Welcome back, GI Super Admin","Your guidance supports the growth of Digital Mana Badi."]
-  };
-  return copy[role]||["డిజిటల్ మన బడికి స్వాగతం","మన బడి అభివృద్ధిలో మీ పాత్ర ఎంతో విలువైనది.","Welcome back","Your role makes a difference to our school."];
-}
 function appLockTimeGreeting() {
   const hour=new Date().getHours();
-  if(hour<12)return t("శుభోదయం","Good morning");
-  if(hour<17)return t("శుభ మధ్యాహ్నం","Good afternoon");
-  return t("శుభ సాయంత్రం","Good evening");
+  if(hour<12)return t("శుభోదయం!","Good morning!");
+  if(hour<17)return t("శుభ మధ్యాహ్నం!","Good afternoon!");
+  return t("శుభ సాయంత్రం!","Good evening!");
+}
+function appLockRoleQuotes(role) {
+  const quotes={
+    headmaster:[
+      ["మంచి నాయకత్వం ఒక పాఠశాల భవిష్యత్తును నిర్మిస్తుంది.","Good leadership builds the future of a school."],
+      ["ప్రతి విద్యార్థి ఎదుగుదలే పాఠశాల విజయానికి కొలమానం.","Every student's growth is a measure of a school's success."],
+      ["స్ఫూర్తినిచ్చే నాయకత్వం మార్పుకు నాంది.","Inspiring leadership is the beginning of change."],
+      ["కలిసి పనిచేసే బృందం గొప్ప లక్ష్యాలను చేరుకుంటుంది.","A united team can achieve great goals."],
+      ["విద్యకు మంచి దిశ చూపితే సమాజానికి మంచి భవిష్యత్తు లభిస్తుంది.","Guiding education well gives society a brighter future."],
+      ["ప్రతి మంచి నిర్ణయం ఒక విద్యార్థి జీవితాన్ని మెరుగుపరుస్తుంది.","Every good decision can improve a student's life."],
+      ["పాఠశాల అభివృద్ధి అనేది నిరంతర ప్రయాణం.","School development is a continuous journey."]
+    ],
+    teacher:[
+      ["ప్రతి చిన్న ప్రయత్నం గొప్ప మార్పుకు మొదటి అడుగు.","Every small effort is the first step towards a big change."],
+      ["పిల్లలలోని ప్రతిభను గుర్తించడం నిజమైన బోధన.","Recognising every child's potential is true teaching."],
+      ["నేర్చుకోవడం ఆపని వ్యక్తి ఎదగడం ఆపడు.","Those who never stop learning never stop growing."],
+      ["మంచి మాట ఒక విద్యార్థి జీవితానికి దిశ చూపగలదు.","A kind word can guide a student's life."],
+      ["జ్ఞానాన్ని పంచడం గొప్ప సేవ.","Sharing knowledge is a great service."],
+      ["ఈ రోజు నేర్పిన విలువ రేపటి విజయానికి పునాది.","A value taught today is the foundation for tomorrow's success."],
+      ["ప్రతి పిల్లవాడిలో ఒక ప్రత్యేకమైన వెలుగు ఉంటుంది.","There is a unique light in every child."]
+    ],
+    parent:[
+      ["పిల్లల ప్రయత్నాన్ని అభినందించండి; వారి ఆత్మవిశ్వాసం పెరుగుతుంది.","Appreciate a child's effort and confidence will grow."],
+      ["వినడం, ప్రోత్సహించడం పిల్లలకు గొప్ప బలం.","Listening and encouraging give children strength."],
+      ["ప్రతి చిన్న పురోగతిని ఆనందంగా స్వాగతించండి.","Celebrate every little step of progress."],
+      ["పిల్లలకు సమయం ఇవ్వడం ప్రేమకు అందమైన రూపం.","Giving children time is a beautiful form of care."],
+      ["తప్పుల నుంచి నేర్చుకునే ధైర్యాన్ని పిల్లలకు ఇవ్వండి.","Give children the courage to learn from mistakes."],
+      ["మీ ప్రోత్సాహం వారి కలలకు రెక్కలు ఇస్తుంది.","Your encouragement gives wings to their dreams."],
+      ["కలిసి చదివే ప్రతి రోజు ఒక మంచి జ్ఞాపకం.","Every day of learning together becomes a good memory."]
+    ],
+    community:[
+      ["విద్యకు తోడ్పడటం రేపటి తరాలకు తోడ్పడటమే.","Supporting education is supporting generations to come."],
+      ["ఒక చిన్న సహాయం ఒక పెద్ద అవకాశంగా మారవచ్చు.","A small act of support can become a great opportunity."],
+      ["మన బడి బలోపేతం అయితే మన సమాజం బలోపేతం అవుతుంది.","When our school grows stronger, our community grows stronger."],
+      ["పంచుకున్న జ్ఞానం, చేసిన సహాయం చిరకాలం నిలుస్తాయి.","Shared knowledge and support leave a lasting impact."],
+      ["ప్రతి చిన్న సహకారం పిల్లల కలలకు బలం.","Every contribution strengthens a child's dreams."],
+      ["విద్యలో పెట్టిన నమ్మకం భవిష్యత్తులో వెలుగవుతుంది.","Belief in education becomes light in the future."],
+      ["మనమంతా కలిస్తే ప్రతి పిల్లవాడికి మంచి అవకాశం కల్పించగలం.","Together, we can create better opportunities for every child."]
+    ],
+    superadmin:[
+      ["సాంకేతికత విద్యను అందరికీ చేరువ చేయాలి.","Technology should make education accessible to everyone."],
+      ["ప్రతి మెరుగుదల వెనుక ఒక మంచి లక్ష్యం ఉండాలి.","Every improvement should serve a meaningful goal."],
+      ["సరళత, నాణ్యత, నిరంతర అభివృద్ధి మన దిశ.","Simplicity, quality and continuous improvement are our direction."],
+      ["మంచి వ్యవస్థలు మంచి అవకాశాలను సృష్టిస్తాయి.","Good systems create better opportunities."],
+      ["ప్రతి చిన్న మార్పు గొప్ప ప్రయోజనాన్ని అందించాలి.","Every small change should create meaningful value."],
+      ["విద్యార్థుల అవసరాలే మన ఆవిష్కరణలకు దిశ.","Students' needs should guide our innovation."],
+      ["కలిసి నిర్మిద్దాం, కలిసి ఎదుగుదాం.","Build together, grow together."]
+    ]
+  };
+  const list=quotes[role]||quotes.teacher;
+  return list[new Date().getDay()];
 }
 async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
   const role=await resolveAppLockRole();
-  const copy=appLockWelcome(role);
-  const roleName=({headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),teacher:t("ఉపాధ్యాయులు","TEACHER"),parent:t("తల్లిదండ్రులు","PARENT"),community:t("పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","ALUMNI & SPONSORS"),superadmin:"GI SUPER ADMIN"})[role]||t("సభ్యులు","MEMBER");
-  const schoolName=escapeHtml(APP_CONFIG.schoolName||"Digital Mana Badi");
+  const roleName=({
+    headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),
+    teacher:t("ఉపాధ్యాయులు","TEACHER"),
+    parent:t("తల్లిదండ్రులు","PARENT"),
+    community:t("పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","ALUMNI & SPONSORS"),
+    superadmin:"GI SUPER ADMIN"
+  })[role]||t("సభ్యులు","MEMBER");
+  const quote=appLockRoleQuotes(role);
+  const schoolName=escapeHtml(APP_CONFIG.schoolName||"MPMP SCHOOL");
+  const addressParts=String(APP_CONFIG.schoolAddress||"").split(",").map(part=>part.trim()).filter(Boolean);
+  const village=addressParts[0]||"DAGGULURU";
+  const region=addressParts.slice(1).join(", ");
+  const dateTime=new Intl.DateTimeFormat(language==="te"?"te-IN":"en-IN",{
+    day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true
+  }).format(new Date());
   shell("", "", `
     <section class="dmb-app-lock" aria-label="Digital Mana Badi app lock">
       <div class="dmb-lock-switch-row">
-        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
+        <span class="dmb-lock-overline"></span>
         <button type="button" class="dmb-lock-switch" id="switchRoleFromPin">${t("రోల్ మార్చండి","Switch Role")} <span aria-hidden="true">↗</span></button>
       </div>
       <header class="dmb-lock-heading">
+        <span class="dmb-lock-greeting">${appLockTimeGreeting()}</span>
         <h1 class="dmb-lock-role-title">${escapeHtml(roleName)}</h1>
-        <h2>${schoolName}</h2>
-        <p class="dmb-lock-location"><span aria-hidden="true">⌖</span> ${escapeHtml(APP_CONFIG.schoolAddress||"")}</p>
-        <p class="dmb-lock-tagline">${t("Learn · Inspire · Motivate","Learn · Inspire · Motivate")}</p>
+        <h2>${schoolName}, ${escapeHtml(village)}</h2>
+        <p class="dmb-lock-location">${escapeHtml(region)}</p>
+        <p class="dmb-lock-tagline">Learn · Inspire · Motivate</p>
       </header>
       <div class="dmb-lock-school-photo"><img src="./assets/branding/school/school-building.jpg" alt="${t("పాఠశాల భవనం","School building")}" fetchpriority="high"></div>
-      <section class="dmb-lock-message" aria-live="polite">
-        <strong>${t(copy[0],copy[2])}</strong>
-        <p>${t(copy[1],copy[3])}</p>
+      <section class="dmb-lock-inspiration" aria-label="Daily inspiration">
+        <p class="dmb-lock-datetime">${escapeHtml(dateTime)}</p>
+        <strong>${escapeHtml(t(quote[0],quote[1]))}</strong>
       </section>
       <form class="dmb-lock-form" id="devicePinUnlock">
         <h2>${t("App Lock","App Lock")}</h2>
