@@ -77,15 +77,21 @@ exports.createClass = onCall({region:REGION,maxInstances:5},async request=>{
   if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(students)||students.length<1||students.length>100||Number(request.data?.strength)!==students.length)
     throw new HttpsError("invalid-argument","Choose Class 1–5 and enter the correct student strength.");
   const cleanStudents=students.map((s,i)=>{
-    const name=String(s?.name||"").trim().slice(0,80);
-    if(name.length<2) throw new HttpsError("invalid-argument","Every student must have a name.");
-    return {rollNumber:i+1,name,dob:String(s?.dob||"")};
+    const name=String(s?.name||"").trim().slice(0,80),dob=String(s?.dob||"");
+    const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dob);
+    if(name.length<2||!m) throw new HttpsError("invalid-argument","Every student must have a name and valid date of birth.");
+    const year=m[1],month=m[2],day=m[3],date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
+    if(date.getUTCFullYear()!==Number(year)||date.getUTCMonth()!==Number(month)-1||date.getUTCDate()!==Number(day)||date.getTime()>Date.now()) throw new HttpsError("invalid-argument","Enter a valid student date of birth.");
+    const securityCode=String(919720-Number(day+month+year.slice(-2)));
+    if(!/^\\d{6}$/.test(securityCode)||String(s?.securityCode||"")!==securityCode) throw new HttpsError("invalid-argument","Student security code does not match the DOB formula.");
+    const hashed=makePinHash(securityCode);
+    return {rollNumber:i+1,name,dob,securityCodeSalt:hashed.salt,securityCodeHash:hashed.hash,_displayCode:securityCode};
   });
   const ref=db.collection("classes").doc("class-"+level);
   const snap=await ref.get();
   if(snap.exists) throw new HttpsError("already-exists","This class already exists. Edit support will be added next.");
-  await ref.create({classId:"class-"+level,className:"Class "+level,classLevel:level,strength:cleanStudents.length,students:cleanStudents,teacherUids:[],status:"active",createdBy:creator,createdAt:admin.firestore.FieldValue.serverTimestamp(),updatedAt:admin.firestore.FieldValue.serverTimestamp()});
-  return {classId:ref.id};
+  await ref.create({classId:"class-"+level,className:"Class "+level,classLevel:level,strength:cleanStudents.length,students:cleanStudents.map(({_displayCode,...student})=>student),teacherUids:[],status:"active",createdBy:creator,createdAt:admin.firestore.FieldValue.serverTimestamp(),updatedAt:admin.firestore.FieldValue.serverTimestamp()});
+  return {classId:ref.id,students:cleanStudents.map(s=>({rollNumber:s.rollNumber,name:s.name,securityCode:s._displayCode}))};
 });
 async function loginRateLimit(mobile) {
   const ref=db.collection("teacherLoginLimits").doc(crypto.createHash("sha256").update(mobile).digest("hex"));
