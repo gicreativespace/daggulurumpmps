@@ -3,7 +3,7 @@ import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard } from "./modules/role-dashboards.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
@@ -278,15 +278,28 @@ function renderTeacherLogin() {
     try {
       authFlowInProgress=true;
       teacherLoginId=form.mobile.value.trim();
-      const credential=await signInWithEmailAndPassword(auth,makeTeacherEmail(teacherLoginId),form.pin.value);
+      const enteredPin=form.pin.value;
+      const firebasePassword=enteredPin.length===6?enteredPin:makeTeacherPassword(teacherLoginId,enteredPin);
+      const credential=await signInWithEmailAndPassword(auth,makeTeacherEmail(teacherLoginId),firebasePassword);
       const teacherSnap=await getDoc(doc(db,"teachers",teacherLoginId));
       if(!teacherSnap.exists() || teacherSnap.data().uid!==credential.user.uid){await signOut(auth);throw new Error("Teacher account is not registered. Contact the Head Master.");}
       currentUser=credential.user; authFlowInProgress=false;
-      if(!hasAppPin())return renderAppPinSetup();
-      if(!appPinUnlocked)return renderAppPinUnlock();
-      renderWelcome();
+      if(enteredPin.length===6)return renderTeacherPinSetup(teacherLoginId);
+      await saveAppPin(enteredPin);markPinUnlocked();renderWelcome();
     } catch(error) { authFlowInProgress=false; form.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`; button.disabled=false; }
   });
+}
+function renderTeacherPinSetup(mobile) {
+  shell("", "", `<form class="form-card" id="pinSetup"><h2>${t("కొత్త PIN సెట్ చేయండి","Set Your New PIN")}</h2><p class="subtext">${t("మొదటి లాగిన్ కోసం మీ వ్యక్తిగత 4 అంకెల PIN సెట్ చేయండి. ఇకపై మొబైల్ నంబర్‌తో ఈ PIN ఉపయోగించి లాగిన్ కావచ్చు.","Create your personal 4-digit PIN. Use this PIN with your mobile number for future logins.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="primary full" type="submit">${t("PIN సేవ్ చేయండి","Save PIN")}</button><div id="formMessage"></div></form>`);
+  view.querySelector("#pinSetup").onsubmit=async e=>{
+    e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");
+    if(f.pin.value!==f.confirm.value){f.querySelector("#formMessage").innerHTML='<p class="error">PINs do not match.</p>';return;}
+    b.disabled=true;
+    try{
+      await updatePassword(auth.currentUser,makeTeacherPassword(mobile,f.pin.value));
+      await saveAppPin(f.pin.value);markPinUnlocked();renderWelcome();
+    }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
+  };
 }
 async function renderHeadMasterDashboard() {
   rememberPage("headmaster-dashboard");
