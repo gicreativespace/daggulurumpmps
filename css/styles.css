@@ -2433,3 +2433,28 @@ body:not(.tribute-splash-active) #app > .main-view{
 .role-dashboard .bottom-nav{position:static;left:auto;bottom:auto;transform:none;width:100%;height:auto;margin:0;padding:7px;border:1px solid var(--border);border-radius:16px;box-shadow:none}
 .role-dashboard .bottom-nav button{min-height:52px}
 @media(max-width:520px){.role-dashboard .panel{padding:16px}.role-dashboard .data-item{align-items:flex-start}.role-dashboard .data-item .primary,.role-dashboard .data-item .secondary{flex:0 0 auto}.role-dashboard .dashboard-head{align-items:flex-start}}
+
+/* Premium teacher and class profile cards */
+.dmb-teacher-profile-grid,.dmb-class-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.dmb-teacher-profile,.dmb-class-profile{min-width:0;padding:17px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.dmb-teacher-profile-top,.dmb-class-profile-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dmb-teacher-avatar,.dmb-class-avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--surface2);color:var(--deep);font-size:21px;font-weight:800;border:1px solid var(--border)}
+.dmb-class-status{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--surface2);color:var(--green)}
+.dmb-teacher-profile h3,.dmb-class-profile h3{font-size:16px;margin:3px 0 0;color:var(--deep)}
+.dmb-teacher-profile p,.dmb-class-profile p{margin:0;color:var(--muted);font-size:12px}
+.dmb-teacher-assignment-tags{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 7px}
+.dmb-teacher-assignment-tags span{font-size:10px;font-weight:700;padding:5px 8px;border-radius:8px;background:var(--surface2);color:var(--text)}
+.dmb-class-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.dmb-class-profile-actions .dmb-action{flex:1}
+.dmb-student-register-list{display:grid;gap:8px;margin:16px 0}
+.dmb-student-profile{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--border);border-radius:13px;background:var(--surface2)}
+.dmb-student-roll{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--surface);font-weight:800;color:var(--deep);font-size:11px}
+.dmb-student-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.dmb-student-main strong{font-size:13px}
+.dmb-student-main small{font-size:10px;color:var(--muted)}
+.dmb-student-pin-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.dmb-pin-security-note{padding:11px 13px;border-radius:11px;background:var(--surface2);color:var(--muted);font-size:11px;line-height:1.55}
+.teacher-created-mobile{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);margin:14px 0}
+.teacher-created-mobile small{font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.teacher-created-mobile strong{font-size:17px;color:var(--deep)}
+@media(max-width:620px){.dmb-student-profile{align-items:flex-start;flex-wrap:wrap}.dmb-student-pin-status{margin-left:46px}.dmb-class-profile-actions{flex-direction:column}.dmb-class-profile-actions .dmb-action{width:100%}}
