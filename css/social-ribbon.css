@@ -46,7 +46,7 @@
 .social-ribbon.compact.is-expanded{right:0}
 
 /* PC Role Login and App Lock: fixed at the right edge and always visible. */
-@media(min-width:701px){
+@media(min-width:761px){
   .social-ribbon.entry-side{
     position:fixed!important;right:0!important;top:50%!important;left:auto!important;
     z-index:95!important;display:block!important;
@@ -70,7 +70,7 @@
   .social-ribbon.entry-side .social-ribbon-link svg{width:18px;height:18px}
   .social-ribbon.entry-side .social-name{font-size:9px;white-space:normal}
 }
-@media(max-width:700px){
+@media(max-width:760px){
   .social-ribbon{width:calc(100% - 10px);margin:6px auto 10px;padding:5px 6px}
   .social-ribbon-links{gap:2px}
   .social-ribbon-link{min-height:40px;gap:2px;padding:2px 0}
