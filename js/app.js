@@ -306,23 +306,21 @@ async function renderHeadMasterDashboard() {
   rememberPage("headmaster-dashboard");
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
   try {
-    const [teachersSnap, classesSnap] = await Promise.all([
-      getDocs(collection(db, "teachers")),
-      getDocs(collection(db, "classes"))
-    ]);
-    const teacherRows = teachersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    const classRows = classesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    activeScreenRenderer = () => mountRoleDashboard({
-      view, role: "headmaster", language,
-      onHome: renderWelcome,
-      onLearning: () => renderLearningAndInspiration(renderHeadMasterDashboard),
-      onAddTeacher: renderCreateTeacher,
-      onCreateClass: () => renderCreateClass(classRows)
+    const [teachersSnap, classesSnap] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
+    const teacherRows=teachersSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
+    activeScreenRenderer=()=>mountRoleDashboard({
+      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
+      onHome:renderWelcome,onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();},
+      onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
+      onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),
+      onEditTeacher:id=>{const row=teacherRows.find(x=>x.id===id);if(row)renderEditTeacher(row);},
+      onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);}
     });
     activeScreenRenderer();
-  } catch (error) {
-    shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="retry">Retry</button>`);
-    view.querySelector("#retry").onclick = renderHeadMasterDashboard;
+  } catch(error) {
+    shell("", "", '<p class="error">'+escapeHtml(error.message)+'</p><button class="secondary" id="retry">Retry</button>');
+    view.querySelector("#retry").onclick=renderHeadMasterDashboard;
   }
 }
 async function renderCreateTeacher(){
@@ -390,6 +388,46 @@ async function renderCreateTeacher(){
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
+async function renderEditTeacher(teacher){
+  rememberPage("headmaster-dashboard");
+  const assignments=(teacher.assignments||[]).map(a=>({classId:a.classId,subjects:[...(a.subjects||[])]}));
+  const classIds=[1,2,3,4,5].map(n=>"class-"+n);
+  const subjects=id=>Number(id.replace("class-",""))<=2?["Telugu","English","Maths"]:["Telugu","English","Maths","EVS"];
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="editTeacherForm"><h2>Edit Teacher</h2><p class="subtext">'+escapeHtml(teacher.mobile)+'</p><div class="field"><label>Teacher Name</label><input name="name" required value="'+escapeHtml(teacher.name)+'"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender"><option '+(teacher.gender==="Female"?"selected":"")+'>Female</option><option '+(teacher.gender==="Male"?"selected":"")+'>Male</option><option '+(teacher.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required value="'+escapeHtml(teacher.dob)+'"></div></div><h3>Class & Subject Assignments</h3><div id="editAssignments">'+classIds.map(id=>{const a=assignments.find(x=>x.classId===id);return '<section class="panel"><label><input type="checkbox" data-edit-class="'+id+'" '+(a?"checked":"")+'> Class '+id.replace("class-","")+'</label><div class="form-grid">'+subjects(id).map(sub=>'<label><input type="checkbox" data-edit-subject="'+id+'" value="'+sub+'" '+(a&&a.subjects.includes(sub)?"checked":"")+' '+(!a?"disabled":"")+'> '+sub+'</label>').join("")+'</div></section>';}).join("")+'</div><label>Status <select name="status"><option value="active" '+(teacher.status==="active"?"selected":"")+'>Active</option><option value="inactive" '+(teacher.status!=="active"?"selected":"")+'>Inactive</option></select></label><button class="primary full" type="submit">Save Changes</button><div id="formMessage"></div></form>');
+  view.querySelector("#back").onclick=renderHeadMasterDashboard;
+  const f=view.querySelector("#editTeacherForm");
+  f.querySelectorAll("[data-edit-class]").forEach(box=>box.onchange=()=>f.querySelectorAll('[data-edit-subject="'+box.dataset.editClass+'"]').forEach(x=>{x.disabled=!box.checked;if(!box.checked)x.checked=false;}));
+  f.onsubmit=async e=>{
+    e.preventDefault();const b=f.querySelector('button[type="submit"]'),message=f.querySelector("#formMessage");b.disabled=true;
+    try{
+      const next=[];
+      f.querySelectorAll("[data-edit-class]:checked").forEach(box=>{const id=box.dataset.editClass,chosen=[...f.querySelectorAll('[data-edit-subject="'+id+'"]:checked')].map(x=>x.value);if(!chosen.length)throw new Error("Choose at least one subject for each selected class.");next.push({classId:id,className:"Class "+id.replace("class-",""),subjects:chosen});});
+      if(!next.length)throw new Error("Select at least one class.");
+      const fd=new FormData(f);
+      await updateDoc(doc(db,"teachers",teacher.id),{name:String(fd.get("name")).trim(),gender:String(fd.get("gender")),dob:String(fd.get("dob")),assignments:next,status:String(fd.get("status")),updatedAt:serverTimestamp()});
+      const allClasses=await getDocs(collection(db,"classes"));
+      for(const c of allClasses.docs){const ids=(c.data().teacherUids||[]).filter(uid=>uid!==teacher.uid);if(next.some(a=>a.classId===c.id))ids.push(teacher.uid);await updateDoc(c.ref,{teacherUids:[...new Set(ids)]});}
+      renderHeadMasterDashboard();
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
+  };
+}
+async function renderEditClass(cls){
+  rememberPage("headmaster-dashboard");
+  const students=cls.students||[];
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="editClassForm"><h2>Edit '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">Update student details and save the class register.</p><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" value="'+students.length+'" required></div><div id="editStudentRows">'+students.map((st,i)=>'<article class="student-row-card"><div class="student-row-number">'+String(i+1).padStart(2,"0")+'</div><div class="field"><label>Student Name</label><input name="studentName" value="'+escapeHtml(st.name)+'" required></div><div class="field"><label>Gender</label><select name="studentGender"><option value="Male" '+(st.gender==="Male"?"selected":"")+'>Male</option><option value="Female" '+(st.gender==="Female"?"selected":"")+'>Female</option><option value="Other" '+(st.gender==="Other"?"selected":"")+'>Other</option></select></div><div class="field"><label>Date of Birth</label><input name="studentDob" type="date" value="'+escapeHtml(st.dob)+'" required></div></article>').join("")+'</div><button class="primary full" type="submit">Save Class Changes</button><div id="formMessage"></div></form>');
+  view.querySelector("#back").onclick=renderHeadMasterDashboard;
+  const f=view.querySelector("#editClassForm");
+  f.onsubmit=async e=>{
+    e.preventDefault();const b=f.querySelector('button[type="submit"]'),message=f.querySelector("#formMessage");b.disabled=true;
+    try{
+      const rows=[...f.querySelectorAll(".student-row-card")],strength=Number(f.elements.strength.value);
+      if(strength!==rows.length)throw new Error("To change student strength, use the class register workflow. Current edit supports existing student records.");
+      const updated=await Promise.all(rows.map(async(row,i)=>{const old=students[i],name=row.querySelector('[name="studentName"]').value.trim(),gender=row.querySelector('[name="studentGender"]').value,dob=row.querySelector('[name="studentDob"]').value;if(!name||!dob)throw new Error("Complete every student detail.");if(dob===old.dob)return {...old,name,gender};const code=makeMasterPin(dob),{securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(code);return {...old,name,gender,dob,securityCodeSalt,securityCodeHash};}));
+      await updateDoc(doc(db,"classes",cls.id),{students:updated,strength:updated.length,updatedAt:serverTimestamp()});
+      renderHeadMasterDashboard();
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
+  };
+}
 async function renderCreateClass(existing){
   rememberPage("create-class");
   const currentYear=new Date().getFullYear();
@@ -450,12 +488,24 @@ async function renderCreateClass(existing){
 async function renderTeacherDashboard(mobile){
   rememberPage("teacher-dashboard",{mobile});
   shell("", "", '<div class="loading">Loading your classes…</div>');
-  try{const snap=await getDoc(doc(db,"teachers",mobile));if(!snap.exists())throw new Error("Teacher profile not found.");
-    const teacher=snap.data();const classIds=(teacher.assignments||[]).map(a=>a.classId);
-    shell("", "", `<div class="dashboard-head"><div><h1>Welcome, ${escapeHtml(teacher.name)}</h1><p>Teacher Dashboard</p></div><div><button class="secondary" id="teacherHome">${t("హోమ్","Home")}</button> <button class="secondary" id="logout">Log out</button></div></div><section class="panel"><h2>Your Assigned Classes</h2><div class="data-list">${(teacher.assignments||[]).map(a=>`<div class="data-item"><div><strong>${escapeHtml(a.className||a.classId)}</strong><small>${a.subjects.map(escapeHtml).join(" · ")}</small></div></div>`).join("")||'<div class="empty">No classes assigned.</div>'}</div></section><section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థులతో కలిసి అక్షరాల రాత అభ్యాసం చేయండి","Practice letter writing together with students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Start Practice")}</button></section>`);
+  try {
+    const snap=await getDoc(doc(db,"teachers",mobile));
+    if(!snap.exists())throw new Error("Teacher profile not found.");
+    const teacher={id:snap.id,...snap.data()};
+    const classIds=(teacher.assignments||[]).map(a=>a.classId);
+    const classRows=[];
+    for(const id of classIds){const c=await getDoc(doc(db,"classes",id));if(c.exists())classRows.push({id:c.id,...c.data()});}
+    activeScreenRenderer=()=>mountRoleDashboard({
+      view,role:"teacher",language,teacher,classes:classRows,
+      onHome:renderWelcome,
+      onLogout:async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();},
+      onLearning:()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile)
+    });
+    activeScreenRenderer();
+  } catch(error) {
+    shell("", "", '<p class="error">'+escapeHtml(error.message)+'</p><button class="secondary" id="logout">Log out</button>');
     view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
-    view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile);
-  }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="logout">Log out</button>`);view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};}
+  }
 }
 function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
   rememberPage(currentUser && teacherMobileForUser() ? "learning-teacher" : "learning-headmaster",{mobile});
