@@ -13,7 +13,7 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
     match /teachers/{mobile} {
-      allow get: if isHeadMaster() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get: if isHeadMaster() || (signedIn() && (resource.data.uid == request.auth.uid || request.auth.token.email == mobile + "@teachers.digitalmanabadi.app"));
       allow list: if isHeadMaster();
       allow create, update, delete: if isHeadMaster();
     }
