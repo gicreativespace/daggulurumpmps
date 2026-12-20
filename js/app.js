@@ -322,72 +322,52 @@ async function renderHeadMasterDashboard() {
 }
 async function renderCreateTeacher(){
   rememberPage("create-teacher");
-  const classesSnap=await getDocs(collection(db,"classes"));
-  const classes=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const classes=[1,2,3,4,5].map(n=>({id:"class-"+n,className:"Class "+n}));
   const subjectsForClass=classId=>Number(String(classId).replace("class-",""))<=2?["Telugu","English","Maths"]:["Telugu","English","Maths","EVS"];
   const assignmentsByClass=new Map();
   const classLabel=c=>c.className||c.name||c.id;
   const subjectAreaMarkup=()=>{
-    if(!assignmentsByClass.size)return '<div class="teacher-assignment-empty"><span>＋</span><strong>No classes added yet</strong><small>Select a class above and add it to assign subjects.</small></div>';
+    if(!assignmentsByClass.size)return '<div class="teacher-assignment-empty"><span>＋</span><strong>No classes added yet</strong><small>Select any class from 1–5 and add its subjects. Classroom creation is not required first.</small></div>';
     return [...assignmentsByClass.entries()].map(([classId,selectedSubjects])=>{
-      const cls=classes.find(c=>c.id===classId);
-      const label=escapeHtml(cls?classLabel(cls):classId);
+      const cls=classes.find(c=>c.id===classId),label=escapeHtml(cls?classLabel(cls):classId);
       return '<section class="teacher-assignment-card" data-assignment-class="'+escapeHtml(classId)+'"><div class="teacher-assignment-card-head"><div><span class="teacher-assignment-kicker">CLASS ASSIGNMENT</span><h3>'+label+'</h3><p>Choose the subjects this teacher will handle.</p></div><button type="button" class="teacher-remove-class" data-remove-class="'+escapeHtml(classId)+'" aria-label="Remove '+label+'">Remove</button></div><div class="teacher-subject-options">'+subjectsForClass(classId).map(subject=>'<label class="teacher-subject-option '+(selectedSubjects.has(subject)?"is-selected":"")+'"><input type="checkbox" data-assignment-subject="'+escapeHtml(classId)+'" value="'+subject+'" '+(selectedSubjects.has(subject)?"checked":"")+'><span class="teacher-subject-check" aria-hidden="true">✓</span><span>'+subject+'</span></label>').join("")+'</div><div class="teacher-assignment-foot"><span>'+selectedSubjects.size+' selected</span><small>'+subjectsForClass(classId).length+' available subjects</small></div></section>';
     }).join("");
   };
-  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card teacher-create-form" id="teacherForm"><div class="teacher-create-heading"><span class="teacher-create-icon" aria-hidden="true">＋</span><div><span class="teacher-create-kicker">SCHOOL TEAM</span><h2>Add Teacher</h2><p class="subtext">Create a teacher account and assign classes and subjects.</p></div></div><div class="teacher-form-section"><div class="teacher-form-section-title"><span>01</span><div><h3>Teacher Details</h3><p>Enter the teacher personal and contact information.</p></div></div><div class="field"><label>Teacher Name</label><input name="name" required maxlength="80" autocomplete="name" placeholder="Enter full name"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label>Mobile Number</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number"></div></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div></div><div class="teacher-form-section teacher-assignment-section"><div class="teacher-form-section-title"><span>02</span><div><h3>Class & Subject Assignment</h3><p>Add one or more classes, then tick the subjects assigned to this teacher.</p></div></div>'+(classes.length?'<div class="teacher-class-picker"><div class="field"><label for="teacherClassSelect">Choose Class</label><select id="teacherClassSelect"><option value="">Select a class to add</option>'+classes.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(classLabel(c))+'</option>').join("")+'</select></div><button type="button" class="teacher-add-class" id="addTeacherClass" disabled><span>＋</span> Add Class</button></div><div class="teacher-assignment-list" id="subjectArea">'+subjectAreaMarkup()+'</div>':'<p class="notice">No classes are available yet. Create a class first, then return here to assign subjects.</p>')+'</div><div class="teacher-assignment-summary" id="teacherAssignmentSummary"><span class="teacher-summary-icon">✓</span><span><strong id="teacherAssignmentCount">0 classes added</strong><small>At least one subject is required for every assigned class.</small></span></div><button class="primary full teacher-create-submit" type="submit" '+(classes.length?"":"disabled")+'>Create Teacher <span aria-hidden="true">→</span></button><div id="formMessage"></div></form>');
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card teacher-create-form" id="teacherForm"><div class="teacher-create-heading"><span class="teacher-create-icon" aria-hidden="true">＋</span><div><span class="teacher-create-kicker">SCHOOL TEAM</span><h2>Add Teacher</h2><p class="subtext">Create a teacher account and assign classes and subjects.</p></div></div><div class="teacher-form-section"><div class="teacher-form-section-title"><span>01</span><div><h3>Teacher Details</h3><p>Enter the teacher personal and contact information.</p></div></div><div class="field"><label>Teacher Name</label><input name="name" required maxlength="80" autocomplete="name" placeholder="Enter full name"></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="field"><label>Mobile Number</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number"></div></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div></div><div class="teacher-form-section teacher-assignment-section"><div class="teacher-form-section-title"><span>02</span><div><h3>Class & Subject Assignment</h3><p>Select any class from 1–5 and tick the subjects. You do not need to create the classroom first.</p></div></div><div class="teacher-class-picker"><div class="field"><label for="teacherClassSelect">Choose Class</label><select id="teacherClassSelect"><option value="">Select a class to add</option>'+classes.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(classLabel(c))+'</option>').join("")+'</select></div><button type="button" class="teacher-add-class" id="addTeacherClass" disabled><span>＋</span> Add Class</button></div><div class="teacher-assignment-list" id="subjectArea">'+subjectAreaMarkup()+'</div></div><div class="teacher-assignment-summary" id="teacherAssignmentSummary"><span class="teacher-summary-icon">✓</span><span><strong id="teacherAssignmentCount">0 classes added</strong><small>At least one subject is required for every assigned class.</small></span></div><button class="primary full teacher-create-submit" type="submit">Create Teacher <span aria-hidden="true">→</span></button><div id="formMessage"></div></form>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
-  const f=view.querySelector("#teacherForm");
-  const classSelect=f.querySelector("#teacherClassSelect");
-  const addClassButton=f.querySelector("#addTeacherClass");
-  const subjectArea=f.querySelector("#subjectArea");
+  const f=view.querySelector("#teacherForm"),classSelect=f.querySelector("#teacherClassSelect"),addClassButton=f.querySelector("#addTeacherClass"),subjectArea=f.querySelector("#subjectArea");
   const updateAssignmentUI=()=>{
-    if(subjectArea)subjectArea.innerHTML=subjectAreaMarkup();
+    subjectArea.innerHTML=subjectAreaMarkup();
     const count=assignmentsByClass.size;
-    const countNode=f.querySelector("#teacherAssignmentCount");
-    if(countNode)countNode.textContent=count+" "+(count===1?"class":"classes")+" added";
-    if(classSelect){
-      const current=classSelect.value;
-      [...classSelect.options].forEach(option=>{if(option.value)option.disabled=assignmentsByClass.has(option.value);});
-      if(current&&assignmentsByClass.has(current))classSelect.value="";
-      addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);
-    }
+    f.querySelector("#teacherAssignmentCount").textContent=count+" "+(count===1?"class":"classes")+" added";
+    const current=classSelect.value;
+    [...classSelect.options].forEach(option=>{if(option.value)option.disabled=assignmentsByClass.has(option.value);});
+    if(current&&assignmentsByClass.has(current))classSelect.value="";
+    addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);
   };
-  if(classSelect){
-    classSelect.addEventListener("change",()=>{addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);});
-    addClassButton.addEventListener("click",()=>{
-      const classId=classSelect.value;
-      if(!classId||assignmentsByClass.has(classId))return;
-      assignmentsByClass.set(classId,new Set());
-      updateAssignmentUI();
-    });
-    subjectArea.addEventListener("change",event=>{
-      const input=event.target.closest("input[data-assignment-subject]");
-      if(!input)return;
-      const selected=assignmentsByClass.get(input.dataset.assignmentSubject);
-      if(!selected)return;
-      if(input.checked)selected.add(input.value);else selected.delete(input.value);
-      const card=input.closest(".teacher-assignment-card");
-      const count=card?.querySelector(".teacher-assignment-foot span");
-      if(count)count.textContent=selected.size+" selected";
-      input.closest(".teacher-subject-option")?.classList.toggle("is-selected",input.checked);
-    });
-    subjectArea.addEventListener("click",event=>{
-      const remove=event.target.closest("[data-remove-class]");
-      if(!remove)return;
-      assignmentsByClass.delete(remove.dataset.removeClass);
-      updateAssignmentUI();
-    });
-  }
+  classSelect.addEventListener("change",()=>{addClassButton.disabled=!classSelect.value||assignmentsByClass.has(classSelect.value);});
+  addClassButton.addEventListener("click",()=>{
+    const classId=classSelect.value;if(!classId||assignmentsByClass.has(classId))return;
+    assignmentsByClass.set(classId,new Set());updateAssignmentUI();
+  });
+  subjectArea.addEventListener("change",event=>{
+    const input=event.target.closest("input[data-assignment-subject]");if(!input)return;
+    const selected=assignmentsByClass.get(input.dataset.assignmentSubject);if(!selected)return;
+    if(input.checked)selected.add(input.value);else selected.delete(input.value);
+    const card=input.closest(".teacher-assignment-card"),count=card?.querySelector(".teacher-assignment-foot span");
+    if(count)count.textContent=selected.size+" selected";
+    input.closest(".teacher-subject-option")?.classList.toggle("is-selected",input.checked);
+  });
+  subjectArea.addEventListener("click",event=>{
+    const remove=event.target.closest("[data-remove-class]");if(!remove)return;
+    assignmentsByClass.delete(remove.dataset.removeClass);updateAssignmentUI();
+  });
   f.onsubmit=async e=>{
     e.preventDefault();
-    const b=f.querySelector("button[type=submit]");
-    const assignments=[...assignmentsByClass.entries()].map(([classId,subjects])=>({classId,subjects:[...subjects]}));
-    const message=f.querySelector("#formMessage");
+    const b=f.querySelector("button[type=submit]"),assignments=[...assignmentsByClass.entries()].map(([classId,subjects])=>({classId,subjects:[...subjects]})),message=f.querySelector("#formMessage");
     if(!assignments.length||assignments.some(a=>!a.subjects.length)){
       message.innerHTML='<p class="error">Add at least one class and select one or more subjects for every class.</p>';
-      f.querySelector(".teacher-assignment-section")?.scrollIntoView({behavior:"smooth",block:"center"});
-      return;
+      f.querySelector(".teacher-assignment-section")?.scrollIntoView({behavior:"smooth",block:"center"});return;
     }
     b.disabled=true;
     try{
@@ -395,23 +375,59 @@ async function renderCreateTeacher(){
       const result=await httpsCallable(functions,"createTeacher")({name:String(fd.get("name")||"").trim(),gender:String(fd.get("gender")||""),mobile:String(fd.get("mobile")||"").replace(/\D/g,""),dob:String(fd.get("dob")||""),assignments});
       shell("", "", '<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>'+escapeHtml(result.data.mobile)+'</b><br>Master PIN: <b>'+escapeHtml(result.data.masterPin)+'</b></div><button class="primary full" id="done">Back to dashboard</button></section>');
       view.querySelector("#done").onclick=renderHeadMasterDashboard;
-    }catch(error){
-      message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';
-      b.disabled=false;
-    }
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
 async function renderCreateClass(existing){
   rememberPage("create-class");
-  shell("", "", `<button class="back" id="back">← Back to dashboard</button><form class="form-card" id="classForm"><h2>Create Class</h2><p class="subtext">Classes 1–5 only. No sections or academic year.</p><div class="field"><label>Class</label><select name="level" required><option value="">Select class</option>${[1,2,3,4,5].map(n=>`<option value="${n}">Class ${n}</option>`).join("")}</select></div><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="100" required></div><div id="students"></div><button class="primary full">Save Class</button><div id="formMessage"></div></form>`);
+  const currentYear=new Date().getFullYear();
+  shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card class-create-form" id="classForm"><div class="class-create-heading"><span class="teacher-create-kicker">CLASSROOM SETUP</span><h2>Create Classroom</h2><p class="subtext">Enter the class strength to generate the student register automatically.</p></div><div class="class-setup-grid"><div class="field"><label>Academic Year Start</label><input name="academicYearStart" type="number" min="2000" max="2099" value="'+currentYear+'" required></div><div class="field"><label>Class</label><select name="level" required><option value="">Select class</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'">Class '+n+'</option>').join("")+'</select></div><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" placeholder="e.g. 30" required></div></div><div id="students"></div><button class="primary full" id="saveClassButton" type="submit">Save Classroom</button><div id="formMessage"></div></form>');
   view.querySelector("#back").onclick=renderHeadMasterDashboard;
-  const f=view.querySelector("#classForm");
-  f.strength.addEventListener("input",()=>{const n=Math.min(100,Math.max(0,Number(f.strength.value)||0));view.querySelector("#students").innerHTML=Array.from({length:n},(_,i)=>`<div class="student-row"><label>Roll Number ${i+1}</label><input name="studentName" placeholder="Student ${i+1} name" required maxlength="80"><input name="studentDob" type="date" aria-label="Roll ${i+1} date of birth" required><div class="field"><label>Gender</label><select name="studentGender" aria-label="Roll ${i+1} gender" required><option value="">Select gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div><div class="field"><label>Auto-generated Security Code</label><input name="studentCodePreview" placeholder="Enter DOB" readonly></div></div>`).join("");view.querySelectorAll('input[name="studentDob"]').forEach(input=>input.addEventListener("change",()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value);const code=m?String(919720-Number(m[3]+m[2]+m[1].slice(-2))):"";input.closest(".student-row").querySelector('input[name="studentCodePreview"]').value=/^\d{6}$/.test(code)?code:"";}));});
-  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector(".primary");b.disabled=true;
-    const level=Number(f.level.value),students=[...f.querySelectorAll('input[name="studentName"]')].map((el,i)=>{const dob=f.querySelectorAll('input[name="studentDob"]')[i].value||"",m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob),code=m?String(919720-Number(m[3]+m[2]+m[1].slice(-2))):"";return {rollNumber:i+1,name:el.value.trim(),dob,gender:f.querySelectorAll('select[name="studentGender"]')[i].value,securityCode:/^\d{6}$/.test(code)?code:""};});
-    if(students.some(s=>!s.dob||!s.securityCode||!["Male","Female","Other"].includes(s.gender))){f.querySelector("#formMessage").innerHTML='<p class="error">Enter a valid date of birth and select gender for every student.</p>';b.disabled=false;return;}
-    try{const result=await httpsCallable(functions,"createClass")({classLevel:level,strength:students.length,students});const rows=(result.data.students||[]).map(s=>`<tr><td>${s.rollNumber}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender)}</td><td><b>${escapeHtml(s.securityCode)}</b></td></tr>`).join("");shell("", "", `<section class="form-card"><h2>Class ${level} created successfully</h2><p class="notice">Save these student security codes securely. They are shown once and should be shared privately with each parent.</p><div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student Name</th><th>Gender</th><th>Security Code</th></tr></thead><tbody>${rows}</tbody></table></div><button class="primary full" id="done">Back to dashboard</button></section>`);view.querySelector("#done").onclick=renderHeadMasterDashboard;}
-    catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
+  const f=view.querySelector("#classForm"),studentHost=view.querySelector("#students"),pad2=n=>String(n).padStart(2,"0");
+  const studentId=roll=>String(f.academicYearStart.value||currentYear)+pad2(f.level.value||0)+pad2(roll);
+  const updateStudentIds=()=>studentHost.querySelectorAll(".student-row-card").forEach((card,i)=>{card.querySelector(".student-id-value").textContent=f.level.value?studentId(i+1):"Select class";});
+  const renderRows=()=>{
+    const n=Math.min(99,Math.max(0,Number(f.strength.value)||0));if(!n){studentHost.innerHTML="";return;}
+    let html='<div class="student-register-toolbar"><div><h3>Student Register</h3><p>Enter each student’s name, gender and date of birth.</p></div><span class="student-register-count">'+n+' STUDENTS</span></div><div class="student-register-table-head"><span>ROLL</span><span>STUDENT ID</span><span>STUDENT NAME</span><span>GENDER</span><span>DATE OF BIRTH</span><span>SECURITY PIN</span></div>';
+    for(let i=0;i<n;i++){
+      const roll=i+1;
+      html+='<article class="student-row-card"><div class="student-row-number">'+pad2(roll)+'</div><div class="student-row-id"><small>STUDENT ID</small><strong class="student-id-value">'+(f.level.value?studentId(roll):"Select class")+'</strong></div><div class="student-row-name"><label>Student Name</label><input name="studentName" placeholder="Enter student '+roll+' name" required maxlength="80"></div><div class="student-row-gender"><label>Gender</label><select name="studentGender" aria-label="Student '+roll+' gender" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div><div class="student-row-dob"><label>Date of Birth</label><input name="studentDob" type="date" aria-label="Student '+roll+' date of birth" required></div><div class="student-row-pin"><label>Security PIN</label><div class="student-pin-control"><input name="studentCodePreview" type="password" placeholder="After DOB" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-pin-toggle>◉</button></div><small class="student-pin-state">Generated after DOB entry · Hidden</small></div></article>';
+    }
+    studentHost.innerHTML=html;
+    studentHost.querySelectorAll('input[name="studentDob"]').forEach(input=>input.addEventListener("change",()=>{
+      const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value),code=m?String(919720-Number(m[3]+m[2]+m[1].slice(-2))):"";
+      const row=input.closest(".student-row-card"),pin=row.querySelector('input[name="studentCodePreview"]');
+      pin.value=/^\d{6}$/.test(code)?code:"";row.querySelector(".student-pin-state").textContent=pin.value?"Generated · Hidden":"Enter a valid DOB";
+      const eye=row.querySelector("[data-pin-toggle]");eye.textContent="◉";eye.setAttribute("aria-label","Show security PIN");eye.title="Show PIN";pin.type="password";
+    }));
+    studentHost.querySelectorAll("[data-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
+      const pin=button.parentElement.querySelector('input[name="studentCodePreview"]');if(!pin.value)return;
+      const reveal=pin.type==="password";pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
+      button.setAttribute("aria-label",reveal?"Hide security PIN":"Show security PIN");button.title=reveal?"Hide PIN":"Show PIN";
+    }));
+  };
+  f.strength.addEventListener("change",renderRows);f.level.addEventListener("change",updateStudentIds);f.academicYearStart.addEventListener("change",updateStudentIds);
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const b=f.querySelector("#saveClassButton"),message=f.querySelector("#formMessage"),level=Number(f.level.value),yearStart=Number(f.academicYearStart.value);
+    const students=[...studentHost.querySelectorAll(".student-row-card")].map((row,i)=>{
+      const name=row.querySelector('[name="studentName"]').value.trim(),dob=row.querySelector('[name="studentDob"]').value||"",m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob),code=m?String(919720-Number(m[3]+m[2]+m[1].slice(-2))):"";
+      return {rollNumber:i+1,studentId:studentId(i+1),name,dob,gender:row.querySelector('[name="studentGender"]').value,securityCode:/^\d{6}$/.test(code)?code:""};
+    });
+    if(!Number.isInteger(yearStart)||yearStart<2000||yearStart>2099||!level||!students.length||students.some(s=>s.name.length<2||!s.dob||!s.securityCode||!["Male","Female","Other"].includes(s.gender))){
+      message.innerHTML='<p class="error">Complete the academic year, class, student names, gender and valid date of birth for every student.</p>';return;
+    }
+    b.disabled=true;
+    try{
+      const result=await httpsCallable(functions,"createClass")({academicYearStart:yearStart,classLevel:level,strength:students.length,students});
+      const rows=(result.data.students||[]).map(s=>'<tr><td>'+s.rollNumber+'</td><td><b>'+escapeHtml(s.studentId)+'</b></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.gender)+'</td><td><div class="student-pin-control"><input type="password" value="'+escapeHtml(s.securityCode)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-result-pin-toggle>◉</button></div></td></tr>').join("");
+      shell("", "", '<section class="form-card"><h2>Class '+level+' created successfully</h2><p class="notice">Student IDs are saved. Security PINs are hidden by default; use the eye button to reveal one when needed.</p><div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student ID</th><th>Student Name</th><th>Gender</th><th>Security PIN</th></tr></thead><tbody>'+rows+'</tbody></table></div><button class="primary full" id="done">Back to dashboard</button></section>');
+      view.querySelectorAll("[data-result-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
+        const pin=button.parentElement.querySelector("input"),reveal=pin.type==="password";pin.type=reveal?"text":"password";button.textContent=reveal?"◎":"◉";
+        button.setAttribute("aria-label",reveal?"Hide security PIN":"Show security PIN");
+      }));
+      view.querySelector("#done").onclick=renderHeadMasterDashboard;
+    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
 async function renderTeacherDashboard(mobile){
