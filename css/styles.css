@@ -3542,3 +3542,20 @@ body.has-authenticated-role #app > .main-view{
     padding-bottom:calc(var(--gcs-footer-height) + var(--ribbon-height) + 18px)!important;
   }
 }
+
+
+/* Footer blends into the app canvas: no separate panel, border, or elevation. */
+#app > .footer,
+[data-theme="dark"] #app > .footer,
+#app > .footer:hover,
+#app > .footer:focus,
+#app > .footer:focus-within,
+[data-theme="dark"] #app > .footer:hover,
+[data-theme="dark"] #app > .footer:focus,
+[data-theme="dark"] #app > .footer:focus-within{
+  background:transparent!important;
+  border:0!important;
+  border-top:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
