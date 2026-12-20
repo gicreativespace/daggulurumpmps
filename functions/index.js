@@ -172,3 +172,14 @@ exports.parentGetProfile = onCall({region:REGION,maxInstances:10},async request=
   const data=snap.data();
   return {registered:true,parentName:String(data.parentName||""),linkedChildren:Array.isArray(data.linkedChildren)?data.linkedChildren:[]};
 });
+
+exports.parentVerifyStudentDob = onCall({region:REGION,maxInstances:10},async request=>{
+  if(!request.auth?.uid) throw new HttpsError("unauthenticated","Parent device session required.");
+  const level=Number(request.data?.classLevel),roll=Number(request.data?.rollNumber),dob=String(request.data?.dob||"");
+  if(!Number.isInteger(level)||level<1||level>5||!Number.isInteger(roll)||roll<1||roll>99||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob))
+    throw new HttpsError("invalid-argument","Enter a valid date of birth.");
+  const snap=await db.collection("classes").doc("class-"+level).get();
+  const student=(snap.exists?snap.data().students||[]:[]).find(s=>Number(s.rollNumber)===roll);
+  if(!student||student.dob!==dob) throw new HttpsError("permission-denied","Student details could not be verified. Check the date of birth.");
+  return {verified:true,studentName:String(student.name||"")};
+});
