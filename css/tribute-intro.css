@@ -1,0 +1,94 @@
+/* Standalone second-stage tribute introduction and story reader.
+   The existing tribute splash and all app screens remain independently styled. */
+body.tribute-intro-active{overflow:hidden!important}
+.tribute-intro{
+ position:fixed;inset:0;z-index:99998;overflow:auto;overscroll-behavior:contain;
+ box-sizing:border-box;padding:clamp(14px,2.2vh,26px) max(14px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+ color:#203f2d;background:
+ radial-gradient(ellipse at 50% -10%,rgba(213,231,205,.92),transparent 48%),
+ radial-gradient(ellipse at 100% 100%,rgba(224,204,155,.24),transparent 40%),
+ linear-gradient(145deg,#fbfaf4 0%,#f0f5ed 54%,#f8f3e8 100%);
+}
+.tribute-intro__shell{width:min(100%,1060px);min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vh,22px)}
+.tribute-intro__topline,.tribute-stories__toolbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#8b713c;font-size:11px;font-weight:850;letter-spacing:.11em}
+.tribute-intro__heading{text-align:center;display:grid;gap:7px}
+.tribute-intro__kicker{color:#a17a35;font-size:11px;font-weight:900;letter-spacing:.2em}
+.tribute-intro__heading h1,.tribute-stories__hero h1{margin:0;color:#214b34;font-size:clamp(27px,4.5vh,42px);font-weight:950;line-height:1.15}
+.tribute-intro__heading p{margin:0;color:#45634a;font-size:clamp(14px,2vh,18px);font-weight:750;line-height:1.5}
+.tribute-intro__heading strong{color:#92702e;font-size:clamp(13px,1.8vh,16px);font-weight:850}
+.tribute-intro__people{width:100%;max-width:850px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,30px);align-items:start}
+.tribute-intro__person{position:relative;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.tribute-intro__portrait{width:min(100%,190px);aspect-ratio:4/5;padding:5px;box-sizing:border-box;border:1px solid rgba(179,143,71,.72);border-radius:13px;background:rgba(255,255,255,.7);box-shadow:0 10px 28px rgba(35,64,43,.12)}
+.tribute-intro__portrait img{width:100%;height:100%;display:block;object-fit:cover;object-position:center top;border-radius:8px}
+.tribute-intro__person-index{color:#a17a35;font-size:10px;font-weight:900;letter-spacing:.16em}
+.tribute-intro__person h2{margin:0;color:#214b34;font-size:clamp(13px,1.9vh,18px);font-weight:900;line-height:1.35}
+.tribute-intro__person p{margin:0;color:#697866;font-size:clamp(11px,1.55vh,14px);font-weight:700;line-height:1.35}
+.tribute-intro__message{margin:0;text-align:center;color:#8b6b2e;font-size:clamp(14px,2vh,18px);font-weight:850}
+.tribute-intro__actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
+.tribute-intro__read,.tribute-intro__continue{min-height:46px;border:0;border-radius:999px;padding:0 22px;font:inherit;font-size:14px;font-weight:850;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.tribute-intro__read{display:flex;align-items:center;gap:18px;color:#244b35;background:#fffdf7;border:1px solid rgba(177,143,76,.55);box-shadow:0 5px 16px rgba(36,68,43,.08)}
+.tribute-intro__read b{font-size:19px;color:#9b7735}
+.tribute-intro__continue{color:#fff;background:linear-gradient(120deg,#245b3d,#39784d);box-shadow:0 7px 18px rgba(36,91,61,.2)}
+.tribute-intro__read:hover,.tribute-intro__continue:hover{transform:translateY(-1px)}
+.tribute-intro__footer{width:100%;display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid rgba(173,145,87,.35);color:#788373;font-size:11px;font-weight:750}
+.tribute-stories{width:min(100%,900px);margin:0 auto;padding:0 0 24px}
+.tribute-stories__toolbar{position:sticky;top:-1px;z-index:2;padding:10px 0;background:rgba(248,248,239,.94);backdrop-filter:blur(12px)}
+.tribute-stories__toolbar>span{font-size:10px;text-align:right}
+.tribute-stories__back{border:0;background:transparent;color:#315c40;font:inherit;font-size:13px;font-weight:850;cursor:pointer;padding:9px 0}
+.tribute-stories__hero{text-align:center;padding:clamp(22px,4vh,38px) 0 20px;display:grid;gap:8px}
+.tribute-stories__hero h1{font-size:clamp(25px,4vh,38px)}
+.tribute-stories__hero p{margin:0;color:#8b713c;font-size:14px;font-weight:800;letter-spacing:.08em}
+.tribute-stories__opening{padding:clamp(16px,3vw,26px);border-left:3px solid #b9954e;background:rgba(255,255,255,.58);border-radius:0 12px 12px 0;color:#3d5944;font-size:clamp(15px,1.8vw,17px);line-height:1.9}
+.tribute-stories__opening strong{display:block;margin-top:10px;color:#244b35}
+.tribute-story{margin:24px 0;padding:clamp(16px,3vw,26px);border:1px solid rgba(176,148,91,.28);border-radius:16px;background:rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(43,69,46,.055)}
+.tribute-story__heading{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:18px}
+.tribute-story__portrait{width:104px;aspect-ratio:4/5;padding:4px;border:1px solid #c6a767;border-radius:10px;background:#fff}
+.tribute-story__portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:6px}
+.tribute-story__number{color:#a17a35;font-size:10px;font-weight:900;letter-spacing:.16em}
+.tribute-story__heading h2{margin:5px 0;color:#214b34;font-size:clamp(20px,3vw,27px);font-weight:950;line-height:1.3}
+.tribute-story__heading h3{margin:0;color:#61705e;font-size:clamp(14px,2vw,17px);font-weight:800}
+.tribute-story blockquote{margin:18px 0;padding:12px 16px;border-left:3px solid #b9954e;background:#f7f4e9;color:#87652c;font-size:clamp(15px,2vw,18px);font-weight:850;line-height:1.7}
+.tribute-story__section{padding:14px 0;border-bottom:1px solid rgba(76,105,76,.13)}
+.tribute-story__section:last-child{border-bottom:0}
+.tribute-story__section h4{margin:0 0 6px;color:#315c40;font-size:16px;font-weight:900}
+.tribute-story__section p{margin:0;color:#394b3d;font-size:15px;line-height:1.95;text-align:justify}
+.tribute-story__section.is-lesson{margin-top:8px;padding:15px 16px;border:0;border-radius:10px;background:#edf3e9}
+.tribute-story__section.is-lesson h4{color:#8a6a2f}
+.tribute-stories__conclusion{margin:28px 0;padding:clamp(18px,3vw,28px);border-radius:16px;background:linear-gradient(140deg,#e9f1e5,#f7f1e3);text-align:center}
+.tribute-stories__conclusion h2{margin:7px 0;color:#214b34;font-size:clamp(22px,3vw,29px)}
+.tribute-stories__conclusion>p{margin:0 auto;max-width:760px;color:#3e5944;font-size:16px;line-height:1.9}
+.tribute-stories__lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;text-align:left}
+.tribute-stories__lessons p{margin:0;padding:14px;border-radius:10px;background:rgba(255,255,255,.68);display:grid;gap:7px;color:#52614f;font-size:14px;line-height:1.6}
+.tribute-stories__lessons strong{color:#315c40}
+.tribute-stories__end{text-align:center;padding:12px 0 20px}
+.tribute-stories__end p{color:#92702e;font-weight:800}
+@media(max-width:700px){
+ .tribute-intro{padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+ .tribute-intro__shell{justify-content:flex-start;gap:clamp(12px,2.2vh,20px);padding:6px 0}
+ .tribute-intro__topline{font-size:9px;letter-spacing:.06em}
+ .tribute-intro__heading{gap:6px}
+ .tribute-intro__heading h1{font-size:30px}
+ .tribute-intro__heading p{font-size:14px;line-height:1.45}
+ .tribute-intro__people{gap:8px}
+ .tribute-intro__person{gap:6px}
+ .tribute-intro__portrait{padding:3px;border-radius:9px}
+ .tribute-intro__portrait img{border-radius:6px}
+ .tribute-intro__person h2{font-size:clamp(11px,3.1vw,14px);line-height:1.35}
+ .tribute-intro__person p{font-size:clamp(10px,2.7vw,12px)}
+ .tribute-intro__message{font-size:14px}
+ .tribute-intro__actions{width:100%;gap:9px}
+ .tribute-intro__read,.tribute-intro__continue{min-height:44px;padding:0 15px;font-size:12px}
+ .tribute-intro__footer{font-size:10px}
+ .tribute-stories{width:100%}
+ .tribute-stories__toolbar{padding:8px 0}
+ .tribute-story__heading{grid-template-columns:82px 1fr;gap:12px}
+ .tribute-story__portrait{width:82px}
+ .tribute-story__section p{font-size:14px;line-height:1.85;text-align:left}
+ .tribute-stories__lessons{grid-template-columns:1fr;gap:8px}
+}
+@media(max-width:370px){
+ .tribute-intro__topline span:last-child{display:none}
+ .tribute-intro__person h2{font-size:10px}
+ .tribute-intro__read,.tribute-intro__continue{padding:0 11px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.tribute-intro *{scroll-behavior:auto!important;transition:none!important}}
