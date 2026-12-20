@@ -20,7 +20,7 @@ const parentCacheKey=uid=>"dmb-parent-profile-cache-v1:"+uid;
 function cacheParentProfile(uid,profile){
   try{
     const safeProfile={parentUid:uid,parentName:profile.parentName||"",linkedChildren:(profile.linkedChildren||[]).map(child=>({
-      classId:child.classId,classLevel:child.classLevel,rollNumber:child.rollNumber,studentName:child.studentName
+      classId:child.classId,classLevel:child.classLevel,rollNumber:child.rollNumber,studentName:child.studentName,relation:child.parentRelation
     })),cachedAt:Date.now()};
     localStorage.setItem(parentCacheKey(uid),JSON.stringify(safeProfile));
   }catch{}
