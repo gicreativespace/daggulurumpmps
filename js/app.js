@@ -353,7 +353,7 @@ async function renderHeadMasterDashboard() {
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
       onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),
       onEditTeacher:id=>{const row=teacherRows.find(x=>x.id===id);if(row)renderEditTeacher(row);},
-      onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);}
+      onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);},onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);}
     });
     activeScreenRenderer();
   } catch(error) {
@@ -421,8 +421,8 @@ async function renderCreateTeacher(){
       const normalized=assignments.map(a=>({classId:a.classId,className:"Class "+Number(a.classId.replace("class-","")),subjects:[...new Set(a.subjects)]}));
       await setDoc(doc(db,"teachers",mobile),{uid:teacherUid,name,gender,mobile,dob,assignments:normalized,status:"active",createdBy:currentUser.uid,createdAt:serverTimestamp()});
       for(const assignment of normalized){const classRef=doc(db,"classes",assignment.classId),classSnap=await getDoc(classRef);if(classSnap.exists())await updateDoc(classRef,{teacherUids:arrayUnion(teacherUid)});}
-      shell("", "", '<section class="form-card"><h2>Teacher created</h2><p class="success">Save this initial 6-digit Master PIN and share it privately with the teacher. It will not be shown again.</p><div class="notice">Mobile: <b>'+escapeHtml(mobile)+'</b><br>Master PIN: <b>'+escapeHtml(masterPin)+'</b></div><button class="primary full" id="done">Back to dashboard</button></section>');
-      view.querySelector("#done").onclick=renderHeadMasterDashboard;
+       shell("", "", '<section class="form-card teacher-created-card"><div class="teacher-create-heading"><span class="teacher-create-icon">✓</span><div><span class="teacher-create-kicker">ACCOUNT CREATED</span><h2>Teacher profile is ready</h2><p class="subtext">Share the initial Master PIN privately. It will not be shown again after leaving this screen.</p></div></div><div class="teacher-created-mobile"><small>TEACHER MOBILE</small><strong>'+escapeHtml(mobile)+'</strong></div><div class="field"><label>Initial 6-digit Master PIN</label><div class="student-pin-control"><input id="teacherMasterPin" type="password" value="'+escapeHtml(masterPin)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" id="teacherPinToggle" aria-label="Show Master PIN">◉</button></div><small class="student-pin-state">Hidden by default</small></div><button class="primary full" id="done">Back to dashboard</button></section>');
+       view.querySelector("#teacherPinToggle").onclick=()=>{const pin=view.querySelector("#teacherMasterPin"),reveal=pin.type==="password";pin.type=reveal?"text":"password";view.querySelector("#teacherPinToggle").textContent=reveal?"◎":"◉";view.querySelector("#teacherPinToggle").setAttribute("aria-label",reveal?"Hide Master PIN":"Show Master PIN");};
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
 }
@@ -448,6 +448,14 @@ async function renderEditTeacher(teacher){
       renderHeadMasterDashboard();
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
+}
+function renderClassDetails(cls){
+  rememberPage("headmaster-dashboard");
+  const students=cls.students||[];
+  const rows=students.map((st,i)=>'<article class="dmb-student-profile"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><span class="dmb-student-pin-status">PIN protected</span></article>').join("");
+  shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PINs are stored as protected hashes and cannot be displayed again. Use a secure reset process if a student needs a new PIN.</p><button class="primary full" id="editClassDetails">Edit Class & Students</button></section>');
+  view.querySelector("#back").onclick=renderHeadMasterDashboard;
+  view.querySelector("#editClassDetails").onclick=()=>renderEditClass(cls);
 }
 async function renderEditClass(cls){
   rememberPage("headmaster-dashboard");
