@@ -2849,3 +2849,97 @@ body.contact-popup-open{overflow:hidden}
 [data-theme="dark"] #app > .footer #footerSignature{color:#285b3b!important}
 #app > .footer:hover #footerSignature,
 [data-theme="dark"] #app > .footer:hover #footerSignature{color:#17482c!important}
+
+
+/* Premium tricolour header: official DMB logo, white brand panel and flag bands. */
+#app > .topbar,
+[data-theme="dark"] #app > .topbar{
+  height:82px!important;
+  min-height:82px!important;
+  box-sizing:border-box!important;
+  position:relative!important;
+  isolation:isolate!important;
+  display:flex!important;
+  align-items:center!important;
+  padding-top:13px!important;
+  padding-bottom:13px!important;
+  background:#fffefa!important;
+  color:#244c35!important;
+  border:0!important;
+  box-shadow:0 5px 20px rgba(31,75,47,.09)!important;
+}
+#app > .topbar::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0;left:0;right:0;
+  height:9px;
+  background:linear-gradient(90deg,#df812b 0%,#ef963d 50%,#df812b 100%);
+}
+#app > .topbar::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:0;right:0;bottom:0;
+  height:9px!important;
+  background:linear-gradient(90deg,#216d40 0%,#31834e 50%,#216d40 100%)!important;
+}
+#app > .topbar .brand-button,
+[data-theme="dark"] #app > .topbar .brand-button{
+  color:#244c35!important;
+}
+#app > .topbar .brand-mark,
+[data-theme="dark"] #app > .topbar .brand-mark{
+  width:54px!important;
+  height:48px!important;
+  flex:0 0 54px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+}
+#app > .topbar .brand-mark img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+#app > .topbar .brand-copy strong{color:#244c35!important}
+#app > .topbar .brand-copy small{color:#64786a!important}
+#app > .topbar .language-control,
+[data-theme="dark"] #app > .topbar .language-control{
+  background:#f3f7f3!important;
+  border-color:#dfe8df!important;
+  color:#285b3b!important;
+}
+#app > .topbar .theme-control,
+[data-theme="dark"] #app > .topbar .theme-control{
+  background:#f3f7f3!important;
+  border-color:#dfe8df!important;
+  color:#285b3b!important;
+}
+#app > .topbar .icon-button:hover{border-color:#9fbea6!important}
+@media(max-width:520px){
+  #app > .topbar,
+  [data-theme="dark"] #app > .topbar{
+    height:76px!important;
+    min-height:76px!important;
+    padding-top:12px!important;
+    padding-bottom:12px!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  #app > .topbar::before,#app > .topbar::after{height:7px!important}
+  #app > .topbar .brand-mark,
+  [data-theme="dark"] #app > .topbar .brand-mark{
+    width:46px!important;height:44px!important;flex-basis:46px!important;
+  }
+  #app > .topbar .brand-copy strong{font-size:13px!important}
+  #app > .topbar .brand-copy small{font-size:9px!important}
+}
