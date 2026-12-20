@@ -47,6 +47,7 @@ async function restoreLastPage() {
   switch(saved.page) {
     case "welcome": return renderWelcome();
     case "headmaster-login": return renderHeadMasterLogin();
+case "superadmin-dashboard": return renderSuperAdminDashboard();
     case "headmaster-dashboard": {
       const adminSnap=await getDoc(doc(db,"platformAdmins",currentUser.uid));
       const adminData=adminSnap.exists()?adminSnap.data():{};
@@ -134,6 +135,10 @@ async function switchRoleSelection() {
   currentUser=null; currentRole=""; clearPinSession(); renderWelcome();
 }
 function lockCurrentRole() {
+  try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch {}
+  appPinUnlocked=false;
+  renderAppPinUnlock();
+}
   clearPinSession();
   renderAppPinUnlock();
 }
@@ -266,6 +271,8 @@ function renderAdminLogin(expectedRole) {
         throw new Error(isSuper?t("ఈ ఖాతాకు GI Super Admin అనుమతి లేదు.","This account is not an active GI Super Admin."):t("ఈ ఖాతాకు ప్రధానోపాధ్యాయుల అనుమతి లేదు.","This account is not an active Head Master."));
       }
       currentUser=credential.user;
+      currentRole=isSuper?"superadmin":"headmaster";
+      rememberPage(isSuper?"superadmin-dashboard":"headmaster-dashboard");
       authFlowInProgress=false;
       if(!hasAppPin()) return renderAppPinSetup();
       if(!appPinUnlocked) return renderAppPinUnlock();
@@ -543,7 +550,7 @@ async function renderTeacherDashboard(mobile){
     activeScreenRenderer();
   } catch(error) {
     shell("", "", '<p class="error">'+escapeHtml(error.message)+'</p><button class="secondary" id="logout">Log out</button>');
-    view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
+view.querySelector("#logout").onclick=lockCurrentRole;
   }
 }
 function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
