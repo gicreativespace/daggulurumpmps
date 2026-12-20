@@ -19,6 +19,8 @@ let activeScreenRenderer = null;
 const APP_PIN_KEY = "dmb-device-app-pin-v1";
 let authFlowInProgress = false;
 let appPinUnlocked = false;
+let authStateResolved = false;
+let splashReady = false;
 
 const PAGE_STATE_KEY = "dmb-current-page-v1";
 const PIN_SESSION_KEY = "dmb-app-pin-session-v1";
@@ -28,8 +30,9 @@ function rememberPage(page, data={}) {
 function readPage() {
   try { return JSON.parse(sessionStorage.getItem(PAGE_STATE_KEY)||"null"); } catch { return null; }
 }
-function markPinUnlocked() { appPinUnlocked=true; try{sessionStorage.setItem(PIN_SESSION_KEY,"1");}catch{} }
-function hasPinSession() { try{return sessionStorage.getItem(PIN_SESSION_KEY)==="1";}catch{return false;} }
+function appPinStorageKey() { return currentUser?.uid ? `${APP_PIN_KEY}:${currentUser.uid}` : APP_PIN_KEY; }
+function markPinUnlocked() { appPinUnlocked=true; try{if(currentUser?.uid)sessionStorage.setItem(PIN_SESSION_KEY,currentUser.uid);}catch{} }
+function hasPinSession() { try{return !!currentUser?.uid && sessionStorage.getItem(PIN_SESSION_KEY)===currentUser.uid;}catch{return false;} }
 function clearPinSession(){try{sessionStorage.removeItem(PIN_SESSION_KEY);sessionStorage.removeItem(PAGE_STATE_KEY);}catch{}appPinUnlocked=false;}
 async function restoreLastPage() {
   const saved=readPage();
@@ -37,12 +40,25 @@ async function restoreLastPage() {
   switch(saved.page) {
     case "welcome": return renderWelcome();
     case "headmaster-login": return renderHeadMasterLogin();
-    case "headmaster-dashboard": return renderHeadMasterDashboard();
-    case "teacher-dashboard": return renderTeacherDashboard(saved.data.mobile || "");
+    case "headmaster-dashboard": {
+      const adminSnap=await getDoc(doc(db,"platformAdmins",currentUser.uid));
+      const adminData=adminSnap.exists()?adminSnap.data():{};
+      if(adminData.role!=="HEAD_MASTER"||adminData.status!=="active") return renderWelcome();
+      return renderHeadMasterDashboard();
+    }
+    case "teacher-dashboard": {
+      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
+      return renderTeacherDashboard(mobile);
+    }
     case "create-teacher": return renderCreateTeacher();
     case "create-class": return renderCreateClass([]);
-    case "learning-headmaster": return renderLearningAndInspiration(renderHeadMasterDashboard);
-    case "learning-teacher": return renderLearningAndInspiration(()=>renderTeacherDashboard(saved.data.mobile || ""));
+    case "learning-headmaster": return renderLearningAndInspiration(renderHeadMasterDashboard,"");
+    case "learning-teacher": {
+      const mobile=String(currentUser.uid||"").startsWith("teacher_")?String(currentUser.uid).slice(8):"";
+      if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
+      return renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile);
+    }
     default: return renderWelcome();
   }
 }
@@ -54,17 +70,18 @@ async function hashAppPin(pin, salt) {
   return btoa(String.fromCharCode(...new Uint8Array(bits)));
 }
 async function saveAppPin(pin) {
+  if(!currentUser?.uid) throw new Error("Sign in before setting your App PIN.");
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
   const salt = btoa(String.fromCharCode(...saltBytes));
   const hash = await hashAppPin(pin,salt);
-  localStorage.setItem(APP_PIN_KEY,JSON.stringify({salt,hash}));
+  localStorage.setItem(appPinStorageKey(),JSON.stringify({salt,hash}));
 }
 function hasAppPin() {
-  try { const value=JSON.parse(localStorage.getItem(APP_PIN_KEY)||"null"); return !!(value&&value.salt&&value.hash); }
+  try { const value=JSON.parse(localStorage.getItem(appPinStorageKey())||"null"); return !!(value&&value.salt&&value.hash); }
   catch { return false; }
 }
 async function verifyAppPin(pin) {
-  try { const saved=JSON.parse(localStorage.getItem(APP_PIN_KEY)||"null"); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
+  try { const saved=JSON.parse(localStorage.getItem(appPinStorageKey())||"null"); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
   catch { return false; }
 }
 function renderAppPinSetup() {
@@ -207,6 +224,7 @@ function renderAdminLogin(expectedRole) {
   view.querySelector("#adminLogin").addEventListener("submit",async e=>{
     e.preventDefault();const form=e.currentTarget;const button=form.querySelector("button[type=submit]");button.disabled=true;
     try{
+      authFlowInProgress=true;
       const credential=await signInWithEmailAndPassword(auth,form.elements.email.value.trim(),form.elements.password.value);
       const snap=await getDoc(doc(db,"platformAdmins",credential.user.uid));
       const data=snap.exists()?snap.data():{};
@@ -260,7 +278,11 @@ function renderTeacherPinSetup(mobile,masterPin) {
     b.disabled=true;
     try{const result=await httpsCallable(functions,"setTeacherPin")({mobile,masterPin,newPin:f.pin.value});
       const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js");
-      const credential=await signInWithCustomToken(auth,result.data.customToken);currentUser=credential.user;renderTeacherDashboard(mobile);
+      const credential=await signInWithCustomToken(auth,result.data.customToken);
+      currentUser=credential.user;authFlowInProgress=false;
+      if(!hasAppPin()) return renderAppPinSetup();
+      if(!appPinUnlocked) return renderAppPinUnlock();
+      return renderWelcome();
     }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
@@ -329,16 +351,29 @@ async function renderTeacherDashboard(mobile){
     const teacher=snap.data();const classIds=(teacher.assignments||[]).map(a=>a.classId);
     shell("", "", `<div class="dashboard-head"><div><h1>Welcome, ${escapeHtml(teacher.name)}</h1><p>Teacher Dashboard</p></div><div><button class="secondary" id="teacherHome">${t("హోమ్","Home")}</button> <button class="secondary" id="logout">Log out</button></div></div><section class="panel"><h2>Your Assigned Classes</h2><div class="data-list">${(teacher.assignments||[]).map(a=>`<div class="data-item"><div><strong>${escapeHtml(a.className||a.classId)}</strong><small>${a.subjects.map(escapeHtml).join(" · ")}</small></div></div>`).join("")||'<div class="empty">No classes assigned.</div>'}</div></section><section class="panel learning-entry-panel"><div class="learning-entry-copy"><span class="learning-entry-icon" aria-hidden="true">✎</span><div><h2>${t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")}</h2><p>${t("విద్యార్థులతో కలిసి అక్షరాల రాత అభ్యాసం చేయండి","Practice letter writing together with students")}</p></div></div><button class="primary" id="openLearning">${t("అభ్యాసం ప్రారంభించండి","Start Practice")}</button></section>`);
     view.querySelector("#logout").onclick=async()=>{await signOut(auth);currentUser=null;clearPinSession();renderWelcome();};
-    view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile));
+    view.querySelector("#openLearning").onclick=()=>renderLearningAndInspiration(()=>renderTeacherDashboard(mobile),mobile);
   }catch(error){shell("", "", `<p class="error">${escapeHtml(error.message)}</p><button class="secondary" id="logout">Log out</button>`);view.querySelector("#logout").onclick=async()=>{await signOut(auth);renderWelcome();};}
 }
-function renderLearningAndInspiration(onBack){
-  rememberPage(currentUser && String(currentUser.uid||"").startsWith("teacher_") ? "learning-teacher" : "learning-headmaster",{mobile:teacherLoginId});
+function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
+  rememberPage(currentUser && String(currentUser.uid||"").startsWith("teacher_") ? "learning-teacher" : "learning-headmaster",{mobile});
   activeScreenRenderer=()=>mountLettersPractice({view,language,onBack:()=>{activeScreenRenderer=null;onBack();}});
   activeScreenRenderer();
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-onAuthStateChanged(auth,user=>{currentUser=user||null;if(authFlowInProgress)return;if(user&&!hasPinSession()){if(hasAppPin())renderAppPinUnlock();else renderAppPinSetup();}});
+function routeAfterAuthReady(){
+  if(!authStateResolved||!splashReady)return;
+  if(currentUser){
+    if(hasPinSession()){appPinUnlocked=true;restoreLastPage();}
+    else if(hasAppPin())renderAppPinUnlock();
+    else renderAppPinSetup();
+  } else renderWelcome();
+}
+onAuthStateChanged(auth,user=>{
+  currentUser=user||null;
+  authStateResolved=true;
+  if(authFlowInProgress)return;
+  if(splashReady)routeAfterAuthReady();
+});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./service-worker.js").catch(() => {});
 }
@@ -351,4 +386,4 @@ if(footerTrigger){
   footerTrigger.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();currentRole="superadmin";renderSuperAdminLogin();}});
 }
 
-showTributeSplash(() => { if(currentUser){ if(hasPinSession()){appPinUnlocked=true;restoreLastPage();} else if(hasAppPin()) renderAppPinUnlock(); else renderAppPinSetup(); } else renderWelcome(); }, 2000);
+showTributeSplash(() => { splashReady=true; routeAfterAuthReady(); }, 2000);
