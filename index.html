@@ -44,15 +44,32 @@
         <span class="brand-copy"><strong id="appName">BVR · CVPMR · DNR</strong><small id="tagline">DIGITAL MANA BADI</small></span>
       </button>
       <div class="top-actions">
-        <button class="icon-button" id="languageToggle" aria-label="Choose language" title="భాష">文</button>
-        <button class="icon-button" id="themeToggle" aria-label="Choose theme" title="థీమ్">☾</button>
+        <button class="icon-button language-control" id="languageToggle" aria-label="Switch language" title="భాష">తెలుగు</button>
+        <button class="icon-button theme-control" id="themeToggle" aria-label="Switch theme" title="థీమ్"><span aria-hidden="true">☾</span></button>
       </div>
     </header>
     <main id="view" class="main-view" aria-live="polite"></main>
-    <footer class="footer" id="footerTrigger" tabindex="0" role="button" aria-label="Press and hold for GI Super Admin">
-      <button type="button" class="footer-link" id="footerSignature">A GI Creative Space work</button>
-      <button type="button" class="footer-link" id="footerInspired">Inspired by Godavari.</button>
+    <footer class="footer" id="footerTrigger" tabindex="0" role="button" aria-label="Open GI Creative Space contact information">
+      <span class="footer-link" id="footerSignature">A GI Creative Space work</span>
+      <span class="footer-separator" aria-hidden="true">·</span>
+      <span class="footer-link" id="footerInspired">Inspired by Godavari</span>
     </footer>
+    <div class="dmb-contact-overlay" id="giContactPopup" hidden>
+      <section class="dmb-contact-popup" role="dialog" aria-modal="true" aria-labelledby="giContactTitle">
+        <button type="button" class="dmb-contact-close" id="giContactClose" aria-label="Close">×</button>
+        <div class="dmb-contact-logo" aria-label="GI logo">GI</div>
+        <h2 id="giContactTitle">మీ పాఠశాల డిజిటల్ అవసరాల కోసం</h2>
+        <p id="giContactDescription">మీ పాఠశాల కోసం వెబ్‌సైట్లు, యాప్స్ మరియు సృజనాత్మక డిజిటల్ పరిష్కారాలను రూపొందించుకుందాం.</p>
+        <div class="dmb-contact-signature">
+          <strong>GI Creative Space</strong>
+          <span id="giContactTagline">మీ ఆలోచనలకు డిజిటల్ రూపం</span>
+          <small>Inspired by Godavari</small>
+        </div>
+        <a class="dmb-whatsapp-cta" id="giWhatsappLink" href="https://wa.me/918985361991?text=Hello%20GI%20Creative%20Space%2C%20I%20would%20like%20to%20discuss%20digital%20solutions%20for%20my%20school." target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">◉</span><span id="giWhatsappLabel">WhatsApp ద్వారా సంప్రదించండి</span>
+        </a>
+      </section>
+    </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';"></script>
   <script type="module" src="js/app.js?v=20261220-lock4"></script>
