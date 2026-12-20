@@ -957,6 +957,10 @@ function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function routeAfterAuthReady(){
   if(!authStateResolved||!splashReady)return;
+  if(currentUser?.isAnonymous&&!hasAppPin()){
+    getParentProfile().then(profile=>{if(profile.registered){currentRole="parent";renderAppPinSetup();}else renderWelcome();}).catch(()=>renderWelcome());
+    return;
+  }
   if(currentUser){
     if(hasPinSession()){appPinUnlocked=true;restoreLastPage();}
     else if(hasAppPin())renderAppPinUnlock();
