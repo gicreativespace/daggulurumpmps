@@ -578,6 +578,23 @@ async function loadParentLinkRequests(){
   const snap=await getDocs(q);
   return snap.docs.map(d=>({id:d.id,...d.data()}));
 }
+function normalizeParentDob(value){
+  let raw=value;
+  if(value&&typeof value.toDate==="function") raw=value.toDate();
+  if(raw instanceof Date&&!Number.isNaN(raw.getTime())){
+    return [raw.getFullYear(),String(raw.getMonth()+1).padStart(2,"0"),String(raw.getDate()).padStart(2,"0")].join("-");
+  }
+  raw=String(raw??"").trim();
+  let year,month,day,m;
+  if((m=/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/.exec(raw))){
+    year=Number(m[1]);month=Number(m[2]);day=Number(m[3]);
+  }else if((m=/^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})$/.exec(raw))){
+    day=Number(m[1]);month=Number(m[2]);year=Number(m[3]);
+  }else return "";
+  const check=new Date(Date.UTC(year,month-1,day));
+  if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day)return "";
+  return [year,String(month).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
+}
 async function reviewParentLinkRequest(requestId,decision){
   if(!["approved","rejected"].includes(decision))throw new Error("Invalid review action.");
   const requestRef=doc(db,"parentLinkRequests",requestId);
@@ -599,7 +616,7 @@ async function reviewParentLinkRequest(requestId,decision){
     const index=students.findIndex(s=>Number(s.rollNumber)===Number(request.rollNumber));
     if(index<0)throw new Error("Roll number not found in this class.");
     const student=students[index];
-    if(String(student.dob||"")!==String(request.dob||""))throw new Error("Date of birth does not match the school register.");
+    const schoolDob=normalizeParentDob(student.dob),parentDob=normalizeParentDob(request.dob);\n    if(!schoolDob||!parentDob||schoolDob!==parentDob)throw new Error("Date of birth does not match the school register. Please verify the date in the school record.");
     if(student.parentUid)throw new Error("This student is already linked to a Parent account.");
     const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
     if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
