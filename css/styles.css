@@ -2745,3 +2745,67 @@ body.contact-popup-open{overflow:hidden}
     padding:0 14px;
   }
 }
+
+
+/* Final polish: richer light saffron, full-bleed header, pale green footer and visible school mark */
+#app > .topbar{
+  width:100vw!important;
+  max-width:none!important;
+  position:relative!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+  padding-left:max(20px,calc((100vw - 860px)/2))!important;
+  padding-right:max(20px,calc((100vw - 860px)/2))!important;
+  background:#ffe8d0!important;
+  color:#315b40!important;
+}
+#app > .topbar::after{height:4px!important;background:#e9b27d!important}
+#app > .topbar .brand-button{color:#315b40!important}
+#app > .topbar .brand-mark{
+  width:44px;height:44px;flex:none;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:linear-gradient(145deg,#fff8ef,#f7d9bb)!important;
+  border:1px solid #e8bd96!important;
+  color:#36724b!important;
+  box-shadow:0 3px 10px rgba(132,83,37,.10);
+}
+#app > .topbar .brand-mark svg{display:block;width:25px;height:25px}
+#app > .topbar .brand-copy small{color:#896747!important}
+#app > .topbar .language-control{
+  background:#fff3e7!important;border-color:#eac6a5!important;color:#795333!important;
+}
+#app > .topbar .theme-control{
+  background:#f8d9ba!important;border-color:#e9b27d!important;color:#795333!important;
+}
+#app > .footer{
+  background:linear-gradient(110deg,#b9dfc3 0%,#a8d5b5 52%,#b9dfc3 100%)!important;
+  box-shadow:0 -4px 18px rgba(55,119,75,.09)!important;
+}
+#app > .footer #footerSignature{color:#285b3b!important}
+#app > .footer:hover #footerSignature{color:#17482c!important}
+[data-theme=dark] #app > .topbar{
+  background:#202b24!important;color:#edf5ef!important;
+}
+[data-theme=dark] #app > .topbar::after{background:#a77a50!important}
+[data-theme=dark] #app > .topbar .brand-button{color:#edf5ef!important}
+[data-theme=dark] #app > .topbar .brand-mark{
+  background:#2b3b30!important;border-color:#536657!important;color:#c3e3cb!important;
+}
+[data-theme=dark] #app > .topbar .brand-copy small{color:#b6c4b9!important}
+[data-theme=dark] #app > .topbar .language-control{
+  background:#2b3b30!important;border-color:#465b4b!important;color:#e8d2bc!important;
+}
+[data-theme=dark] #app > .topbar .theme-control{
+  background:#344238!important;border-color:#536657!important;color:#ffe0a8!important;
+}
+@media(max-width:520px){
+  #app > .topbar{
+    width:100vw!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  #app > .topbar .brand-mark{width:39px;height:39px}
+  #app > .topbar .brand-mark svg{width:23px;height:23px}
+}
