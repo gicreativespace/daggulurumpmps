@@ -3194,3 +3194,14 @@ html,body{
   height:11px!important;
   flex:none!important;
 }
+
+
+/* Keep footer signature text colour unchanged while hovering or focusing the footer. */
+#app > .footer:hover #footerSignature,
+#app > .footer:focus #footerSignature,
+#app > .footer:focus-within #footerSignature,
+[data-theme="dark"] #app > .footer:hover #footerSignature,
+[data-theme="dark"] #app > .footer:focus #footerSignature,
+[data-theme="dark"] #app > .footer:focus-within #footerSignature{
+  color:var(--deep)!important;
+}
