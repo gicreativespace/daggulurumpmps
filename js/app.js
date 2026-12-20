@@ -5,7 +5,7 @@ import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./module
 import { mountStudentImport } from "./modules/student-import.js";
 import { mountParentRegistration, mountParentDashboard, getParentProfile } from "./modules/parent-portal.js";
 import { APP_CONFIG } from "../config/school-config.js";
-import { auth, db, createTeacherAuthAccount } from "./firebase-client.js";
+import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
@@ -33,7 +33,9 @@ function rememberPage(page, data={}) {
 function readPage() {
   try { return JSON.parse(sessionStorage.getItem(PAGE_STATE_KEY)||"null"); } catch { return null; }
 }
-function appPinStorageKey() { return currentUser?.uid ? `${APP_PIN_KEY}:${currentUser.uid}` : APP_PIN_KEY; }
+function activeAuthUser() { return currentRole === "parent" ? parentAuth.currentUser : currentUser; }
+function activeAuthUid() { return activeAuthUser()?.uid || ""; }
+function appPinStorageKey() { const uid=activeAuthUid(); return uid ? APP_PIN_KEY+":"+uid : APP_PIN_KEY; }
 
 function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
 function makeTeacherEmail(mobile) { return String(mobile) + "@teachers.digitalmanabadi.app"; }
@@ -41,12 +43,12 @@ function makeTeacherPassword(mobile,pin) { return "DMB-TEACHER-" + String(mobile
 function makeMasterPin(dob) { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||"")); if(!m) throw new Error("Enter a valid date of birth."); const pin=String(919720-Number(m[3]+m[2]+m[1].slice(-2))); if(!/^\d{6}$/.test(pin)) throw new Error("This date of birth cannot generate a valid 6-digit Master PIN."); return pin; }
 async function hashStudentSecurityCode(code) { const saltBytes=crypto.getRandomValues(new Uint8Array(16)); const salt=btoa(String.fromCharCode(...saltBytes)); const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+code)); return {securityCodeSalt:salt,securityCodeHash:btoa(String.fromCharCode(...new Uint8Array(digest)))}; }
 
-function markPinUnlocked() { appPinUnlocked=true; try{if(currentUser?.uid)sessionStorage.setItem(PIN_SESSION_KEY,currentUser.uid);}catch{} }
-function hasPinSession() { try{return !!currentUser?.uid && sessionStorage.getItem(PIN_SESSION_KEY)===currentUser.uid;}catch{return false;} }
+function markPinUnlocked() { appPinUnlocked=true; try{const uid=activeAuthUid();if(uid)sessionStorage.setItem(PIN_SESSION_KEY,uid);}catch{} }
+function hasPinSession() { try{const uid=activeAuthUid();return !!uid && sessionStorage.getItem(PIN_SESSION_KEY)===uid;}catch{return false;} }
 function clearPinSession(){try{sessionStorage.removeItem(PIN_SESSION_KEY);sessionStorage.removeItem(PAGE_STATE_KEY);}catch{}appPinUnlocked=false;}
 async function restoreLastPage() {
   const saved=readPage();
-  if(!saved || !currentUser) return renderWelcome();
+  if(!saved || (!currentUser && !parentAuth.currentUser)) return renderWelcome();
   switch(saved.page) {
     case "welcome": return renderWelcome();
     case "headmaster-login": return renderHeadMasterLogin();
@@ -82,7 +84,7 @@ async function hashAppPin(pin, salt) {
   return btoa(String.fromCharCode(...new Uint8Array(bits)));
 }
 async function saveAppPin(pin) {
-  if(!currentUser?.uid) throw new Error("Sign in before setting your App PIN.");
+  if(!activeAuthUid()) throw new Error("Sign in before setting your App PIN.");
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
   const salt = btoa(String.fromCharCode(...saltBytes));
   const hash = await hashAppPin(pin,salt);
@@ -92,7 +94,7 @@ function readStoredAppPin() {
   try {
     const key=appPinStorageKey();
     let raw=localStorage.getItem(key);
-    if(!raw && currentUser?.uid){
+    if(!raw && activeAuthUid()){
       const legacy=localStorage.getItem(APP_PIN_KEY);
       if(legacy){localStorage.setItem(key,legacy);localStorage.removeItem(APP_PIN_KEY);raw=legacy;}
     }
@@ -121,6 +123,9 @@ function renderAppPinSetup() {
 }
 async function resolveAppLockRole() {
   if(currentRole)return currentRole;
+  if(parentAuth.currentUser?.uid){
+    try { const parent=await getParentProfile(); if(parent.registered)return currentRole="parent"; } catch {}
+  }
   if(!currentUser?.uid)return "";
   try {
     const adminSnap=await getDoc(doc(db,"platformAdmins",currentUser.uid));
@@ -260,15 +265,14 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
-  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(); return renderParentDashboard(profile); }
+  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return renderParentDashboard(profile); }
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
 }
 async function startParentAccess(){
   try{
     authFlowInProgress=true;
-    if(!auth.currentUser){const credential=await signInAnonymously(auth);currentUser=credential.user;}
-    else currentUser=auth.currentUser;
+    if(!parentAuth.currentUser){await signInAnonymously(parentAuth);}
     currentRole="parent";authFlowInProgress=false;
     const profile=await getParentProfile();
     if(profile.registered){
@@ -280,7 +284,7 @@ async function startParentAccess(){
   }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
 }
 function renderParentRegistration(initialProfile=null){
-  activeScreenRenderer=()=>renderParentRegistration();
+  activeScreenRenderer=()=>renderParentRegistration(initialProfile);
   mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
     const profile=await getParentProfile();
     if(!hasAppPin())return renderAppPinSetup();
@@ -293,7 +297,7 @@ function renderParentDashboard(profile){
   mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:renderParentRegistration});
 }
 async function switchRoleSelection() {
-  if(currentRole==="parent"&&currentUser?.isAnonymous){clearPinSession();currentRole="";teacherLoginId="";renderWelcome();return;}
+  if(currentRole==="parent"){clearPinSession();currentRole="";teacherLoginId="";renderWelcome();return;}
   // Suppress auth-state routing while deliberately leaving the current role.
   authFlowInProgress=true;
   try {
@@ -1017,6 +1021,14 @@ function renderLearningAndInspiration(onBack,mobile=teacherLoginId){
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function routeAfterAuthReady(){
   if(!authStateResolved||!splashReady)return;
+  const savedPage=readPage();
+  if(savedPage?.page==="parent-dashboard" && parentAuth.currentUser){
+    currentRole="parent";
+    if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
+    else if(hasAppPin())renderAppPinUnlock();
+    else renderAppPinSetup();
+    return;
+  }
   // Do not wait for Firestore during anonymous-session startup.
   // Parent status is checked after the user selects Parent.
   if(currentUser?.isAnonymous&&!hasAppPin()){
