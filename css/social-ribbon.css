@@ -77,3 +77,55 @@
     min-height:34px!important;
   }
 }
+
+
+/* Welcome and App Lock social links: remove the outer panel and keep a clean,
+   evenly sized row that sits in normal flow above the shared footer. */
+.social-ribbon:not(.compact){
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact),
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
+  width:calc(100% - 12px)!important;
+  max-width:620px!important;
+  margin:8px auto 12px!important;
+  padding:4px 0!important;
+  overflow:visible!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head,
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-head{
+  margin:0 0 5px!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+  letter-spacing:.1em!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-links,
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-links{
+  gap:6px!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link,
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
+  min-height:48px!important;
+  padding:4px 2px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg,
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link svg{
+  width:23px!important;height:23px!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-name,
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-name{
+  font-size:9px!important;
+  line-height:1.2!important;
+}
+@media(max-width:380px){
+  .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-name,
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-name{font-size:8px!important}
+}
