@@ -1,141 +1,91 @@
-/* Social Media Ribbon — welcome horizontal panel and compact side tab. */
-.social-ribbon{position:relative;z-index:25;width:min(100%,620px);box-sizing:border-box;margin:8px auto 10px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--green) 22%,var(--gold));border-radius:15px;background:linear-gradient(135deg,var(--surface),var(--surface2));box-shadow:0 8px 22px rgba(31,73,48,.08)}
+/* Social ribbon — one shared horizontal/side placement system. */
+.social-ribbon{
+  position:relative;z-index:25;display:block;
+  width:min(100%,620px);box-sizing:border-box;
+  margin:8px auto 10px;padding:5px 7px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
 .social-ribbon-panel{width:100%;min-width:0}
-.social-ribbon-head{margin:0 0 5px;text-align:center;color:var(--deep);font-size:10px;font-weight:850;letter-spacing:.12em}
-.social-ribbon-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.social-ribbon-link{display:flex;min-width:0;min-height:44px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;border:1px solid color-mix(in srgb,var(--green) 13%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--surface) 88%,var(--surface2));color:var(--text);text-decoration:none}
-.social-ribbon-link:hover{background:var(--surface);transform:translateY(-1px)}
-.social-ribbon-link svg{display:block;width:23px;height:23px;flex:none}
-.social-ribbon-link .social-name{display:block;max-width:100%;font-size:9px;line-height:1.1;color:var(--muted);white-space:nowrap}
+.social-ribbon-head{margin:0 0 5px;text-align:center;color:var(--deep);font-size:10px;font-weight:850;letter-spacing:.1em;line-height:1.3}
+.social-ribbon-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.social-ribbon-link{
+  display:flex;min-width:0;min-height:44px;box-sizing:border-box;
+  flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:3px 2px;border:0;border-radius:11px;background:transparent;
+  color:var(--text);text-decoration:none;
+}
+.social-ribbon-link:hover{background:var(--surface2);transform:translateY(-1px)}
+.social-ribbon-link svg{display:block;width:22px;height:22px;flex:none}
+.social-ribbon-link .social-name{display:block;max-width:100%;font-size:9px;line-height:1.2;color:var(--muted);white-space:nowrap}
 .social-ribbon-toggle{display:none}
-.social-ribbon.compact{position:fixed;right:-58px;top:52%;z-index:90;width:83px;display:flex;align-items:center;margin:0;padding:0;border:0;border-radius:14px 0 0 14px;background:transparent;box-shadow:none;transition:right .28s ease}
-.social-ribbon.compact .social-ribbon-toggle{position:absolute;left:0;top:50%;display:grid;place-items:center;width:25px;height:44px;padding:0;border:1px solid var(--border);border-right:0;border-radius:12px 0 0 12px;background:var(--surface);color:var(--deep);font-size:22px;font-weight:800;transform:translateY(-50%);cursor:pointer}
-.social-ribbon.compact .social-ribbon-panel{flex:0 0 58px;width:58px;min-width:58px;margin-left:25px;padding:9px 6px;border:1px solid var(--border);border-right:0;border-radius:13px 0 0 13px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:-7px 8px 22px rgba(31,73,48,.14);backdrop-filter:blur(12px)}
+
+/* Authenticated dashboard: existing compact side tab, intentionally tucked away. */
+.social-ribbon.compact{
+  position:fixed;right:-58px;top:52%;z-index:90;width:83px;
+  display:flex;align-items:center;margin:0;padding:0;
+  border:0;border-radius:14px 0 0 14px;background:transparent;
+  box-shadow:none;transition:right .28s ease;
+}
+.social-ribbon.compact .social-ribbon-toggle{
+  position:absolute;left:0;top:50%;display:grid;place-items:center;
+  width:25px;height:44px;padding:0;border:1px solid var(--border);border-right:0;
+  border-radius:12px 0 0 12px;background:var(--surface);color:var(--deep);
+  font-size:22px;font-weight:800;transform:translateY(-50%);cursor:pointer;
+}
+.social-ribbon.compact .social-ribbon-panel{
+  flex:0 0 58px;width:58px;min-width:58px;margin-left:25px;padding:9px 6px;
+  border:1px solid var(--border);border-right:0;border-radius:13px 0 0 13px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  box-shadow:-7px 8px 22px rgba(31,73,48,.14);backdrop-filter:blur(12px);
+}
 .social-ribbon.compact .social-ribbon-head{display:none}
 .social-ribbon.compact .social-ribbon-links{display:flex;flex-direction:column;gap:7px}
-.social-ribbon.compact .social-ribbon-link{min-height:0;padding:2px;border:0;background:transparent}
+.social-ribbon.compact .social-ribbon-link{min-height:0;padding:2px}
 .social-ribbon.compact .social-ribbon-link svg{width:19px;height:19px}
 .social-ribbon.compact .social-name{display:none}
 .social-ribbon.compact.is-expanded{right:0}
-.social-ribbon.compact .social-ribbon-toggle span{display:block}
-@media(max-width:700px){
- .social-ribbon{margin:5px auto 8px;padding:5px 6px}
- .social-ribbon-link{min-height:42px}
- .social-ribbon-link svg{width:21px;height:21px}
- .social-ribbon-link .social-name{font-size:8px}
- .social-ribbon.compact{top:52%}
-}
-@media(max-width:380px){.social-ribbon-link svg{width:19px;height:19px}.social-ribbon-link .social-name{font-size:7.5px}}
-@media(prefers-reduced-motion:reduce){.social-ribbon,.social-ribbon-link,.social-ribbon-toggle{transition:none!important}}
-/* Keep the horizontal welcome ribbon below role cards and within the welcome flow. */
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact){flex:none;width:calc(100% - 8px);max-width:620px;margin:5px auto 0;padding:5px 7px;overflow:hidden}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{margin-bottom:3px;font-size:8px}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link{min-height:42px}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{width:22px;height:22px}
 
-
-/* App Lock screen: use the same horizontal social ribbon placement as Home,
-   directly below the lock panel and safely above the shared footer. */
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
-  position:relative!important;
-  inset:auto!important;
-  right:auto!important;
-  top:auto!important;
-  z-index:25!important;
-  display:block!important;
-  width:calc(100% - 12px)!important;
-  max-width:620px!important;
-  margin:9px auto 14px!important;
-  padding:6px 8px!important;
-  border-radius:14px!important;
-}
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-head{
-  margin-bottom:4px!important;
-  font-size:9px!important;
-}
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
-  min-height:40px!important;
+/* PC Role Login and App Lock: fixed at the right edge and always visible. */
+@media(min-width:701px){
+  .social-ribbon.entry-side{
+    position:fixed!important;right:0!important;top:50%!important;left:auto!important;
+    z-index:95!important;display:block!important;
+    width:104px!important;max-width:104px!important;
+    margin:0!important;padding:10px 7px!important;
+    transform:translateY(-50%)!important;
+    border:1px solid rgba(47,128,80,.16)!important;
+    border-right:0!important;border-radius:15px 0 0 15px!important;
+    background:rgba(255,255,255,.94)!important;
+    box-shadow:-7px 8px 24px rgba(31,73,48,.12)!important;
+    backdrop-filter:blur(12px)!important;
+    transition:none!important;
+  }
+  .social-ribbon.entry-side .social-ribbon-toggle{display:none!important}
+  .social-ribbon.entry-side .social-ribbon-head{margin:0 0 7px;font-size:8px;letter-spacing:.08em}
+  .social-ribbon.entry-side .social-ribbon-links{display:flex;flex-direction:column;gap:5px}
+  .social-ribbon.entry-side .social-ribbon-link{
+    min-height:34px;flex-direction:row;justify-content:flex-start;gap:7px;
+    padding:4px 3px;border-radius:8px;
+  }
+  .social-ribbon.entry-side .social-ribbon-link svg{width:18px;height:18px}
+  .social-ribbon.entry-side .social-name{font-size:9px;white-space:normal}
 }
 @media(max-width:700px){
-  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
-    width:calc(100% - 10px)!important;
-    margin:6px auto 12px!important;
-    padding:5px 6px!important;
-  }
-  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
-    min-height:38px!important;
-  }
-}
-@media(max-height:700px){
-  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
-    margin-top:5px!important;
-    margin-bottom:10px!important;
-    padding-top:4px!important;
-    padding-bottom:4px!important;
-  }
-  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
-    min-height:34px!important;
-  }
-}
-
-
-/* Welcome and App Lock social links: remove the outer panel and keep a clean,
-   evenly sized row that sits in normal flow above the shared footer. */
-.social-ribbon:not(.compact){
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact),
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
-  width:calc(100% - 12px)!important;
-  max-width:620px!important;
-  margin:8px auto 12px!important;
-  padding:4px 0!important;
-  overflow:visible!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head,
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-head{
-  margin:0 0 5px!important;
-  font-size:10px!important;
-  line-height:1.3!important;
-  letter-spacing:.1em!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-links,
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-links{
-  gap:6px!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link,
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
-  min-height:48px!important;
-  padding:4px 2px!important;
-  border:0!important;
-  border-radius:12px!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg,
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link svg{
-  width:23px!important;height:23px!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-name,
-.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-name{
-  font-size:9px!important;
-  line-height:1.2!important;
-}
-@media(max-width:380px){
-  .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-name,
-  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-name{font-size:8px!important}
-}
-
-
-/* Final welcome/app-lock spacing: keep the social links clear of the fixed
-   mobile daily footer while preserving the clean, borderless ribbon on desktop. */
-@media(max-width:700px){
+  .social-ribbon{width:calc(100% - 10px);margin:6px auto 10px;padding:5px 6px}
+  .social-ribbon-links{gap:2px}
+  .social-ribbon-link{min-height:40px;gap:2px;padding:2px 0}
+  .social-ribbon-link svg{width:20px;height:20px}
+  .social-ribbon-link .social-name{font-size:8px}
+  .social-ribbon.compact{top:52%}
   .main-view:has(.welcome-panel) .social-ribbon:not(.compact),
   .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
-    margin-bottom:calc(var(--gcs-footer-height,68px) + 20px)!important;
+    width:calc(100% - 10px);margin:6px auto 10px;padding:5px 6px;
   }
+}
+@media(max-width:380px){
+  .social-ribbon-link svg{width:18px;height:18px}
+  .social-ribbon-link .social-name{font-size:7.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .social-ribbon,.social-ribbon-link,.social-ribbon-toggle{transition:none!important}
 }
