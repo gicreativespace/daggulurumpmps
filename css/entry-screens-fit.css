@@ -658,3 +658,51 @@
   }
 }
 
+
+
+/* PC visibility correction: prevent login form controls and lock photo
+   from shrinking or being clipped inside their flex/card containers. */
+@media (min-width:761px) {
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified {
+    min-height:0!important;
+    height:auto!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel {
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    justify-content:flex-start!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .login-hero-image-frame {
+    flex:0 0 auto!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .form-card {
+    flex:0 0 auto!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-submit {
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    z-index:2!important;
+    width:100%!important;
+    min-height:46px!important;
+  }
+
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo {
+    display:block!important;
+    flex:0 0 auto!important;
+    min-height:145px!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo img {
+    display:block!important;
+    flex:none!important;
+    min-height:145px!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+}
