@@ -3,7 +3,7 @@ import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
-import { mountParentRegistration, mountParentDashboard, getParentProfile, verifyParentStudentPin } from "./modules/parent-portal.js";
+import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile, verifyParentStudentPin } from "./modules/parent-portal.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -114,7 +114,8 @@ async function verifyAppPin(pin) {
 }
 function renderParentStudentPinVerification(profile){
   activeScreenRenderer=()=>renderParentStudentPinVerification(profile);
-  const child=(profile.linkedChildren||[])[0]||{};
+  const children=profile.linkedChildren||[];
+  const child=children.find(item=>item.securityCodeSalt&&item.securityCodeHash)||children.find(item=>item.classId==="class-"+Number(profile.verificationClassLevel)&&Number(item.rollNumber)===Number(profile.verificationRollNumber))||children[0]||{};
   shell("","",`<form class="form-card" id="parentStudentPinVerify">
     <h2>${t("మీ విద్యార్థి 6 అంకెల PIN ధృవీకరించండి","Verify your student's 6-digit PIN")}</h2>
     <p class="subtext">${t("ప్రధానోపాధ్యాయులు మీ Parent Linking అభ్యర్థనను ఆమోదించారు. విద్యార్థికి కేటాయించిన 6 అంకెల Security PIN నమోదు చేసి, తర్వాత మీ App Lock PIN ఏర్పాటు చేసుకోండి.","The Head Master has approved your Parent Linking request. Enter the student's 6-digit Security PIN, then set your own App Lock PIN.")}</p>
@@ -233,7 +234,7 @@ function appLockRoleQuotes(role) {
 async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
   const role=await resolveAppLockRole();
-  const parentProfile=role==="parent"?await getParentProfile().catch(()=>null):null;
+  const parentProfile=role==="parent"?await getParentProfile().catch(()=>getCachedParentProfile()):null;
   const roleName=({
     headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),
     teacher:t("ఉపాధ్యాయులు","TEACHER"),
@@ -287,7 +288,7 @@ async function renderAppPinUnlock() {
   view.querySelector("#switchRoleFromPin").onclick=()=>switchRoleSelection();
   view.querySelector("#devicePinUnlock").onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]");b.disabled=true;
-    if(await verifyAppPin(f.pin.value)){markPinUnlocked();restoreLastPage();}
+    if(await verifyAppPin(f.pin.value)){markPinUnlocked();if(currentRole==="parent")return openAuthenticatedRoleDashboard();restoreLastPage();}
     else{f.querySelector("#formMessage").innerHTML='<p class="error">Incorrect App PIN. Try again.</p>';b.disabled=false;f.pin.value="";f.pin.focus();}
   };
   activeScreenRenderer=()=>renderAppPinUnlock();
