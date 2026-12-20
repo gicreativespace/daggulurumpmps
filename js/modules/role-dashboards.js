@@ -17,9 +17,19 @@ const copy = {
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const empty = (te,en) => '<div class="dmb-empty"><span class="dmb-empty-mark">—</span><strong>'+te+'</strong><p>'+en+'</p></div>';
+let mountedDashboardLanguageUpdater = null;
+export function updateMountedRoleDashboardLanguage(language){
+  mountedDashboardLanguageUpdater?.(language);
+}
 export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTeacher,onCreateClass,onBulkImport,onEditTeacher,onEditClass,onViewClass,onLogout,teachers=[],classes=[],teacher=null}) {
   const cfg=copy[role]; if(!cfg){onHome();return;}
   let activeLanguage=language, autoRead=true;
+  mountedDashboardLanguageUpdater = nextLanguage => {
+    if(activeLanguage===nextLanguage)return;
+    stopVoice();
+    activeLanguage=nextLanguage;
+    render();
+  };
   const t=(te,en)=>activeLanguage==="te"?te:en;
   const stopVoice=()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();};
   const speak=value=>{if(!("speechSynthesis" in window))return;stopVoice();const utterance=new SpeechSynthesisUtterance(value);utterance.lang=activeLanguage==="te"?"te-IN":"en-IN";utterance.rate=0.88;window.speechSynthesis.speak(utterance);};
@@ -29,10 +39,10 @@ export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTe
   const btn=(label,action,kind="secondary")=>'<button type="button" class="'+kind+' dmb-action" data-action="'+action+'">'+label+'</button>';
   const section=(heading,sub,body,action="")=>'<section class="dmb-section"><div class="dmb-section-head"><div><h2>'+heading+'</h2><p>'+sub+'</p></div><div class="dmb-section-tools">'+(role==="parent"?'<button type="button" class="dmb-listen" data-read="'+esc(heading+" "+sub)+'">🔊 '+t("వినండి","Listen")+'</button>':"")+action+'</div></div>'+body+'</section>';
   function shell(content){
-    view.innerHTML='<div class="dmb-dashboard"><header class="dmb-dash-head"><div><div class="dmb-eyebrow">DIGITAL MANA BADI · '+(role==="headmaster"?"SCHOOL ADMINISTRATION":role==="teacher"?"TEACHER WORKSPACE":"PARENT CONNECT")+'</div><h1>'+title(...cfg.title)+'</h1><p>'+title(...cfg.subtitle)+'</p></div><div class="dmb-head-actions">'+(role==="parent"?'<div class="dmb-language"><button type="button" data-lang="te" class="'+(activeLanguage==="te"?"active":"")+'">తెలుగు</button><button type="button" data-lang="en" class="'+(activeLanguage==="en"?"active":"")+'">English</button></div><button type="button" id="autoRead" class="dmb-auto-read">'+(autoRead?t("🔊 ఆటో రీడ్ ఆన్","🔊 Auto Read On"):t("🔇 ఆటో రీడ్ ఆఫ్","🔇 Auto Read Off"))+'</button>':'')+ '</div></header>'+(role==="headmaster"?"":demo)+'<nav class="dmb-nav" aria-label="Dashboard sections">'+cfg.nav.map(([id,te,en])=>'<button type="button" data-page="'+id+'" class="'+(page===id?"active":"")+'">'+t(te,en)+'</button>').join("")+'</nav><main class="dmb-page">'+content+'</main>'+(role!=="parent"?'<section class="dmb-learning"><div><strong>'+t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")+'</strong><p>'+t("అక్షరాల రాత అభ్యాసం","Letter-writing practice")+'</p></div>'+btn(t("ప్రారంభించండి","Open"),"learning","primary")+'</section>':'')+'</div>';
+    view.innerHTML='<div class="dmb-dashboard"><header class="dmb-dash-head"><div><div class="dmb-eyebrow">DIGITAL MANA BADI · '+(role==="headmaster"?"SCHOOL ADMINISTRATION":role==="teacher"?"TEACHER WORKSPACE":"PARENT CONNECT")+'</div><h1>'+title(...cfg.title)+'</h1><p>'+title(...cfg.subtitle)+'</p></div><div class="dmb-head-actions">'+(role==="parent"?'<button type="button" id="autoRead" class="dmb-auto-read">'+(autoRead?t("🔊 ఆటో రీడ్ ఆన్","🔊 Auto Read On"):t("🔇 ఆటో రీడ్ ఆఫ్","🔇 Auto Read Off"))+'</button>':'')+ '</div></header>'+(role==="headmaster"?"":demo)+'<nav class="dmb-nav" aria-label="Dashboard sections">'+cfg.nav.map(([id,te,en])=>'<button type="button" data-page="'+id+'" class="'+(page===id?"active":"")+'">'+t(te,en)+'</button>').join("")+'</nav><main class="dmb-page">'+content+'</main>'+(role!=="parent"?'<section class="dmb-learning"><div><strong>'+t("అభ్యాసం & ప్రేరణ","Learning & Inspiration")+'</strong><p>'+t("అక్షరాల రాత అభ్యాసం","Letter-writing practice")+'</p></div>'+btn(t("ప్రారంభించండి","Open"),"learning","primary")+'</section>':'')+'</div>';
     if(onLogout){const head=view.querySelector(".dmb-head-actions");if(head)head.insertAdjacentHTML("beforeend",'<button type="button" class="secondary" id="dashLogout">'+t("లాగ్ అవుట్","Log out")+"</button>");view.querySelector("#dashLogout").onclick=onLogout;}
     view.querySelectorAll("[data-read]").forEach(button=>button.onclick=()=>speak(button.dataset.read));
-    view.querySelectorAll("[data-lang]").forEach(button=>button.onclick=()=>{stopVoice();activeLanguage=button.dataset.lang;render();});
+
     const autoButton=view.querySelector("#autoRead");
     if(autoButton)autoButton.onclick=()=>{autoRead=!autoRead;if(!autoRead)stopVoice();render();};
     view.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
