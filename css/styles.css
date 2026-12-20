@@ -2545,3 +2545,12 @@ body:not(.tribute-splash-active) #app > .main-view{
 .dmb-import-success p{color:var(--muted);line-height:1.6}
 .dmb-import-success-mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 14px;border-radius:20px;background:#e7f6ec;color:#247744;font-size:34px;font-weight:900}
 @media(max-width:600px){.dmb-import-summary,.dmb-import-class-preview h3{align-items:flex-start;flex-direction:column}.dmb-import-actions{flex-direction:column}.dmb-import-drop{min-height:155px;padding:15px}.dmb-import-table-wrap table{font-size:10px}}
+
+/* Individual student management actions in the class register */
+.dmb-class-student-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.dmb-class-student-toolbar button{flex:1;min-width:170px}
+.dmb-student-actions{display:flex;gap:7px;flex:0 0 auto}
+.dmb-student-actions button{min-height:36px;padding:7px 12px;font-size:11px}
+.dmb-student-actions .danger{border:1px solid #e5b9b9;background:#fff3f3;color:#a52c2c;border-radius:10px;font-weight:800;cursor:pointer}
+.dmb-student-single-form{width:min(720px,100%);max-width:720px}
+@media(max-width:680px){.dmb-class-student-toolbar{display:grid;grid-template-columns:1fr}.dmb-class-student-toolbar button{width:100%}.dmb-student-actions{width:100%;margin-left:46px}.dmb-student-actions button{flex:1}}
