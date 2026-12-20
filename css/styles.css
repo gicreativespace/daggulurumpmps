@@ -2512,3 +2512,36 @@ body:not(.tribute-splash-active) #app > .main-view{
  .dmb-teacher-subject-edit{gap:6px}
  .dmb-teacher-subject-check{padding:7px 8px}
 }
+
+/* Excel student import */
+.dmb-import-card{width:min(1120px,100%);max-width:1120px}
+.dmb-import-heading{margin-bottom:18px}
+.dmb-import-heading h2{margin:5px 0;color:var(--deep);font-size:clamp(23px,3vw,30px)}
+.dmb-import-rules{display:grid;gap:5px;margin:0 0 17px;padding:13px 15px;border:1px solid color-mix(in srgb,var(--green) 22%,var(--border));border-radius:13px;background:var(--surface2)}
+.dmb-import-rules b{color:var(--deep);font-size:12px}
+.dmb-import-rules span{color:var(--muted);font-size:11px;line-height:1.5}
+.dmb-import-drop{display:flex;min-height:174px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;border:2px dashed color-mix(in srgb,var(--green) 42%,var(--border));border-radius:17px;background:var(--surface2);text-align:center;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.dmb-import-drop:hover{border-color:var(--green);background:color-mix(in srgb,var(--green) 6%,var(--surface))}
+.dmb-import-drop strong{color:var(--deep);font-size:15px}
+.dmb-import-drop small{color:var(--muted);font-size:11px}
+.dmb-import-drop input{max-width:240px;font-size:11px}
+.dmb-import-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--surface);color:var(--green);font-size:27px;font-weight:800}
+.dmb-import-file-name{margin:10px 0;color:var(--muted);font-size:11px;text-align:center;overflow-wrap:anywhere}
+.dmb-import-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px;padding:13px 15px;border:1px solid var(--border);border-radius:13px;background:var(--surface2)}
+.dmb-import-summary strong{color:var(--deep);font-size:14px}
+.dmb-import-summary span{color:var(--muted);font-size:11px}
+.dmb-import-class-preview{margin:13px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.dmb-import-class-preview h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px;color:var(--deep);font-size:14px}
+.dmb-import-class-preview h3 span{color:var(--muted);font-size:10px;font-weight:650}
+.dmb-import-table-wrap{max-width:100%;overflow:auto}
+.dmb-import-table-wrap table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.dmb-import-table-wrap th,.dmb-import-table-wrap td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left}
+.dmb-import-table-wrap th{background:var(--surface2);color:var(--muted);font-size:9px;letter-spacing:.04em}
+.dmb-import-table-wrap td{color:var(--text)}
+.dmb-import-actions{display:flex;gap:10px;margin-top:18px}
+.dmb-import-actions button{flex:1}
+.dmb-import-success{text-align:center;max-width:620px}
+.dmb-import-success h2{color:var(--deep)}
+.dmb-import-success p{color:var(--muted);line-height:1.6}
+.dmb-import-success-mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 14px;border-radius:20px;background:#e7f6ec;color:#247744;font-size:34px;font-weight:900}
+@media(max-width:600px){.dmb-import-summary,.dmb-import-class-preview h3{align-items:flex-start;flex-direction:column}.dmb-import-actions{flex-direction:column}.dmb-import-drop{min-height:155px;padding:15px}.dmb-import-table-wrap table{font-size:10px}}
