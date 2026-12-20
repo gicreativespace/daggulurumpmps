@@ -706,3 +706,250 @@
     opacity:1!important;
   }
 }
+
+
+/* Premium split-screen desktop entry experience.
+   All rules are desktop-only; the existing mobile presentation remains intact. */
+@media (min-width:761px) {
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified {
+    display:grid!important;
+    grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr)!important;
+    width:min(100%,1040px)!important;
+    max-width:1040px!important;
+    min-height:570px!important;
+    margin:clamp(18px,3vh,34px) auto!important;
+    overflow:hidden!important;
+    border-radius:26px!important;
+    background:var(--surface)!important;
+    box-shadow:0 22px 60px rgba(25,73,45,.13),0 3px 12px rgba(25,73,45,.05)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual {
+    display:flex!important;
+    position:relative!important;
+    flex-direction:column!important;
+    justify-content:flex-end!important;
+    align-items:stretch!important;
+    min-width:0!important;
+    min-height:570px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:#e5efe7!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual:after {
+    content:""!important;
+    position:absolute!important;
+    inset:35% 0 0!important;
+    z-index:1!important;
+    background:linear-gradient(180deg,transparent 0%,rgba(9,43,26,.86) 100%)!important;
+    opacity:1!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-desktop-visual>img {
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-copy {
+    position:relative!important;
+    z-index:2!important;
+    padding:34px 38px 40px!important;
+    color:#fff!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-kicker {
+    display:inline-block!important;
+    margin-bottom:12px!important;
+    font-size:11px!important;
+    font-weight:850!important;
+    letter-spacing:.18em!important;
+    color:#e9f5ec!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-copy h1 {
+    margin:0 0 7px!important;
+    color:#fff!important;
+    font-size:clamp(28px,3vw,39px)!important;
+    line-height:1.12!important;
+    letter-spacing:.01em!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-copy p {
+    margin:0 0 17px!important;
+    color:rgba(255,255,255,.88)!important;
+    font-size:13px!important;
+    font-weight:700!important;
+    letter-spacing:.08em!important;
+  }
+  #app.app-shell:has(.role-login-layout) .login-visual-copy strong {
+    color:#fff!important;
+    font-size:14px!important;
+    letter-spacing:.08em!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel {
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    height:100%!important;
+    min-height:570px!important;
+    padding:42px clamp(32px,4vw,58px)!important;
+    justify-content:center!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading {
+    margin-bottom:15px!important;
+    text-align:left!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading .login-hero-image-frame {
+    display:none!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading .login-role-quote {
+    margin:0 0 12px!important;
+    max-width:none!important;
+    font-size:13px!important;
+    line-height:1.55!important;
+    text-align:left!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading h2 {
+    margin:0 0 8px!important;
+    font-size:clamp(25px,2.5vw,32px)!important;
+    line-height:1.2!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel-heading .subtext {
+    font-size:14px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-panel .back {
+    align-self:flex-start!important;
+    margin:0 0 13px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .form-card {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:19px 21px!important;
+    border-radius:17px!important;
+    box-shadow:0 8px 25px rgba(25,73,45,.06)!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-panel .field {
+    margin:11px 0!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .role-login-submit {
+    min-height:50px!important;
+  }
+
+  #app.app-shell:has(.dmb-app-lock) .dmb-app-lock {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(360px,.92fr)!important;
+    grid-template-areas:"visual switch" "visual inspiration" "visual form"!important;
+    align-items:center!important;
+    column-gap:clamp(24px,3vw,42px)!important;
+    row-gap:18px!important;
+    width:min(100%,1040px)!important;
+    max-width:1040px!important;
+    min-height:560px!important;
+    margin:clamp(18px,3vh,34px) auto!important;
+    padding:24px!important;
+    border-radius:26px!important;
+    overflow:visible!important;
+    box-shadow:0 22px 60px rgba(25,73,45,.13),0 3px 12px rgba(25,73,45,.05)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual {
+    grid-area:visual!important;
+    display:flex!important;
+    position:relative!important;
+    flex-direction:column!important;
+    justify-content:flex-end!important;
+    min-width:0!important;
+    min-height:510px!important;
+    height:100%!important;
+    overflow:hidden!important;
+    border-radius:20px!important;
+    background:#e5efe7!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual:after {
+    content:""!important;
+    position:absolute!important;
+    inset:35% 0 0!important;
+    background:linear-gradient(180deg,transparent,rgba(9,43,26,.88))!important;
+    z-index:1!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual>img {
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual>div {
+    position:relative!important;
+    z-index:2!important;
+    padding:30px!important;
+    color:#fff!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual span {
+    font-size:11px!important;
+    font-weight:850!important;
+    letter-spacing:.18em!important;
+    color:#e9f5ec!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual h1 {
+    margin:10px 0 6px!important;
+    color:#fff!important;
+    font-size:clamp(28px,3vw,38px)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual p {
+    margin:0 0 15px!important;
+    color:rgba(255,255,255,.88)!important;
+    font-size:13px!important;
+    font-weight:700!important;
+    letter-spacing:.07em!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-desktop-visual strong {
+    color:#fff!important;
+    font-size:14px!important;
+    letter-spacing:.08em!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-switch-row {
+    grid-area:switch!important;
+    justify-content:flex-end!important;
+    align-self:start!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-heading,
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo {
+    display:none!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-inspiration {
+    grid-area:inspiration!important;
+    width:100%!important;
+    padding:18px 20px!important;
+    border-radius:16px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-datetime {
+    font-size:12px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-inspiration strong {
+    font-size:16px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form {
+    grid-area:form!important;
+    width:100%!important;
+    max-width:430px!important;
+    padding:25px!important;
+    border-radius:20px!important;
+    box-shadow:0 10px 28px rgba(25,73,45,.07)!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form h2 {
+    font-size:24px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form>p {
+    font-size:13px!important;
+    margin:7px 0 15px!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-form input[name="pin"] {
+    max-width:250px!important;
+    min-height:54px!important;
+    font-size:25px!important;
+  }
+}
+@media (max-width:760px) {
+  .login-desktop-visual,.dmb-lock-desktop-visual {display:none!important}
+}
