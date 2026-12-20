@@ -559,3 +559,55 @@
     max-height:112px!important;
   }
 }
+
+
+/* Desktop-only full-bleed header correction.
+   The app shell was clipping the 100vw header to its centered max-width.
+   Keep mobile rules and the approved desktop content layouts unchanged. */
+@media (min-width:701px){
+  #app.app-shell:has(.welcome-panel),
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.dmb-app-lock){
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .topbar,
+  #app.app-shell:has(.role-login-layout) > .topbar,
+  #app.app-shell:has(.dmb-app-lock) > .topbar{
+    position:relative!important;
+    left:50%!important;
+    width:100vw!important;
+    max-width:none!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    flex:0 0 82px!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified{
+    width:min(100%,700px)!important;
+    max-width:700px!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .login-hero-image-frame{
+    width:100%!important;
+    height:clamp(135px,19vh,175px)!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.role-login-layout) .role-login-layout.login-unified .login-hero-image--school{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center 46%!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo{
+    height:clamp(145px,21vh,190px)!important;
+    max-height:190px!important;
+    aspect-ratio:16/6.5!important;
+    overflow:hidden!important;
+  }
+  #app.app-shell:has(.dmb-app-lock) .dmb-lock-school-photo img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center 43%!important;
+  }
+}
