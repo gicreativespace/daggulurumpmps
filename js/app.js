@@ -633,11 +633,13 @@ async function renderHeadMasterDashboard() {
   rememberPage("headmaster-dashboard");
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
   try {
-    const [teachersSnap, classesSnap, parentRequests] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes")),loadParentLinkRequests()]);
+    const [teachersSnap, classesSnap] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
+    let parentRequests=[],parentRequestsUnavailable=false;
+    try{parentRequests=await loadParentLinkRequests();}catch(error){parentRequestsUnavailable=true;console.error("Parent Linking requests could not be loaded:",error);}
     const teacherRows=teachersSnap.docs.map(d=>({id:d.id,...d.data()}));
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
     activeScreenRenderer=()=>mountRoleDashboard({
-      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,parentRequests,
+      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,parentRequests,parentRequestsUnavailable,
       onRefreshParentRequests:renderHeadMasterDashboard,
       onApproveParentRequest:async id=>{await reviewParentLinkRequest(id,"approved");await renderHeadMasterDashboard();},
       onRejectParentRequest:async id=>{await reviewParentLinkRequest(id,"rejected");await renderHeadMasterDashboard();},
