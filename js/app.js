@@ -408,6 +408,7 @@ function renderAdminLogin(expectedRole) {
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
           <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
+          <p class="login-role-greeting">${appLockTimeGreeting()} · ${isSuper?t("GI సూపర్ అడ్మిన్","GI SUPER ADMIN"):t("ప్రధానోపాధ్యాయులు","HEAD MASTER")}</p>
           <p class="login-role-quote">${t("విద్యతో ఎదుగుదాం… బాధ్యతతో ముందుకు సాగుదాం.","Learning with purpose, leading with responsibility.")}</p>
           <h2>${heading}</h2>
           <p class="subtext">${subtitle}</p>
@@ -465,6 +466,7 @@ function renderTeacherLogin() {
       <div class="role-login-panel">
         <div class="role-login-panel-heading">
           <div class="login-hero-image-frame"><img class="login-hero-image login-hero-image--school" src="./assets/branding/school/school-building.jpg" alt="MPMP School, Dagguluru"></div>
+          <p class="login-role-greeting">${appLockTimeGreeting()} · ${t("ఉపాధ్యాయులు","TEACHER")}</p>
           <p class="login-role-quote">${t("మీ బోధన… పిల్లల భవిష్యత్తుకు వెలుగు.","Your teaching lights the path to every child's future.")}</p>
           <h2>${t("ఉపాధ్యాయుల లాగిన్","Teacher Login")}</h2>
           <p class="subtext">${t("మొబైల్ నంబర్ మరియు PIN నమోదు చేయండి","Enter your mobile number and PIN")}</p>
