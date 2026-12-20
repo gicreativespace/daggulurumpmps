@@ -1,4 +1,5 @@
 import { showTributeSplash } from "./shared/tribute-splash.js";
+import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
@@ -963,4 +964,10 @@ if(footerTrigger&&contactPopup){
   updateContactPopupLanguage();
 }
 
-showTributeSplash(() => { splashReady=true; routeAfterAuthReady(); }, 2000);
+showTributeSplash(() => {
+  showTributeIntroduction(() => {
+    document.body.classList.remove("tribute-intro-active");
+    splashReady=true;
+    routeAfterAuthReady();
+  });
+}, 2000);
