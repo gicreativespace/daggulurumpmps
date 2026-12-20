@@ -78,7 +78,7 @@ exports.createClass = onCall({region:REGION,maxInstances:5},async request=>{
     throw new HttpsError("invalid-argument","Choose Class 1–5 and enter the correct student strength.");
   const cleanStudents=students.map((s,i)=>{
     const name=String(s?.name||"").trim().slice(0,80),dob=String(s?.dob||"");
-    const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dob);
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
     if(name.length<2||!m) throw new HttpsError("invalid-argument","Every student must have a name and valid date of birth.");
     const year=m[1],month=m[2],day=m[3],date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
     if(date.getUTCFullYear()!==Number(year)||date.getUTCMonth()!==Number(month)-1||date.getUTCDate()!==Number(day)||date.getTime()>Date.now()) throw new HttpsError("invalid-argument","Enter a valid student date of birth.");
