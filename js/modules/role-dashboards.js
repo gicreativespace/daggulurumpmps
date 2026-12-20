@@ -21,7 +21,7 @@ let mountedDashboardLanguageUpdater = null;
 export function updateMountedRoleDashboardLanguage(language){
   mountedDashboardLanguageUpdater?.(language);
 }
-export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTeacher,onCreateClass,onBulkImport,onEditTeacher,onEditClass,onViewClass,onLogout,teachers=[],classes=[],teacher=null,parentRequests=[],onRefreshParentRequests,onApproveParentRequest,onRejectParentRequest}) {
+export function mountRoleDashboard({view,role,language,onHome,onLearning,onAddTeacher,onCreateClass,onBulkImport,onEditTeacher,onEditClass,onViewClass,onLogout,teachers=[],classes=[],teacher=null,parentRequests=[],onRefreshParentRequests,onApproveParentRequest,onRejectParentRequest,parentRequestsUnavailable=false}) {
   const cfg=copy[role]; if(!cfg){onHome();return;}
   let activeLanguage=language, autoRead=true;
   mountedDashboardLanguageUpdater = nextLanguage => {
