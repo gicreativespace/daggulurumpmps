@@ -234,7 +234,7 @@ function appLockRoleQuotes(role) {
 async function renderAppPinUnlock() {
   activeScreenRenderer=null; appPinUnlocked=false;
   const role=await resolveAppLockRole();
-  const parentProfile=role==="parent"?await getParentProfile().catch(()=>getCachedParentProfile()):null;
+  const parentProfile=role==="parent"?getCachedParentProfile():null;
   const roleName=({
     headmaster:t("ప్రధానోపాధ్యాయులు","HEAD MASTER"),
     teacher:t("ఉపాధ్యాయులు","TEACHER"),
@@ -654,7 +654,7 @@ async function reviewParentLinkRequest(requestId,decision){
     const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
     if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
     const updatedStudents=students.map((s,i)=>i===index?{...s,parentUid:request.parentUid,parentName:request.parentName,parentRelation:request.relation,parentLinkedAt:new Date().toISOString()}:s);
-    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name,securityCodeSalt:student.securityCodeSalt||"",securityCodeHash:student.securityCodeHash||""};
+    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name,parentRelation:request.relation,securityCodeSalt:student.securityCodeSalt||"",securityCodeHash:student.securityCodeHash||""};
     tx.update(classRef,{students:updatedStudents,updatedAt:serverTimestamp()});
     tx.set(parentRef,{parentUid:request.parentUid,parentName:request.parentName,linkedChildren:[...linkedChildren,child],updatedAt:serverTimestamp()},{merge:true});
     tx.update(requestRef,{status:"approved",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
