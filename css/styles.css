@@ -2809,3 +2809,43 @@ body.contact-popup-open{overflow:hidden}
   #app > .topbar .brand-mark{width:39px;height:39px}
   #app > .topbar .brand-mark svg{width:23px;height:23px}
 }
+
+
+/* LOCKED BRAND COLOURS: header and footer stay identical in light and dark mode. */
+#app > .topbar,
+[data-theme="dark"] #app > .topbar{
+  background:#ffe8d0!important;
+  color:#315b40!important;
+}
+#app > .topbar::after,
+[data-theme="dark"] #app > .topbar::after{background:#e9b27d!important}
+#app > .topbar .brand-button,
+[data-theme="dark"] #app > .topbar .brand-button{color:#315b40!important}
+#app > .topbar .brand-mark,
+[data-theme="dark"] #app > .topbar .brand-mark{
+  background:linear-gradient(145deg,#fff8ef,#f7d9bb)!important;
+  border-color:#e8bd96!important;
+  color:#36724b!important;
+}
+#app > .topbar .brand-copy small,
+[data-theme="dark"] #app > .topbar .brand-copy small{color:#896747!important}
+#app > .topbar .language-control,
+[data-theme="dark"] #app > .topbar .language-control{
+  background:#fff3e7!important;
+  border-color:#eac6a5!important;
+  color:#795333!important;
+}
+#app > .topbar .theme-control,
+[data-theme="dark"] #app > .topbar .theme-control{
+  background:#f8d9ba!important;
+  border-color:#e9b27d!important;
+  color:#795333!important;
+}
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  background:linear-gradient(110deg,#b9dfc3 0%,#a8d5b5 52%,#b9dfc3 100%)!important;
+}
+#app > .footer #footerSignature,
+[data-theme="dark"] #app > .footer #footerSignature{color:#285b3b!important}
+#app > .footer:hover #footerSignature,
+[data-theme="dark"] #app > .footer:hover #footerSignature{color:#17482c!important}
