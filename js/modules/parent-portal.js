@@ -1,51 +1,76 @@
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
 import { auth, db } from "../firebase-client.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import {
+  doc, getDoc, collection, addDoc, getDocs, query, where, limit, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const functions=getFunctions(undefined,"asia-south1");
-const call=name=>httpsCallable(functions,name);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const te=()=>localStorage.getItem("dmb-language")!=="en";
 const t=(a,b)=>te()?a:b;
 const say=value=>{if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(value);u.lang=te()?"te-IN":"en-IN";u.rate=.9;window.speechSynthesis.speak(u);};
 const section=(title,sub,body)=>'<section class="dmb-parent-card"><div class="dmb-parent-section-head"><h2>'+title+'</h2><p>'+sub+'</p></div>'+body+'</section>';
 
+async function getOwnParentRequests(){
+  const uid=auth.currentUser?.uid;
+  if(!uid)return [];
+  const q=query(collection(db,"parentLinkRequests"),where("parentUid","==",uid),limit(10));
+  const snap=await getDocs(q);
+  return snap.docs.map(item=>({id:item.id,...item.data()}));
+}
 export async function getParentProfile(){
-  const result=await call("parentGetProfile")({});
-  return result.data||{registered:false};
+  const uid=auth.currentUser?.uid;
+  if(!uid)return {registered:false};
+  const profileSnap=await getDoc(doc(db,"parents",uid));
+  if(profileSnap.exists())return {registered:true,...profileSnap.data()};
+  const requests=await getOwnParentRequests();
+  const pending=requests.find(item=>item.status==="pending");
+  if(pending)return {registered:false,pending:true,request:pending};
+  const rejected=requests.find(item=>item.status==="rejected");
+  if(rejected)return {registered:false,rejected:true,request:rejected};
+  return {registered:false};
+}
+function renderParentRequestStatus(view,status){
+  const pending=status==="pending";
+  view.innerHTML='<section class="dmb-parent-portal"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("తల్లిదండ్రుల అభ్యర్థన","Parent request")+'</h1><p>'+t("మీ అభ్యర్థన పాఠశాలకు చేరింది.","Your request has been sent to the school.")+'</p></div>'+section(pending?t("ధృవీకరణ కోసం వేచి ఉండండి","Waiting for verification"):t("అభ్యర్థనపై సమాచారం","Request update"),pending?t("ప్రధానోపాధ్యాయులు విద్యార్థి వివరాలను పరిశీలించిన తర్వాత మీ ఖాతాను అనుసంధానిస్తారు.","The Head Master will review the student details before linking your account."):t("మీ అభ్యర్థన ఆమోదం పొందలేదు. పాఠశాలను సంప్రదించండి.","Your request was not approved. Please contact the school."),'<div class="dmb-parent-empty">'+(pending?t("ఆమోదం పూర్తయ్యే వరకు Parent Dashboard తెరవబడదు. దయచేసి మళ్లీ నమోదు చేయవద్దు.","The Parent Dashboard will be available after approval. Please do not submit another request."):t("పాఠశాల సిబ్బందిని సంప్రదించి వివరాలు సరిచూసుకోండి.","Contact the school to verify your details."))+'</div>')+'<button type="button" class="dmb-parent-back" id="parentBackToHome">'+t("← హోమ్‌కు వెనక్కి","← Back to home")+'</button></section>';
+  view.querySelector("#parentBackToHome").onclick=()=>location.reload();
 }
 export function mountParentRegistration({view,onComplete,onBack}){
-  let stage=1,level="",roll="",studentName="",verifiedDob="";
+  let stage=1,level="",roll="",dob="";
   const render=()=>{
-    const stepTitle=stage===1?t("విద్యార్థి వివరాలు","Student details"):stage===2?t("విద్యార్థి ధృవీకరణ","Verify student"):t("తల్లిదండ్రుల వివరాలు","Parent details");
+    const stepTitle=stage===1?t("విద్యార్థి వివరాలు","Student details"):t("తల్లిదండ్రుల వివరాలు","Parent details");
     let body="";
-    if(stage===1) body='<form class="dmb-parent-form" id="parentStep"><label>'+t("తరగతి","Class")+'<select name="level" required><option value="">'+t("తరగతి ఎంచుకోండి","Choose class")+'</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'">Class '+n+'</option>').join("")+'</select></label><label>'+t("రోల్ నంబర్","Roll Number")+'<input name="roll" inputmode="numeric" pattern="[0-9]{1,2}" min="1" max="99" required></label><button class="primary full" type="submit">'+t("విద్యార్థి పేరును చూపించు","Find student")+'</button></form>';
-    if(stage===2) body='<div class="dmb-parent-identity"><span>'+t("విద్యార్థి పేరు","Student name")+'</span><strong>'+esc(studentName)+'</strong></div><form class="dmb-parent-form" id="parentStep"><label>'+t("విద్యార్థి పుట్టిన తేదీ","Student date of birth")+'<input name="dob" type="date" required></label><button class="primary full" type="submit">'+t("ధృవీకరించండి","Verify")+'</button></form>';
-    if(stage===3) body='<div class="dmb-parent-verified">✓ '+t("విద్యార్థి పేరు ధృవీకరించబడింది","Student name verified")+'<strong>'+esc(studentName)+'</strong></div><form class="dmb-parent-form" id="parentStep"><label>'+t("మీ పేరు","Your name")+'<input name="parentName" maxlength="80" required></label><label>'+t("విద్యార్థితో మీ సంబంధం","Your relation to the student")+'<select name="relation" required><option value="">'+t("సంబంధం ఎంచుకోండి","Choose relation")+'</option><option value="తల్లి">'+t("తల్లి","Mother")+'</option><option value="తండ్రి">'+t("తండ్రి","Father")+'</option><option value="సంరక్షకులు">'+t("సంరక్షకులు","Guardian")+'</option><option value="ఇతరులు">'+t("ఇతరులు","Other")+'</option></select></label><label>'+t("పాఠశాల ఇచ్చిన 6 అంకెల PIN","6-digit School PIN")+'<input name="schoolPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required></label><button class="primary full" type="submit">'+t("పిల్లలను లింక్ చేయండి","Link student")+'</button></form>';
-    view.innerHTML='<section class="dmb-parent-portal"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("తల్లిదండ్రుల నమోదు","Parent Registration")+'</h1><p>'+t("మీ పిల్లల పాఠశాల సమాచారాన్ని ఒకేచోట చూడండి.","Stay connected with your child’s school.")+'</p><div class="dmb-parent-progress"><i class="'+(stage>=1?"active":"")+'"></i><i class="'+(stage>=2?"active":"")+'"></i><i class="'+(stage>=3?"active":"")+'"></i></div></div>'+section(stepTitle,t("దశ","Step")+' '+stage+' / 3',body)+'<button type="button" class="dmb-parent-back" id="parentBack">← '+t("వెనక్కి","Back")+'</button><div class="dmb-parent-message" id="parentMessage" aria-live="polite"></div></section>';
+    if(stage===1) body='<form class="dmb-parent-form" id="parentStep"><label>'+t("తరగతి","Class")+'<select name="level" required><option value="">'+t("తరగతి ఎంచుకోండి","Choose class")+'</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'">Class '+n+'</option>').join("")+'</select></label><label>'+t("రోల్ నంబర్","Roll Number")+'<input name="roll" inputmode="numeric" pattern="[0-9]{1,2}" required></label><label>'+t("విద్యార్థి పుట్టిన తేదీ","Student date of birth")+'<input name="dob" type="date" required></label><p class="dmb-parent-empty">'+t("విద్యార్థి పేరు వెంటనే చూపించబడదు. పాఠశాల రికార్డులతో వివరాలు ధృవీకరించబడతాయి.","The student name is not exposed here. The school will verify these details against its records.")+'</p><button class="primary full" type="submit">'+t("తదుపరి","Continue")+'</button></form>';
+    if(stage===2) body='<form class="dmb-parent-form" id="parentStep"><label>'+t("మీ పేరు","Your name")+'<input name="parentName" maxlength="100" required></label><label>'+t("విద్యార్థితో మీ సంబంధం","Your relation to the student")+'<select name="relation" required><option value="">'+t("సంబంధం ఎంచుకోండి","Choose relation")+'</option><option value="తల్లి">'+t("తల్లి","Mother")+'</option><option value="తండ్రి">'+t("తండ్రి","Father")+'</option><option value="సంరక్షకులు">'+t("సంరక్షకులు","Guardian")+'</option><option value="ఇతరులు">'+t("ఇతరులు","Other")+'</option></select></label><button class="primary full" type="submit">'+t("ధృవీకరణకు పంపండి","Send for verification")+'</button></form>';
+    view.innerHTML='<section class="dmb-parent-portal"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("తల్లిదండ్రుల నమోదు","Parent Registration")+'</h1><p>'+t("మీ పిల్లల పాఠశాల సమాచారాన్ని ఒకేచోట చూడండి.","Stay connected with your child’s school.")+'</p><div class="dmb-parent-progress"><i class="active"></i><i class="'+(stage===2?"active":"")+'"></i></div></div>'+section(stepTitle,t("దశ","Step")+' '+stage+' / 2',body)+'<button type="button" class="dmb-parent-back" id="parentBack">← '+t("వెనక్కి","Back")+'</button><div class="dmb-parent-message" id="parentMessage" aria-live="polite"></div></section>';
     view.querySelector("#parentBack").onclick=()=>stage===1?onBack(): (stage--,render());
     const form=view.querySelector("#parentStep");
     form.onsubmit=async e=>{
       e.preventDefault();const button=form.querySelector("button[type=submit]"),msg=view.querySelector("#parentMessage");button.disabled=true;
       try{
         if(stage===1){
-          level=form.elements.level.value;roll=form.elements.roll.value.trim();
-          const result=await call("parentPreviewStudent")({classLevel:Number(level),rollNumber:Number(roll)});
-          studentName=result.data.studentName||"";if(!studentName)throw new Error(t("విద్యార్థి వివరాలు లభించలేదు.","Student record not found."));
+          level=Number(form.elements.level.value);roll=form.elements.roll.value.trim();dob=form.elements.dob.value;
+          if(!Number.isInteger(level)||level<1||level>5||!/^[0-9]{1,2}$/.test(roll)||Number(roll)<1||!/^\d{4}-\d{2}-\d{2}$/.test(dob))throw new Error(t("వివరాలను సరిచూసుకోండి.","Please check the details."));
           stage=2;render();
-        }else if(stage===2){
-          verifiedDob=form.elements.dob.value;
-          const result=await call("parentVerifyStudentDob")({classLevel:Number(level),rollNumber:Number(roll),dob:verifiedDob});
-          studentName=result.data.studentName||studentName;stage=3;render();
         }else{
-          const parentName=form.elements.parentName.value.trim(),relation=form.elements.relation.value,schoolPin=form.elements.schoolPin.value;
-          const result=await call("parentLinkStudent")({classLevel:Number(level),rollNumber:Number(roll),dob:verifiedDob,parentName,relation,schoolPin});
-          await onComplete(result.data);
+          const uid=auth.currentUser?.uid;
+          if(!uid)throw new Error(t("లాగిన్ సెషన్ లేదు. మళ్లీ Parent ఎంచుకోండి.","No sign-in session. Please select Parent again."));
+          const parentName=form.elements.parentName.value.trim(),relation=form.elements.relation.value;
+          if(!parentName||parentName.length>100||!relation||relation.length>50)throw new Error(t("తల్లిదండ్రుల వివరాలను సరిచూసుకోండి.","Please check the parent details."));
+          const existing=await getOwnParentRequests();
+          if(existing.some(item=>item.status==="pending")){renderParentRequestStatus(view,"pending");return;}
+          await addDoc(collection(db,"parentLinkRequests"),{
+            parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()
+          });
+          renderParentRequestStatus(view,"pending");
         }
       }catch(error){msg.textContent=error?.message||t("దయచేసి మళ్లీ ప్రయత్నించండి.","Please try again.");button.disabled=false;}
     };
   };
-  render();
+  getParentProfile().then(profile=>{
+    if(profile.registered){onComplete?.(profile);return;}
+    if(profile.pending)renderParentRequestStatus(view,"pending");
+    else if(profile.rejected)renderParentRequestStatus(view,"rejected");
+    else render();
+  }).catch(error=>{view.innerHTML='<p class="error">'+esc(error.message||"Unable to load Parent registration.")+'</p>';});
 }
 export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
   let page="home",child=profile.linkedChildren?.[0]||null;
