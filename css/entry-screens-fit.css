@@ -1725,3 +1725,42 @@
     margin:8px auto 14px!important;
   }
 }
+
+
+/* FINAL MOBILE HEADMASTER LOGIN RESTORE
+   Keep the standard mobile header height and make the login content scroll
+   inside the space between the header and the fixed footer. */
+@media (max-width:700px) {
+  #app.app-shell:has(.role-login-layout[data-role="hm"]) > .topbar {
+    position:relative!important;
+    height:72px!important;
+    min-height:72px!important;
+    max-height:72px!important;
+    flex:0 0 72px!important;
+  }
+  #app.app-shell:has(.role-login-layout[data-role="hm"]) > .main-view {
+    display:flex!important;
+    flex:1 1 0!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    flex-direction:column!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    padding:4px 0 calc(84px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #app.app-shell:has(.role-login-layout[data-role="hm"]) .role-login-layout {
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.role-login-layout[data-role="hm"]) .role-login-panel {
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
