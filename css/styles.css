@@ -2413,3 +2413,23 @@ body:not(.tribute-splash-active) #app > .main-view{
  .teacher-subject-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .teacher-subject-option{min-height:46px;padding:8px}
 }
+
+
+/* Live role dashboards */
+.role-dashboard{display:grid;gap:18px;padding-bottom:18px}
+.role-dashboard .dashboard-head{align-items:center;gap:14px;flex-wrap:wrap}
+.role-dashboard .dashboard-head h1{margin:0 0 5px}
+.role-dashboard .panel{padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.role-dashboard .stats-grid{margin:18px 0 0}
+.role-dashboard .dashboard-actions{justify-content:flex-start;margin-top:18px}
+.role-dashboard .section-head{align-items:center;gap:12px;margin:0 0 15px}
+.role-dashboard .section-head h2{margin:0}
+.role-dashboard .data-list{display:grid;gap:10px}
+.role-dashboard .data-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 15px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.role-dashboard .data-item>div{display:grid;gap:4px;min-width:0}
+.role-dashboard .data-item strong{font-size:16px;color:var(--deep)}
+.role-dashboard .data-item small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.role-dashboard .empty{padding:18px;border-radius:14px;background:var(--surface2);color:var(--muted)}
+.role-dashboard .bottom-nav{position:static;left:auto;bottom:auto;transform:none;width:100%;height:auto;margin:0;padding:7px;border:1px solid var(--border);border-radius:16px;box-shadow:none}
+.role-dashboard .bottom-nav button{min-height:52px}
+@media(max-width:520px){.role-dashboard .panel{padding:16px}.role-dashboard .data-item{align-items:flex-start}.role-dashboard .data-item .primary,.role-dashboard .data-item .secondary{flex:0 0 auto}.role-dashboard .dashboard-head{align-items:flex-start}}
