@@ -58,6 +58,7 @@
 .dmb-parent-status-pill{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:900}
 .dmb-parent-status-pill.pending{background:#fff0c9;color:#805600}
 .dmb-parent-status-pill.rejected{background:#fde8e7;color:#a52d28}
+.dmb-parent-status-pill.approved{background:#e3f5e8;color:#176b3a}
 .dmb-parent-status-card h2{margin:16px 0 7px;color:var(--deep);font-size:clamp(20px,3vw,26px)}
 .dmb-parent-status-card p{margin:0;color:var(--muted);line-height:1.65}
 .dmb-parent-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
