@@ -33,7 +33,7 @@ function renderParentRequestStatus(view,status,onBack){
   view.innerHTML='<section class="dmb-parent-portal"><div class="dmb-parent-hero"><span class="dmb-parent-kicker">DIGITAL MANA BADI · PARENT</span><h1>'+t("తల్లిదండ్రుల అభ్యర్థన","Parent request")+'</h1><p>'+t("మీ అభ్యర్థన పాఠశాలకు చేరింది.","Your request has been sent to the school.")+'</p></div>'+section(pending?t("ధృవీకరణ కోసం వేచి ఉండండి","Waiting for verification"):t("అభ్యర్థనపై సమాచారం","Request update"),pending?t("ప్రధానోపాధ్యాయులు విద్యార్థి వివరాలను పరిశీలించిన తర్వాత మీ ఖాతాను అనుసంధానిస్తారు.","The Head Master will review the student details before linking your account."):t("మీ అభ్యర్థన ఆమోదం పొందలేదు. పాఠశాలను సంప్రదించండి.","Your request was not approved. Please contact the school."),'<div class="dmb-parent-empty">'+(pending?t("ఆమోదం పూర్తయ్యే వరకు Parent Dashboard తెరవబడదు. దయచేసి మళ్లీ నమోదు చేయవద్దు.","The Parent Dashboard will be available after approval. Please do not submit another request."):t("పాఠశాల సిబ్బందిని సంప్రదించి వివరాలు సరిచూసుకోండి.","Contact the school to verify your details."))+'</div>')+'<button type="button" class="dmb-parent-back" id="parentBackToHome">'+t("← హోమ్‌కు వెనక్కి","← Back to home")+'</button></section>';
   view.querySelector("#parentBackToHome").onclick=()=>{if(typeof onBack==="function")onBack();};
 }
-export function mountParentRegistration({view,onComplete,onBack}){
+export function mountParentRegistration({view,onComplete,onBack,initialProfile=null}){
   let stage=1,level="",roll="",dob="";
   const render=()=>{
     const stepTitle=stage===1?t("విద్యార్థి వివరాలు","Student details"):t("తల్లిదండ్రుల వివరాలు","Parent details");
@@ -60,16 +60,21 @@ export function mountParentRegistration({view,onComplete,onBack}){
           await addDoc(collection(db,"parentLinkRequests"),{
             parentUid:uid,parentName,relation,classLevel:level,rollNumber:roll,dob,status:"pending",createdAt:serverTimestamp()
           });
-          renderParentRequestStatus(view,"pending");
+          renderParentRequestStatus(view,"pending",onBack);
         }
       }catch(error){msg.textContent=error?.message||t("దయచేసి మళ్లీ ప్రయత్నించండి.","Please try again.");button.disabled=false;}
     };
   };
-  getParentProfile().then(profile=>{
-    if(profile.pending)renderParentRequestStatus(view,"pending",onBack);
-    else if(profile.rejected)renderParentRequestStatus(view,"rejected",onBack);
+  const showProfile=profile=>{
+    if(profile?.pending)renderParentRequestStatus(view,"pending",onBack);
+    else if(profile?.rejected)renderParentRequestStatus(view,"rejected",onBack);
     else render();
-  }).catch(error=>{view.innerHTML='<p class="error">'+esc(error.message||"Unable to load Parent registration.")+'</p>';});
+  };
+  if(initialProfile)showProfile(initialProfile);
+  else getParentProfile().then(showProfile).catch(error=>{
+    view.innerHTML='<p class="error">'+esc(error.message||"Unable to load Parent registration.")+'</p><button type="button" class="dmb-parent-back" id="parentRetryHome">'+t("హోమ్‌కు వెనక్కి","Back to home")+'</button>';
+    view.querySelector("#parentRetryHome")?.addEventListener("click",()=>onBack?.());
+  });
 }
 export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
   let page="home",child=profile.linkedChildren?.[0]||null;
