@@ -3205,3 +3205,84 @@ html,body{
 [data-theme="dark"] #app > .footer:focus-within #footerSignature{
   color:var(--deep)!important;
 }
+
+
+/* Daily inspiration footer — independent of the main view; no card, frame, or fixed positioning. */
+#app > .footer,
+[data-theme="dark"] #app > .footer{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  float:none!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:74px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:9px 16px!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--deep)!important;
+  text-align:left!important;
+  cursor:pointer!important;
+}
+#app > .footer .daily-footer-sketch{
+  display:block!important;
+  width:76px!important;
+  height:48px!important;
+  flex:0 0 76px!important;
+  color:#778477!important;
+}
+#app > .footer .daily-footer-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  padding:0!important;
+}
+#app > .footer #footerMessage{
+  display:block!important;
+  color:var(--deep)!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+  font-weight:750!important;
+  letter-spacing:0!important;
+}
+#app > .footer #footerSignature{
+  display:block!important;
+  color:var(--muted)!important;
+  font-size:9px!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+  letter-spacing:.025em!important;
+}
+#app > .footer:hover,
+#app > .footer:focus,
+#app > .footer:focus-within{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px){
+  #app > .footer,
+  [data-theme="dark"] #app > .footer{
+    min-height:68px!important;
+    height:auto!important;
+    padding:7px 12px!important;
+    gap:10px!important;
+  }
+  #app > .footer .daily-footer-sketch{
+    width:64px!important;height:42px!important;flex-basis:64px!important;
+  }
+  #app > .footer #footerMessage{font-size:12px!important}
+  #app > .footer #footerSignature{font-size:8px!important}
+}
