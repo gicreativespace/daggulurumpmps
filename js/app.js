@@ -105,6 +105,7 @@ async function verifyAppPin(pin) {
   catch { return false; }
 }
 function renderAppPinSetup() {
+  activeScreenRenderer=()=>renderAppPinSetup();
   activeScreenRenderer=null;
   shell("", "", `<form class="form-card" id="devicePinSetup"><h2>${t("ఫోన్ App PIN సెట్ చేయండి","Set Your Phone App PIN")}</h2><p class="subtext">${t("ఈ ఫోన్‌లో App తెరిచినప్పుడు అడిగే 4 అంకెల PIN సెట్ చేయండి.","Create a 4-digit PIN required whenever this app is opened on this phone.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div><button class="primary full" type="submit">${t("PIN సేవ్ చేయండి","Save App PIN")}</button><div id="formMessage"></div></form>`);
   view.querySelector("#devicePinSetup").onsubmit=async e=>{
@@ -380,6 +381,7 @@ function showMessage(message, kind="notice") {
 function renderHeadMasterLogin() { rememberPage("headmaster-login"); renderAdminLogin("HEAD_MASTER"); }
 function renderSuperAdminLogin() { renderAdminLogin("GI_SUPER_ADMIN"); }
 function renderAdminLogin(expectedRole) {
+  activeScreenRenderer=()=>renderAdminLogin(expectedRole);
   const isSuper=expectedRole==="GI_SUPER_ADMIN";
   const heading=isSuper?t("GI సూపర్ అడ్మిన్ లాగిన్","GI Super Admin Login"):t("ప్రధానోపాధ్యాయుల లాగిన్","Head Master Login");
   const subtitle=isSuper?t("GI Education నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your GI Super Admin account"):t("మీ పాఠశాల నిర్వాహక ఖాతాతో లాగిన్ అవ్వండి","Sign in with your school administrator account");
@@ -414,12 +416,14 @@ function renderAdminLogin(expectedRole) {
   });
 }
 function renderSuperAdminDashboard(){
+  activeScreenRenderer=()=>renderSuperAdminDashboard();
   shell("", "", `
     <div class="dashboard-head"><div><h1>${t("GI సూపర్ అడ్మిన్ డాష్‌బోర్డ్","GI Super Admin Dashboard")}</h1><p>${t("GI Education ప్లాట్‌ఫామ్ నిర్వహణ","GI Education platform administration")}</p></div><button class="secondary" id="logout">${t("లాగ్ అవుట్","Log out")}</button></div>
     <section class="panel"><h2>${t("స్వాగతం","Welcome")}</h2><p class="subtext">${t("మీ GI Super Admin ఖాతా విజయవంతంగా ధృవీకరించబడింది.","Your GI Super Admin account has been verified.")}</p><p class="notice">${t("పాఠశాలల నిర్వహణ మరియు GI స్థాయి ఫీచర్లు తదుపరి దశల్లో జోడించబడతాయి.","School management and GI-level tools will be added in upcoming phases.")}</p></section>`);
   view.querySelector("#logout").onclick=lockCurrentRole;
 }
 function renderTeacherLogin() {
+  activeScreenRenderer=()=>renderTeacherLogin();
   shell("", "", `
     <button class="back" id="back">← ${t("వెనక్కి","Back")}</button>
     <form class="form-card" id="teacherLogin">
@@ -461,6 +465,7 @@ function renderTeacherLogin() {
   });
 }
 function renderTeacherPinSetup(mobile) {
+  activeScreenRenderer=()=>renderTeacherPinSetup(mobile);
   shell("", "", `<form class="form-card" id="pinSetup"><h2>${t("కొత్త PIN సెట్ చేయండి","Set Your New PIN")}</h2><p class="subtext">${t("మొదటి లాగిన్ కోసం మీ వ్యక్తిగత 4 అంకెల PIN సెట్ చేయండి. ఇకపై మొబైల్ నంబర్‌తో ఈ PIN ఉపయోగించి లాగిన్ కావచ్చు.","Create your personal 4-digit PIN. Use this PIN with your mobile number for future logins.")}</p><div class="field"><label>${t("కొత్త 4 అంకెల PIN","New 4-digit PIN")}</label><input name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><div class="field"><label>${t("PIN మళ్లీ నమోదు చేయండి","Confirm PIN")}</label><input name="confirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="primary full" type="submit">${t("PIN సేవ్ చేయండి","Save PIN")}</button><div id="formMessage"></div></form>`);
   view.querySelector("#pinSetup").onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");
@@ -473,6 +478,7 @@ function renderTeacherPinSetup(mobile) {
   };
 }
 async function renderHeadMasterDashboard() {
+  activeScreenRenderer=()=>renderHeadMasterDashboard();
   rememberPage("headmaster-dashboard");
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
   try {
@@ -494,6 +500,7 @@ async function renderHeadMasterDashboard() {
   }
 }
 async function renderCreateTeacher(){
+  activeScreenRenderer=()=>renderCreateTeacher();
   rememberPage("create-teacher");
   const classes=[1,2,3,4,5].map(n=>({id:"class-"+n,className:"Class "+n}));
   const subjectsForClass=classId=>Number(String(classId).replace("class-",""))<=2?["Telugu","English","Maths"]:["Telugu","English","Maths","EVS"];
@@ -560,6 +567,7 @@ async function renderCreateTeacher(){
   };
 }
 async function renderEditTeacher(teacher){
+  activeScreenRenderer=()=>renderEditTeacher(teacher);
   rememberPage("headmaster-dashboard");
   const assignments=(teacher.assignments||[]).map(a=>({classId:a.classId,subjects:[...(a.subjects||[])]}));
   const classIds=[1,2,3,4,5].map(n=>"class-"+n);
@@ -597,10 +605,12 @@ async function renderEditTeacher(teacher){
   };
 }
 function renderStudentImport(classLevel=null,returnTo=renderHeadMasterDashboard){
+  activeScreenRenderer=()=>renderStudentImport(classLevel,returnTo);
   return mountStudentImport({view,db,currentUser,classLevel,onBack:returnTo});
 }
 
 function renderClassDetails(cls){
+  activeScreenRenderer=()=>renderClassDetails(cls);
   rememberPage("headmaster-dashboard");
   const students=cls.students||[];
   const rows=students.map((st,i)=>{
@@ -643,6 +653,7 @@ function renderClassDetails(cls){
   }));
 }
 function renderAddStudent(cls){
+  activeScreenRenderer=()=>renderAddStudent(cls);
   rememberPage("headmaster-dashboard");
   shell("", "", '<button class="back" id="studentFormBack">← Back to Class</button><form class="form-card dmb-student-single-form" id="addSingleStudent"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>Add Student · '+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">A new roll number, Student ID and Security PIN will be generated automatically.</p><div class="field"><label>Student Name</label><input name="name" maxlength="80" required></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="">Select</option><option value="Boy">Boy</option><option value="Girl">Girl</option></select></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" required></div></div><div id="singleStudentMessage"></div><button class="primary full" type="submit">Save Student</button></form>');
   view.querySelector("#studentFormBack").onclick=()=>renderClassDetails(cls);
@@ -665,6 +676,7 @@ function renderAddStudent(cls){
   };
 }
 function renderEditStudent(cls,student){
+  activeScreenRenderer=()=>renderEditStudent(cls,student);
   rememberPage("headmaster-dashboard");
   const identity=String(student.studentId||student.rollNumber),pin=(()=>{try{return makeMasterPin(student.dob);}catch{return "";}})();
   shell("", "", '<button class="back" id="studentFormBack">← Back to Class</button><form class="form-card dmb-student-single-form" id="editSingleStudent"><span class="teacher-create-kicker">STUDENT MANAGEMENT</span><h2>Edit Student</h2><p class="subtext">'+escapeHtml(student.studentId||"")+' · Roll '+escapeHtml(student.rollNumber||"")+'</p><div class="field"><label>Student Name</label><input name="name" maxlength="80" value="'+escapeHtml(student.name||"")+'" required></div><div class="form-grid"><div class="field"><label>Gender</label><select name="gender" required><option value="Boy" '+(student.gender==="Boy"?"selected":"")+'>Boy</option><option value="Girl" '+(student.gender==="Girl"?"selected":"")+'>Girl</option></select></div><div class="field"><label>Date of Birth</label><input name="dob" type="date" value="'+escapeHtml(student.dob||"")+'" required></div></div><div class="field"><label>Security PIN Preview</label><input id="singleStudentPin" type="password" value="'+escapeHtml(pin)+'" readonly><small class="subtext">PIN is regenerated only if the date of birth changes.</small></div><div id="singleStudentMessage"></div><button class="primary full" type="submit">Save Changes</button></form>');
@@ -688,6 +700,7 @@ function renderEditStudent(cls,student){
   };
 }
 async function renderEditClass(cls){
+  activeScreenRenderer=()=>renderEditClass(cls);
   rememberPage("headmaster-dashboard");
   const original=cls.students||[];
   const pad2=n=>String(n).padStart(2,"0");
@@ -737,6 +750,7 @@ async function renderEditClass(cls){
 }
 
 async function renderCreateClass(existing){
+  activeScreenRenderer=()=>renderCreateClass(existing);
   rememberPage("create-class");
   const currentYear=new Date().getFullYear();
   shell("", "", '<button class="back" id="back">← Back to dashboard</button><form class="form-card class-create-form" id="classForm"><div class="class-create-heading"><span class="teacher-create-kicker">CLASSROOM SETUP</span><h2>Create Classroom</h2><p class="subtext">Enter the class strength to generate the student register automatically.</p></div><div class="class-setup-grid"><div class="field"><label>Academic Year Start</label><input name="academicYearStart" type="number" min="2000" max="2099" value="'+currentYear+'" required></div><div class="field"><label>Class</label><select name="level" required><option value="">Select class</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'">Class '+n+'</option>').join("")+'</select></div><div class="field"><label>Student Strength</label><input name="strength" type="number" min="1" max="99" placeholder="e.g. 30" required></div></div><div id="students"></div><button class="primary full" id="saveClassButton" type="submit">Save Classroom</button><div id="formMessage"></div></form>');
@@ -794,6 +808,7 @@ async function renderCreateClass(existing){
   };
 }
 async function renderTeacherDashboard(mobile){
+  activeScreenRenderer=()=>renderTeacherDashboard(mobile);
   rememberPage("teacher-dashboard",{mobile});
   shell("", "", '<div class="loading">Loading your classes…</div>');
   let loadingStage="teacher profile";
