@@ -32,3 +32,48 @@
 .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{margin-bottom:3px;font-size:8px}
 .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link{min-height:42px}
 .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{width:22px;height:22px}
+
+
+/* App Lock screen: use the same horizontal social ribbon placement as Home,
+   directly below the lock panel and safely above the shared footer. */
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
+  position:relative!important;
+  inset:auto!important;
+  right:auto!important;
+  top:auto!important;
+  z-index:25!important;
+  display:block!important;
+  width:calc(100% - 12px)!important;
+  max-width:620px!important;
+  margin:9px auto 14px!important;
+  padding:6px 8px!important;
+  border-radius:14px!important;
+}
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-head{
+  margin-bottom:4px!important;
+  font-size:9px!important;
+}
+.main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
+  min-height:40px!important;
+}
+@media(max-width:700px){
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
+    width:calc(100% - 10px)!important;
+    margin:6px auto 12px!important;
+    padding:5px 6px!important;
+  }
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
+    min-height:38px!important;
+  }
+}
+@media(max-height:700px){
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact){
+    margin-top:5px!important;
+    margin-bottom:10px!important;
+    padding-top:4px!important;
+    padding-bottom:4px!important;
+  }
+  .main-view:has(.dmb-app-lock) .social-ribbon:not(.compact) .social-ribbon-link{
+    min-height:34px!important;
+  }
+}
