@@ -66,7 +66,6 @@ export function mountParentRegistration({view,onComplete,onBack}){
     };
   };
   getParentProfile().then(profile=>{
-    if(profile.registered){onComplete?.(profile);return;}
     if(profile.pending)renderParentRequestStatus(view,"pending");
     else if(profile.rejected)renderParentRequestStatus(view,"rejected");
     else render();
