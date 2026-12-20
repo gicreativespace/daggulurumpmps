@@ -3063,3 +3063,25 @@ body.contact-popup-open{overflow:hidden}
   #app > .footer #footerInspired,
   [data-theme="dark"] #app > .footer #footerInspired{font-size:8.5px!important}
 }
+
+
+/* Approved flag-inspired header polish and prevent browser pull-to-refresh. */
+html,body{
+  overscroll-behavior-y:none;
+}
+#app > .topbar::before,
+[data-theme="dark"] #app > .topbar::before{
+  height:13px!important;
+}
+#app > .topbar::after,
+[data-theme="dark"] #app > .topbar::after{
+  height:13px!important;
+}
+@media(max-width:520px){
+  #app > .topbar::before,
+  #app > .topbar::after,
+  [data-theme="dark"] #app > .topbar::before,
+  [data-theme="dark"] #app > .topbar::after{
+    height:13px!important;
+  }
+}
