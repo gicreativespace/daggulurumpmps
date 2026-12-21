@@ -2361,9 +2361,28 @@ body.has-authenticated-role #app > .main-view{
 
 
 
-/* PC scrollbar: keep vertical page scrolling on the viewport edge, not inside the centered content column. */
+/* PC Welcome Screen: keep the scrolling viewport full-width so its scrollbar sits at the browser edge. */
 @media (min-width:761px){
-  html,body{overflow-y:auto!important;}
-  #app.app-shell:not(:has(.welcome-panel)){overflow-y:visible!important;}
-  #app.app-shell:not(:has(.welcome-panel))>.main-view{overflow-y:visible!important;}
+  html:has(#app .welcome-panel),
+  body:has(#app .welcome-panel){
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  #app.app-shell:has(.welcome-panel){
+    width:100%!important;
+    max-width:none!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    overflow:visible!important;
+  }
+  #app.app-shell:has(.welcome-panel)>.main-view{
+    width:min(100% - 40px,1040px)!important;
+    max-width:1040px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    overflow:visible!important;
+  }
 }
