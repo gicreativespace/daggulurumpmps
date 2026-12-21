@@ -77,9 +77,15 @@
         if(anchor&&(ribbon.parentElement!==view||anchor.nextElementSibling!==ribbon)){
           anchor.insertAdjacentElement("afterend",ribbon);
         }
+      }else if(!isDesktop){
+        /* On phones, place dashboard links in normal document flow above the footer. */
+        lastPlacement="dashboard-mobile-row";
+        ribbon.classList.remove("entry-side","compact","is-expanded","social-auto-hidden");
+        ribbon.classList.add("mobile-dashboard-ribbon","social-auto-visible");
+        if(ribbon.parentElement!==view)view.append(ribbon);
       }else{
         lastPlacement="dashboard-side";
-        ribbon.classList.remove("entry-side","social-auto-hidden");
+        ribbon.classList.remove("mobile-dashboard-ribbon","social-auto-hidden");
         ribbon.classList.add("compact","is-expanded","social-auto-visible");
         if(ribbon.parentElement!==document.body)document.body.append(ribbon);
       }
