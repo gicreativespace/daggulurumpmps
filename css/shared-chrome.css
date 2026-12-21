@@ -131,3 +131,34 @@ body.has-authenticated-role #app.app-shell>.main-view{padding-bottom:calc(var(--
     padding-top:clamp(8px,2vh,24px)!important;
   }
 }
+
+
+/* PC footer anchoring: keep the shared footer flush with the viewport bottom
+   on Welcome, Login, App Lock and every role dashboard. */
+@media (min-width:761px) {
+  #app.app-shell > .footer {
+    position:fixed!important;
+    top:auto!important;
+    right:0!important;
+    bottom:0!important;
+    left:0!important;
+    inset-block-end:0!important;
+    inset-inline:0!important;
+    display:flex!important;
+    visibility:visible!important;
+    width:100%!important;
+    max-width:none!important;
+    height:var(--dmb-footer-height,76px)!important;
+    min-height:var(--dmb-footer-height,76px)!important;
+    max-height:var(--dmb-footer-height,76px)!important;
+    margin:0!important;
+    transform:none!important;
+    z-index:140!important;
+  }
+  #app.app-shell > .main-view {
+    padding-bottom:calc(var(--dmb-footer-height,76px) + 32px)!important;
+  }
+  body.has-authenticated-role #app.app-shell > .main-view {
+    padding-bottom:calc(var(--dmb-footer-height,76px) + var(--ribbon-height,68px) + 32px)!important;
+  }
+}
