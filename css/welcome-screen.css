@@ -913,3 +913,13 @@
   #app:has(.welcome-panel) .role-tile { min-height: 104px!important; }
   #app:has(.welcome-panel) .dmb-install-button { min-height: 32px!important; margin-top: 4px!important; padding-top: 5px!important; padding-bottom: 5px!important; }
 }
+
+
+/* PC only: Main Home Screen must use the browser page scroll, not an inner #view scrollbar. */
+@media (min-width:761px){
+  #app.app-shell:has(.welcome-panel)>.main-view{
+    overflow:visible!important;
+    scrollbar-width:auto!important;
+    overscroll-behavior:auto!important;
+  }
+}
