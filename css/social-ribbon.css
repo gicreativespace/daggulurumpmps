@@ -107,3 +107,33 @@
 
 /* Keep the dashboard social rail visible by default; users can still collapse it. */
 .social-ribbon.compact{right:0}
+
+
+/* Mobile dashboard: show all five social links as a normal horizontal row
+   after dashboard content, never as a floating side rail. */
+@media(max-width:760px){
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon{
+    position:relative!important;inset:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    display:block!important;width:calc(100% - 12px)!important;max-width:620px!important;
+    height:auto!important;max-height:none!important;margin:10px auto 12px!important;padding:7px 6px!important;
+    overflow:visible!important;transform:none!important;box-sizing:border-box!important;
+    border:1px solid var(--border)!important;border-radius:14px!important;
+    background:var(--surface)!important;box-shadow:0 4px 14px rgba(31,73,48,.08)!important;
+  }
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-toggle{display:none!important}
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-panel{display:block!important;width:100%!important;min-width:0!important}
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-head{display:block!important;margin:0 0 6px!important}
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-links{
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;
+  }
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-link{
+    display:flex!important;min-width:0!important;min-height:42px!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;padding:3px 1px!important;
+  }
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-link svg{display:block!important;width:21px!important;height:21px!important}
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-name{display:block!important;font-size:8px!important;white-space:nowrap!important}
+}
+@media(max-width:380px){
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-ribbon-link svg{width:18px!important;height:18px!important}
+  #view>#socialMediaRibbon.mobile-dashboard-ribbon .social-name{font-size:7px!important}
+}
