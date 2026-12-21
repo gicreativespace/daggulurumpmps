@@ -297,3 +297,27 @@
  .dmb-parent-unified-actions{gap:6px;margin-top:10px}
  .dmb-parent-unified-actions .dmb-parent-switch-button{min-height:33px;padding:6px 9px;font-size:10px}
 }
+
+
+/* Respectful premium greeting shared across every Parent Portal screen. */
+.dmb-parent-dashboard-head{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:14px 18px 15px;border-radius:16px;background:linear-gradient(135deg,#f1f7f2 0%,#e8f2ea 100%);border:1px solid #dce9de;color:#315b43;box-shadow:none}
+.dmb-parent-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.dmb-parent-header-top>div{min-width:0}
+.dmb-parent-header-top>div>span{display:block;color:#66836f;font-size:9px;font-weight:850;letter-spacing:.13em;line-height:1.4}
+.dmb-parent-header-top h1{margin:3px 0 0;color:#315b43;font-size:clamp(16px,2vw,20px);font-weight:800;line-height:1.25}
+.dmb-parent-header-welcome{display:grid;gap:3px;padding-top:10px;border-top:1px solid rgba(91,132,99,.15)}
+.dmb-parent-header-greeting{color:#718c75;font-size:11px;font-weight:750;line-height:1.4}
+.dmb-parent-header-welcome h2{margin:0;color:#315b43;font-size:clamp(19px,2.6vw,24px);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.dmb-parent-header-welcome p{margin:1px 0 0;color:#6c8371;font-size:11px;line-height:1.5}
+.dmb-parent-logout{flex:0 0 auto}
+@media(max-width:600px){
+ .dmb-parent-dashboard-head{gap:9px;padding:11px 12px 12px;border-radius:13px}
+ .dmb-parent-header-top{gap:8px}
+ .dmb-parent-header-top h1{font-size:16px}
+ .dmb-parent-header-top>div>span{font-size:8px;letter-spacing:.11em}
+ .dmb-parent-header-welcome{gap:2px;padding-top:8px}
+ .dmb-parent-header-greeting{font-size:10px}
+ .dmb-parent-header-welcome h2{font-size:19px}
+ .dmb-parent-header-welcome p{font-size:10px}
+ .dmb-parent-logout{min-width:68px;min-height:38px;padding:7px 10px;font-size:11px}
+}
