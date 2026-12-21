@@ -194,3 +194,44 @@
   .dmb-parent-service{min-height:72px;padding:9px 8px}
   .dmb-parent-service-icon{flex-basis:30px;height:30px;font-size:16px}
 }
+
+
+/* Premium compact parent header and locally stored student profile photo. */
+.dmb-parent-dashboard{padding-top:10px}
+.dmb-parent-dashboard-head{padding:12px 17px;border-radius:14px;gap:10px}
+.dmb-parent-dashboard-head>div>span{font-size:9px;letter-spacing:.12em}
+.dmb-parent-dashboard-head h1{margin:3px 0;font-size:clamp(17px,2.5vw,22px);line-height:1.2}
+.dmb-parent-dashboard-head p{font-size:11px}
+.dmb-parent-logout{min-height:34px;padding:6px 12px;font-size:11px}
+.dmb-parent-welcome{margin:8px 0 9px;padding:9px 13px;gap:2px;border-radius:12px}
+.dmb-parent-welcome>span{font-size:10px}
+.dmb-parent-welcome h2{font-size:18px}
+.dmb-parent-welcome p{font-size:10px}
+.dmb-parent-overview{padding:11px 13px;border-radius:13px}
+.dmb-parent-overview-heading{justify-content:flex-start;gap:12px}
+.dmb-parent-student-photo{display:grid;place-items:center;overflow:hidden;flex:0 0 58px;width:58px;height:58px;border:1px solid #dce9de;border-radius:16px;background:#eef5ef;color:#66866e;font-size:23px}
+.dmb-parent-student-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.dmb-parent-student-details{min-width:0;flex:1}
+.dmb-parent-student-details h2{margin:2px 0;font-size:18px;line-height:1.2}
+.dmb-parent-student-details p{margin:0;color:var(--muted);font-size:11px}
+.dmb-parent-photo-actions{display:flex;align-items:center;gap:7px;margin-top:6px}
+.dmb-parent-photo-button,.dmb-parent-photo-remove{min-height:28px;padding:5px 9px;border:1px solid #dce8de;border-radius:8px;background:#f7faf7;color:#476b50;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.dmb-parent-photo-button:disabled{opacity:.6;cursor:wait}
+.dmb-parent-photo-remove{background:#fff;color:#8a6260}
+.dmb-parent-photo-note{margin:7px 0 0;color:var(--muted);font-size:9px;line-height:1.35}
+.dmb-parent-idline{margin-top:8px;padding-top:7px}
+.dmb-parent-childbar{margin:7px 0 1px}
+.dmb-parent-services-heading{margin:11px 0 7px}
+.dmb-parent-services{gap:7px}
+.dmb-parent-service{min-height:64px}
+@media(max-width:600px){
+  .dmb-parent-dashboard{padding:8px;margin:5px auto}
+  .dmb-parent-dashboard-head{padding:10px 12px;border-radius:12px}
+  .dmb-parent-dashboard-head h1{font-size:17px}
+  .dmb-parent-welcome{margin:7px 0;padding:8px 11px}
+  .dmb-parent-overview{padding:10px}
+  .dmb-parent-student-photo{flex-basis:52px;width:52px;height:52px;border-radius:14px}
+  .dmb-parent-student-details h2{font-size:16px}
+  .dmb-parent-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dmb-parent-service{min-height:67px;padding:8px 7px;gap:7px}
+}
