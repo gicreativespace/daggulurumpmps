@@ -103,7 +103,7 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
   const contextBar=(showName=false)=>{
     if(!child)return "";
     const action=children.length>1
-      ? '<button type="button" class="dmb-parent-switch-button" id="toggleChildSwitch" aria-expanded="'+(switchOpen?'true':'false')+'">'+t("⇄ విద్యార్థిని మార్చండి","⇄ Switch Student")+'</button>'
+      ? '<button type="button" class="dmb-parent-switch-button" id="toggleChildSwitch" aria-expanded="'+(switchOpen?'true':'false')+'">'+t("⇄ విద్యార్థిని మార్చండి","⇄ Switch Student")+'</button><button type="button" class="dmb-parent-switch-button" id="addChildFromProfile">'+t("+ మరొకరిని జోడించండి","+ Add Student")+'</button>'
       : '<button type="button" class="dmb-parent-switch-button" id="addChildFromProfile">'+t("+ మరొకరిని జోడించండి","+ Add Student")+'</button>';
     const name=showName?'<div class="dmb-parent-child-info"><small>'+t("ఎంచుకున్న విద్యార్థి","SELECTED STUDENT")+'</small><strong>'+childLabel(child)+'</strong></div>':'';
     const picker=children.length>1&&switchOpen?'<label class="dmb-parent-switch-control"><span>'+t("విద్యార్థిని ఎంచుకోండి","Choose a student")+'</span><select id="parentChildSwitch" aria-label="'+t("విద్యార్థిని ఎంచుకోండి","Choose a student")+'">'+children.map(c=>'<option value="'+esc(childKey(c))+'" '+(childKey(c)===childKey(child)?"selected":"")+'>'+esc(c.studentName||c.studentId)+'</option>').join("")+'</select></label>':'';
