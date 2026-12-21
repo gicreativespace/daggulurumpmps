@@ -3,10 +3,11 @@ import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
-import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile, verifyParentStudentPin } from "./modules/parent-portal.js";
+import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile } from "./modules/parent-portal.js";
+import { syncStudentLinkRecords } from "./modules/student-link-data.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, linkWithCredential, EmailAuthProvider, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
@@ -36,9 +37,6 @@ function readPage() {
 function activeAuthUser() { return currentRole === "parent" ? parentAuth.currentUser : currentUser; }
 function activeAuthUid() { return activeAuthUser()?.uid || ""; }
 function appPinStorageKey() { const uid=activeAuthUid(); return uid ? APP_PIN_KEY+":"+uid : APP_PIN_KEY; }
-function parentStudentVerifiedKey(){const uid=parentAuth.currentUser?.uid;return uid?"dmb-parent-student-verified-v1:"+uid:"";}
-function hasParentStudentVerification(){try{const key=parentStudentVerifiedKey();return !!key&&localStorage.getItem(key)==="1";}catch{return false;}}
-function markParentStudentVerified(){try{const key=parentStudentVerifiedKey();if(key)localStorage.setItem(key,"1");}catch{}}
 
 function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
 function makeTeacherEmail(mobile) { return String(mobile) + "@teachers.digitalmanabadi.app"; }
@@ -62,7 +60,7 @@ case "superadmin-dashboard": return renderSuperAdminDashboard();
       if(adminData.role!=="HEAD_MASTER"||adminData.status!=="active") return renderWelcome();
       return renderHeadMasterDashboard();
     }
-    case "parent-dashboard": { const profile=await getParentProfile(); if(!profile.registered)return renderWelcome(); if(!hasParentStudentVerification())return renderParentStudentPinVerification(profile); return renderParentDashboard(profile); }
+    case "parent-dashboard": { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return renderParentDashboard(profile); }
     case "teacher-dashboard": {
       const mobile=teacherMobileForUser();
       if(!mobile || mobile!==(saved.data.mobile||"")) return renderWelcome();
@@ -111,35 +109,6 @@ function hasAppPin() {
 async function verifyAppPin(pin) {
   try { const saved=readStoredAppPin(); return !!saved && await hashAppPin(pin,saved.salt)===saved.hash; }
   catch { return false; }
-}
-function renderParentStudentPinVerification(profile){
-  activeScreenRenderer=()=>renderParentStudentPinVerification(profile);
-  const children=profile.linkedChildren||[];
-  const child=children.find(item=>item.securityCodeSalt&&item.securityCodeHash)||children.find(item=>item.classId==="class-"+Number(profile.verificationClassLevel)&&Number(item.rollNumber)===Number(profile.verificationRollNumber))||children[0]||{};
-  shell("","",`<form class="form-card" id="parentStudentPinVerify">
-    <h2>${t("మీ విద్యార్థి 6 అంకెల PIN ధృవీకరించండి","Verify your student's 6-digit PIN")}</h2>
-    <p class="subtext">${t("ప్రధానోపాధ్యాయులు మీ Parent Linking అభ్యర్థనను ఆమోదించారు. విద్యార్థికి కేటాయించిన 6 అంకెల Security PIN నమోదు చేసి, తర్వాత మీ App Lock PIN ఏర్పాటు చేసుకోండి.","The Head Master has approved your Parent Linking request. Enter the student's 6-digit Security PIN, then set your own App Lock PIN.")}</p>
-    <p class="notice">${t("తరగతి","Class")} ${escapeHtml(child.classLevel||"")} · ${t("రోల్ నంబర్","Roll Number")} ${escapeHtml(child.rollNumber||"")}</p>
-    <div class="field"><label>${t("విద్యార్థి 6 అంకెల Security PIN","Student 6-digit Security PIN")}</label><input name="securityPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required autofocus></div>
-    <button class="primary full" type="submit">${t("ధృవీకరించండి","Verify")}</button><div id="formMessage"></div>
-  </form>`);
-  view.querySelector("#parentStudentPinVerify").onsubmit=async e=>{
-    e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]"),message=form.querySelector("#formMessage");
-    button.disabled=true;
-    try{
-      const valid=await verifyParentStudentPin(profile,form.elements.securityPin.value);
-      if(!valid)throw new Error(t("6 అంకెల PIN సరిపోలలేదు. మళ్లీ పరిశీలించండి.","The 6-digit PIN does not match. Please check and try again."));
-      markParentStudentVerified();
-      if(!hasAppPin())return renderAppPinSetup();
-      return renderAppPinUnlock();
-    }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||t("ధృవీకరణ విఫలమైంది.","Verification failed."))+'</p>';button.disabled=false;form.elements.securityPin.value="";form.elements.securityPin.focus();}
-  };
-}
-async function continueParentAfterApproval(profile){
-  if(!hasParentStudentVerification())return renderParentStudentPinVerification(profile);
-  if(!hasAppPin())return renderAppPinSetup();
-  if(!appPinUnlocked)return renderAppPinUnlock();
-  return renderParentDashboard(profile);
 }
 function renderAppPinSetup() {
   activeScreenRenderer=null;
@@ -297,32 +266,103 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
-  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return continueParentAfterApproval(profile); }
+  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); if(!hasAppPin())return renderAppPinSetup(); if(!appPinUnlocked)return renderAppPinUnlock(); return renderParentDashboard(profile); }
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
 }
+function makeParentLoginId(mobile){
+  const normalized=String(mobile||"").replace(/\D/g,"");
+  if(!/^[6-9]\d{9}$/.test(normalized))throw new Error(t("సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.","Enter a valid 10-digit mobile number."));
+  return normalized+"@mpmpsdagguluru.app";
+}
+async function finishParentAccountAccess(){
+  currentRole="parent";authFlowInProgress=false;
+  const profile=await getParentProfile();
+  if(profile.registered){if(!hasAppPin())return renderAppPinSetup();if(!appPinUnlocked)return renderAppPinUnlock();return renderParentDashboard(profile);}
+  return renderParentRegistration(profile);
+}
+function renderParentAccountAccess(){
+  activeScreenRenderer=()=>renderParentAccountAccess();
+  let mode="create";
+  shell("","",`<form class="form-card" id="parentAccountForm">
+    <h2>${t("తల్లిదండ్రుల ఖాతా","Parent Account")}</h2>
+    <p class="subtext">${t("మీ మొబైల్ నంబర్ నమోదు చేయండి. Login ID ఆటోమేటిక్‌గా తయారవుతుంది.","Enter your mobile number. Your Login ID is generated automatically.")}</p>
+    <div class="field"><label>${t("మొబైల్ నంబర్","Mobile Number")}</label><input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required></div>
+    <div class="notice" id="parentLoginIdPreview" aria-live="polite">${t("Login ID ఇక్కడ కనిపిస్తుంది","Your Login ID will appear here")}</div>
+    <div class="field"><label>${t("Account Password","Account Password")}</label><input name="password" type="password" minlength="6" autocomplete="new-password" required></div>
+    <button class="primary full" type="submit" id="parentAccountSubmit">${t("కొత్త ఖాతా సృష్టించండి","Create Account")}</button>
+    <button class="secondary full" type="button" id="parentAccountMode">${t("ఇప్పటికే ఖాతా ఉందా? లాగిన్ చేయండి","Already have an account? Log in")}</button>
+    <button class="secondary full" type="button" id="parentAccountBack">${t("← వెనక్కి","← Back")}</button>
+    <div id="formMessage" aria-live="polite"></div>
+  </form>`);
+  const form=view.querySelector("#parentAccountForm");
+  const mobileInput=form.elements.mobile,preview=view.querySelector("#parentLoginIdPreview"),submit=view.querySelector("#parentAccountSubmit"),modeButton=view.querySelector("#parentAccountMode");
+  mobileInput.addEventListener("input",()=>{
+    const digits=mobileInput.value.replace(/\D/g,"").slice(0,10);
+    if(mobileInput.value!==digits)mobileInput.value=digits;
+    preview.textContent=digits.length===10?makeParentLoginId(digits):t("10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి","Enter all 10 digits to preview your Login ID");
+  });
+  modeButton.onclick=()=>{
+    mode=mode==="create"?"login":"create";
+    submit.textContent=mode==="create"?t("కొత్త ఖాతా సృష్టించండి","Create Account"):t("లాగిన్ చేయండి","Log In");
+    form.elements.password.autocomplete=mode==="create"?"new-password":"current-password";
+    modeButton.textContent=mode==="create"?t("ఇప్పటికే ఖాతా ఉందా? లాగిన్ చేయండి","Already have an account? Log in"):t("కొత్త ఖాతా సృష్టించాలా?","Need to create an account?");
+  };
+  view.querySelector("#parentAccountBack").onclick=renderWelcome;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const button=submit,message=view.querySelector("#formMessage");
+    button.disabled=true;message.textContent="";
+    try{
+      const loginId=makeParentLoginId(mobileInput.value),password=form.elements.password.value;
+      if(password.length<6)throw new Error(t("కనీసం 6 అక్షరాల Password ఇవ్వండి.","Password must contain at least 6 characters."));
+      authFlowInProgress=true;
+      if(mode==="create"){
+        const credential=EmailAuthProvider.credential(loginId,password);
+        if(parentAuth.currentUser?.isAnonymous){
+          await linkWithCredential(parentAuth.currentUser,credential);
+        }else if(parentAuth.currentUser?.email===loginId){
+          throw new Error(t("ఈ ఖాతా ఇప్పటికే లాగిన్ అయింది.","This account is already signed in."));
+        }else{
+          await createUserWithEmailAndPassword(parentAuth,loginId,password);
+        }
+      }else{
+        if(parentAuth.currentUser?.isAnonymous)await signOut(parentAuth);
+        await signInWithEmailAndPassword(parentAuth,loginId,password);
+      }
+      await finishParentAccountAccess();
+    }catch(error){
+      authFlowInProgress=false;
+      let detail=error?.message||"Parent account could not be opened.";
+      if(error?.code==="auth/email-already-in-use")detail=t("ఈ మొబైల్ నంబర్‌తో ఖాతా ఇప్పటికే ఉంది. Login ఎంచుకోండి.","An account already exists for this mobile number. Choose Log In.");
+      else if(error?.code==="auth/invalid-credential"||error?.code==="auth/wrong-password"||error?.code==="auth/user-not-found")detail=t("మొబైల్ నంబర్ లేదా Password సరిపోలలేదు.","Mobile number or password is incorrect.");
+      else if(error?.code==="auth/weak-password")detail=t("బలమైన Password ఇవ్వండి (కనీసం 6 అక్షరాలు).","Choose a stronger password (at least 6 characters).");
+      else if(error?.code==="auth/invalid-email")detail=t("Login ID ఫార్మాట్‌ను Firebase అంగీకరించలేదు. Firebase Authentication Email/Password provider settings పరిశీలించండి.","Firebase rejected this Login ID format. Check the Email/Password provider settings.");
+      message.innerHTML='<p class="error">'+escapeHtml(detail)+'</p>';
+      button.disabled=false;
+    }
+  };
+}
 async function startParentAccess(){
   try{
-    authFlowInProgress=true;
-    if(!parentAuth.currentUser){await signInAnonymously(parentAuth);}
-    currentRole="parent";authFlowInProgress=false;
-    const profile=await getParentProfile();
-    if(profile.registered)return continueParentAfterApproval(profile);
-    return renderParentRegistration(profile);
-  }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
+    if(parentAuth.currentUser&&!parentAuth.currentUser.isAnonymous)return finishParentAccountAccess();
+    return renderParentAccountAccess();
+  }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent account could not start."),"error");}
 }
 function renderParentRegistration(initialProfile=null){
   activeScreenRenderer=()=>renderParentRegistration(initialProfile);
-  mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
+  mountParentRegistration({view,initialProfile,onBack:()=>initialProfile?.registered?renderParentDashboard(initialProfile):renderWelcome(),onComplete:async()=>{
     const profile=await getParentProfile();
     if(!profile.registered)return renderParentRegistration(profile);
-    return continueParentAfterApproval(profile);
+    if(!hasAppPin())return renderAppPinSetup();
+    if(!appPinUnlocked)return renderAppPinUnlock();
+    return renderParentDashboard(profile);
   }});
 }
 function renderParentDashboard(profile){
   activeScreenRenderer=()=>renderParentDashboard(profile);
   rememberPage("parent-dashboard");
-  mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:renderParentRegistration});
+  mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:()=>renderParentRegistration(profile)});
 }
 async function switchRoleSelection() {
   if(currentRole==="parent"){clearPinSession();currentRole="";teacherLoginId="";renderWelcome();return;}
@@ -605,76 +645,26 @@ function renderTeacherPinSetup(mobile) {
     }catch(error){f.querySelector("#formMessage").innerHTML=`<p class="error">${escapeHtml(error.message)}</p>`;b.disabled=false;}
   };
 }
-async function loadParentLinkRequests(){
-  const q=query(collection(db,"parentLinkRequests"),where("status","==","pending"));
-  const snap=await getDocs(q);
-  return snap.docs.map(d=>({id:d.id,...d.data()}));
-}
-function normalizeParentDob(value){
-  let raw=value;
-  if(value&&typeof value.toDate==="function") raw=value.toDate();
-  if(raw instanceof Date&&!Number.isNaN(raw.getTime())){
-    return [raw.getFullYear(),String(raw.getMonth()+1).padStart(2,"0"),String(raw.getDate()).padStart(2,"0")].join("-");
-  }
-  raw=String(raw??"").trim();
-  let year,month,day,m;
-  if((m=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(raw))){
-    year=Number(m[1]);month=Number(m[2]);day=Number(m[3]);
-  }else if((m=/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(raw))){
-    day=Number(m[1]);month=Number(m[2]);year=Number(m[3]);
-  }else return "";
-  const check=new Date(Date.UTC(year,month-1,day));
-  if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day)return "";
-  return [year,String(month).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
-}
-async function reviewParentLinkRequest(requestId,decision){
-  if(!["approved","rejected"].includes(decision))throw new Error("Invalid review action.");
-  const requestRef=doc(db,"parentLinkRequests",requestId);
-  await runTransaction(db,async tx=>{
-    const requestSnap=await tx.get(requestRef);
-    if(!requestSnap.exists())throw new Error("This request no longer exists.");
-    const request=requestSnap.data();
-    if(request.status!=="pending")throw new Error("This request has already been reviewed.");
-    if(decision==="rejected"){
-      tx.update(requestRef,{status:"rejected",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
-      return;
-    }
-    const classId="class-"+Number(request.classLevel);
-    const classRef=doc(db,"classes",classId);
-    const parentRef=doc(db,"parents",request.parentUid);
-    const [classSnap,parentSnap]=await Promise.all([tx.get(classRef),tx.get(parentRef)]);
-    if(!classSnap.exists())throw new Error("Class record not found. Check the class register.");
-    const classData=classSnap.data(),students=Array.isArray(classData.students)?classData.students:[];
-    const index=students.findIndex(s=>Number(s.rollNumber)===Number(request.rollNumber));
-    if(index<0)throw new Error("Roll number not found in this class.");
-    const student=students[index];
-    const schoolDob=normalizeParentDob(student.dob),parentDob=normalizeParentDob(request.dob);
-    if(!schoolDob||!parentDob||schoolDob!==parentDob)throw new Error("Date of birth does not match the school register. Please verify the date in the school record.");
-    if(student.parentUid)throw new Error("This student is already linked to a Parent account.");
-    const linkedChildren=parentSnap.exists()&&Array.isArray(parentSnap.data().linkedChildren)?parentSnap.data().linkedChildren:[];
-    if(linkedChildren.some(c=>c.classId===classId&&Number(c.rollNumber)===Number(request.rollNumber)))throw new Error("This student is already in this Parent profile.");
-    const updatedStudents=students.map((s,i)=>i===index?{...s,parentUid:request.parentUid,parentName:request.parentName,parentRelation:request.relation,parentLinkedAt:new Date().toISOString()}:s);
-    const child={classId,classLevel:Number(request.classLevel),rollNumber:Number(request.rollNumber),studentName:student.name,parentRelation:request.relation,securityCodeSalt:student.securityCodeSalt||"",securityCodeHash:student.securityCodeHash||""};
-    tx.update(classRef,{students:updatedStudents,updatedAt:serverTimestamp()});
-    tx.set(parentRef,{parentUid:request.parentUid,parentName:request.parentName,linkedChildren:[...linkedChildren,child],updatedAt:serverTimestamp()},{merge:true});
-    tx.update(requestRef,{status:"approved",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});
-  });
-}
 async function renderHeadMasterDashboard() {
   activeScreenRenderer=()=>renderHeadMasterDashboard();
   rememberPage("headmaster-dashboard");
   shell("", "", '<div class="loading">Loading school dashboard…</div>');
   try {
     const [teachersSnap, classesSnap] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
-    let parentRequests=[],parentRequestsUnavailable=false;
-    try{parentRequests=await loadParentLinkRequests();}catch(error){parentRequestsUnavailable=true;console.error("Parent Linking requests could not be loaded:",error);}
     const teacherRows=teachersSnap.docs.map(d=>({id:d.id,...d.data()}));
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const linkMigrationRef=doc(db,"systemMigrations","student-link-records-v1");
+    const linkMigrationSnap=await getDoc(linkMigrationRef);
+    if(!linkMigrationSnap.exists()){
+      let skippedStudentLinkRecords=0;
+      for(const cls of classRows){
+        const result=await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel)},[]);
+        skippedStudentLinkRecords+=result.skipped||0;
+      }
+      await setDoc(linkMigrationRef,{completedAt:serverTimestamp(),version:1,skippedStudentLinkRecords});
+    }
     activeScreenRenderer=()=>mountRoleDashboard({
-      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,parentRequests,parentRequestsUnavailable,
-      onRefreshParentRequests:renderHeadMasterDashboard,
-      onApproveParentRequest:async id=>{await reviewParentLinkRequest(id,"approved");await renderHeadMasterDashboard();},
-      onRejectParentRequest:async id=>{await reviewParentLinkRequest(id,"rejected");await renderHeadMasterDashboard();},
+      view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
       onHome:switchRoleSelection,onLogout:lockCurrentRole,
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
       onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),onBulkImport:()=>renderStudentImport(null),
@@ -797,19 +787,36 @@ function renderStudentImport(classLevel=null,returnTo=renderHeadMasterDashboard)
   return mountStudentImport({view,db,currentUser,classLevel,onBack:returnTo});
 }
 
-function renderClassDetails(cls){
+async function renderClassDetails(cls){
   activeScreenRenderer=()=>renderClassDetails(cls);
   rememberPage("headmaster-dashboard");
   const students=cls.students||[];
+  const linkedById=new Map();
+  let parentLinkStatusError=false;
+  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\\d{8}$/.test(id));
+  try{
+    for(let offset=0;offset<studentIds.length;offset+=30){
+      const group=studentIds.slice(offset,offset+30);
+      const links=await getDocs(query(collection(db,"familyStudentLinks"),where("studentId","in",group)));
+      links.docs.forEach(item=>linkedById.set(item.id,item.data()));
+    }
+  }catch(error){
+    parentLinkStatusError=true;
+    console.error("Parent link status could not be loaded:",error);
+  }
   const rows=students.map((st,i)=>{
     const pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
     const key=escapeHtml(st.studentId||String(st.rollNumber||i+1));
-    const parentLinked=!!st.parentUid;
-    const linkedDate=st.parentLinkedAt?(()=>{const date=new Date(st.parentLinkedAt);return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);})():"";
-    const parentStatus=parentLinked?"Parent Linked":"Not Linked";
-    const parentDetails=parentLinked
-      ? '<div class="dmb-parent-link-detail-grid"><div><small>Parent Name</small><strong>'+escapeHtml(st.parentName||"Not available")+'</strong></div><div><small>Relation</small><strong>'+escapeHtml(st.parentRelation||"Not available")+'</strong></div><div><small>Account Status</small><strong>Linked</strong></div><div><small>Linked Date</small><strong>'+escapeHtml(linkedDate||"Not recorded")+'</strong></div></div>'
-      : '<p class="dmb-parent-link-empty">No Parent account has been linked to this student yet.</p>';
+    const linkData=linkedById.get(String(st.studentId||""))||null;
+    const parentLinked=!!linkData||!!st.parentUid;
+    const rawLinkedAt=linkData?.linkedAt?.toDate?.()||st.parentLinkedAt||null;
+    const linkedDate=rawLinkedAt?(()=>{const date=rawLinkedAt instanceof Date?rawLinkedAt:new Date(rawLinkedAt);return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);})():"";
+    const parentStatus=parentLinkStatusError&&!linkData&&!st.parentUid?"Status unavailable":parentLinked?"Parent Linked":"Not Linked";
+    const parentDetails=parentLinkStatusError&&!linkData&&!st.parentUid
+      ? '<p class="dmb-parent-link-empty">Could not load linking status. Check the published Firestore Rules and refresh.</p>'
+      : parentLinked
+        ? '<div class="dmb-parent-link-detail-grid"><div><small>Parent Name</small><strong>'+escapeHtml(linkData?.parentName||st.parentName||"Not available")+'</strong></div><div><small>Relation</small><strong>'+escapeHtml(linkData?.relation||st.parentRelation||"Not available")+'</strong></div><div><small>Account Status</small><strong>Linked</strong></div><div><small>Linked Date</small><strong>'+escapeHtml(linkedDate||"Not recorded")+'</strong></div></div>'
+        : '<p class="dmb-parent-link-empty">No Parent account has been linked to this student yet.</p>';
     return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div></div><div class="dmb-student-actions"><button type="button" class="dmb-student-more" data-student-menu-toggle aria-label="Student actions" aria-expanded="false" title="Student actions">⋯</button><div class="dmb-student-action-menu" data-student-action-menu hidden><button type="button" data-edit-student="'+key+'">Edit student</button><button type="button" class="delete-action" data-delete-student="'+key+'">Delete student</button></div></div><div class="dmb-parent-link-wrap"><button type="button" class="dmb-parent-link-toggle '+(parentLinked?"is-linked":"is-unlinked")+'" data-parent-link-toggle aria-expanded="false"><span class="dmb-parent-link-status-dot"></span><span class="dmb-parent-link-status-label">'+parentStatus+'</span><span class="dmb-parent-link-toggle-hint">View details</span><span class="dmb-parent-link-chevron" data-parent-chevron>⌄</span></button><div class="dmb-parent-link-details" data-parent-link-details hidden>'+parentDetails+'</div></div></article>';
   }).join("");
   shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-class-student-toolbar"><button class="primary" id="addStudent">＋ Add Student</button></div><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PIN is generated from date of birth. Keep student information private.</p></section>');
@@ -836,7 +843,10 @@ function renderClassDetails(cls){
       if(!snap.exists())throw new Error("Class record not found.");
       const latest=snap.data(),next=(latest.students||[]).filter(s=>String(s.studentId||s.rollNumber)!==studentId);
       if(next.length===(latest.students||[]).length)throw new Error("Student record changed. Refresh and try again.");
+      const linkedParent=await getDoc(doc(db,"familyStudentLinks",studentId));
+      if(linkedParent.exists())throw new Error("This student is linked to a Parent account. Contact the school administrator before removing the student.");
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},latest.students||[]);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){alert(error.message||"Could not delete student.");button.disabled=false;}
   });
@@ -873,6 +883,7 @@ function renderAddStudent(cls){
       if(list.some(s=>s.studentId===studentId||Number(s.rollNumber)===roll))throw new Error("A matching roll number or Student ID already exists. Refresh and try again.");
       const next=[...list,{rollNumber:roll,studentId,name,gender,dob,...hashed}];
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},list);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not add student.")+'</p>';button.disabled=false;}
   };
@@ -894,9 +905,10 @@ function renderEditStudent(cls,student){
       const latest=snap.data(),list=latest.students||[],index=list.findIndex(s=>String(s.studentId||s.rollNumber)===identity);
       if(index<0)throw new Error("Student record changed. Refresh and try again.");
       let updated={...list[index],name,gender,dob};
-      if(list[index].dob!==dob){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
+      if(list[index].dob!==dob||!list[index].securityCodeHash||!list[index].securityCodeSalt){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
       const next=list.map((s,i)=>i===index?updated:s);
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},list);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not update student.")+'</p>';button.disabled=false;}
   };
@@ -945,7 +957,13 @@ async function renderEditClass(cls){
         const code=makeMasterPin(dob),{securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(code);
         return {rollNumber:i+1,studentId,name,gender,dob,securityCodeSalt,securityCodeHash};
       }));
+      const keptStudentIds=new Set(updated.map(s=>String(s.studentId||"")));
+      for(const removed of original.filter(s=>!keptStudentIds.has(String(s.studentId||"")))){
+        const linkSnap=await getDoc(doc(db,"familyStudentLinks",String(removed.studentId||"")));
+        if(linkSnap.exists())throw new Error("A student linked to a Parent account cannot be removed from this class register.");
+      }
       await updateDoc(doc(db,"classes",cls.id),{students:updated,strength:updated.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...cls,students:updated},original);
       renderHeadMasterDashboard();
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
@@ -999,6 +1017,7 @@ async function renderCreateClass(existing){
       const teacherUids=teachersSnap.docs.filter(d=>(d.data().assignments||[]).some(a=>a.classId===classId)).map(d=>d.data().uid).filter(Boolean);
       const savedStudents=await Promise.all(students.map(async s=>{const {securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(s.securityCode);return {rollNumber:s.rollNumber,studentId:s.studentId,name:s.name,dob:s.dob,gender:s.gender,securityCodeSalt,securityCodeHash};}));
       await setDoc(classRef,{classId,className:"Class "+level,classLevel:level,academicYearStart:yearStart,strength:students.length,students:savedStudents,teacherUids,status:"active",createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{classId,className:"Class "+level,classLevel:level,students:savedStudents},[]);
       const rows=students.map(s=>'<tr><td>'+s.rollNumber+'</td><td><b>'+escapeHtml(s.studentId)+'</b></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.gender)+'</td><td><div class="student-pin-control"><input type="password" value="'+escapeHtml(s.securityCode)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-result-pin-toggle>◉</button></div></td></tr>').join("");
       shell("", "", '<section class="form-card"><h2>Class '+level+' created successfully</h2><p class="notice">Student IDs and security PINs have been generated.</p><div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student ID</th><th>Student Name</th><th>Gender</th><th>Security PIN</th></tr></thead><tbody>'+rows+'</tbody></table></div><button class="primary full" id="done">Back to dashboard</button></section>');
       view.querySelectorAll("[data-result-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
@@ -1066,9 +1085,7 @@ function routeAfterAuthReady(){
   const savedPage=readPage();
   if(savedPage?.page==="parent-dashboard" && parentAuth.currentUser){
     currentRole="parent";
-    if(!hasParentStudentVerification()){
-      getParentProfile().then(profile=>profile.registered?renderParentStudentPinVerification(profile):renderWelcome()).catch(()=>renderWelcome());
-    }else if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
+    if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
     else if(hasAppPin())renderAppPinUnlock();
     else renderAppPinSetup();
     return;

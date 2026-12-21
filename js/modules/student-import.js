@@ -1,4 +1,5 @@
 import { collection, getDocs, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { syncStudentLinkRecords } from "./student-link-data.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad2 = value => String(value).padStart(2,"0");
@@ -61,7 +62,7 @@ function readWorkbook(file, onlyClassLevel) {
       const rawGender=String(row[genderIndex]??"").trim().toLowerCase();
       const gender=["b","boy"].includes(rawGender)?"Boy":["g","girl"].includes(rawGender)?"Girl":"";
       const dob=dateToISO(row[dobIndex]);
-      if(!Number.isInteger(roll)||roll<1||roll>999) throw new Error(sheetName+", row "+(i+1)+": Roll No must be a whole number from 1 to 999.");
+      if(!Number.isInteger(roll)||roll<1||roll>99) throw new Error(sheetName+", row "+(i+1)+": Roll No must be a whole number from 1 to 99.");
       if(name.length<2||name.length>80) throw new Error(sheetName+", row "+(i+1)+": enter a student name between 2 and 80 characters.");
       if(!gender) throw new Error(sheetName+", row "+(i+1)+": Gender must be B (Boy) or G (Girl).");
       if(!dob) throw new Error(sheetName+", row "+(i+1)+": DOB is invalid. Use DD-MM-YYYY.");
@@ -140,10 +141,19 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
   const commitImport=async()=>{
     const button=view.querySelector("#confirmImport");button.disabled=true;button.textContent="Importing…";
     try {
+      for(const group of parsed.filter(item=>item.level===1)){
+        const oldStudents=existingByLevel.get(group.level)?.students||[];
+        for(const oldStudent of oldStudents){
+          if(!oldStudent.studentId)continue;
+          const linked=await getDoc(doc(db,"familyStudentLinks",String(oldStudent.studentId)));
+          if(linked.exists())throw new Error("Class 1 contains a student linked to a Parent account. Resolve the existing link before replacing Class 1 records.");
+        }
+      }
       const prepared=await Promise.all(parsed.map(async group=>({level:group.level,students:await Promise.all(group.students.map(async s=>({rollNumber:s.rollNumber,studentId:makeStudentId(group.level,s.rollNumber,existingByLevel.get(group.level)),name:s.name,dob:s.dob,gender:s.gender,...await hashStudentSecurityCode(s.securityCode)})))})));
       const teacherSnap=await getDocs(collection(db,"teachers"));
       const teachers=teacherSnap.docs.map(d=>d.data());
       const refs=prepared.map(g=>({level:g.level,ref:doc(db,"classes","class-"+g.level)}));
+      const syncedStudentGroups=[];
       await runTransaction(db,async tx=>{
         const snapshots=[];
         for(const item of refs) snapshots.push(await tx.get(item.ref));
@@ -158,6 +168,7 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
           const group=prepared[i],snap=snapshots[i],old=snap.exists()?snap.data():{},existing=old.students||[];
           const additions=group.students;
           const combined=(group.level===1?additions:[...existing,...additions]).sort((a,b)=>Number(a.rollNumber)-Number(b.rollNumber));
+          syncedStudentGroups.push({level:group.level,students:combined});
           if(snap.exists()) {
             tx.update(refs[i].ref,{students:combined,strength:combined.length,updatedAt:serverTimestamp()});
           } else {
@@ -167,6 +178,9 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
           }
         }
       });
+      for(const group of syncedStudentGroups){
+        await syncStudentLinkRecords(db,{classLevel:group.level,students:group.students},existingByLevel.get(group.level)?.students||[]);
+      }
       view.innerHTML='<section class="form-card dmb-import-success"><span class="dmb-import-success-mark">✓</span><span class="teacher-create-kicker">IMPORT COMPLETED</span><h2>Students imported successfully</h2><p>'+prepared.reduce((n,g)=>n+g.students.length,0)+' new student record(s) have been added. Existing student data was preserved.</p><button type="button" class="primary full" id="importDone">Back to dashboard</button></section>';
       view.querySelector("#importDone").onclick=back;
     } catch(error) {

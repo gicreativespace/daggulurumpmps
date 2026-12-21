@@ -2,12 +2,53 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isParentAccount() {
+      return signedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.matches("^[6-9][0-9]{9}@mpmpsdagguluru[.]app$");
+    }
     function adminDoc() { return /databases/$(database)/documents/platformAdmins/$(request.auth.uid); }
     function isHeadMaster() {
       return signedIn() && exists(adminDoc())
         && get(adminDoc()).data.role == "HEAD_MASTER"
         && get(adminDoc()).data.status == "active";
     }
+    function studentDirectoryPath(studentId) {
+      return /databases/$(database)/documents/studentDirectory/$(studentId);
+    }
+    function parentProfilePath(uid) {
+      return /databases/$(database)/documents/familyParents/$(uid);
+    }
+    function studentProofPath(studentId) {
+      return /databases/$(database)/documents/studentPinProofs/$(studentId);
+    }
+    function studentAttemptPath(uid, studentId) {
+      return /databases/$(database)/documents/studentLinkAttempts/$(uid + "_" + studentId);
+    }
+    function validFamilyStudentLink(studentId) {
+      let proof = get(studentProofPath(studentId));
+      let attempt = get(studentAttemptPath(request.auth.uid, studentId));
+      let directory = get(studentDirectoryPath(studentId));
+      let parentProfile = get(parentProfilePath(request.auth.uid));
+      return isParentAccount()
+        && request.resource.data.parentUid == request.auth.uid
+        && request.resource.data.studentId == studentId
+        && exists(studentDirectoryPath(studentId))
+        && exists(parentProfilePath(request.auth.uid))
+        && request.resource.data.classLevel == directory.data.classLevel
+        && request.resource.data.rollNumber == directory.data.rollNumber
+        && request.resource.data.studentName == directory.data.studentName
+        && request.resource.data.parentName == parentProfile.data.parentName
+        && request.resource.data.relation in ["తల్లి", "తండ్రి", "సంరక్షకులు", "ఇతరులు"]
+        && exists(studentProofPath(studentId))
+        && exists(studentAttemptPath(request.auth.uid, studentId))
+        && attempt.data.pinHash is string
+        && proof.data.securityCodeHash == attempt.data.pinHash
+        && attempt.data.uid == request.auth.uid
+        && attempt.data.studentId == studentId
+        && request.time <= attempt.data.lastAttempt + duration.value(2, 'm');
+    }
+
     match /platformAdmins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
@@ -21,6 +62,57 @@ service cloud.firestore {
       allow get, list: if isHeadMaster() || (signedIn() && request.auth.uid in resource.data.teacherUids);
       allow create, update, delete: if isHeadMaster();
     }
+
+    // Parent can look up a student's public register details, never the PIN hash.
+    match /studentDirectory/{studentId} {
+      allow get: if isParentAccount();
+      allow list: if false;
+      allow create, update, delete: if isHeadMaster();
+    }
+    // PIN proof documents are only evaluated by Security Rules; clients cannot read them.
+    match /studentPinProofs/{studentId} {
+      allow read: if false;
+      allow create, update, delete: if isHeadMaster();
+    }
+    match /studentLinkAttempts/{attemptId} {
+      allow get, list, delete: if false;
+      allow create: if isParentAccount()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId is string
+        && request.resource.data.studentId.matches('^[0-9]{8}$')
+        && request.resource.data.lastAttempt == request.time;
+      allow update: if isParentAccount()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.lastAttempt == request.time
+        && request.time > resource.data.lastAttempt + duration.value(30, 's');
+    }
+    match /familyParents/{uid} {
+      allow get: if isParentAccount() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if isParentAccount()
+        && request.auth.uid == uid
+        && request.resource.data.parentUid == uid
+        && request.resource.data.parentName is string
+        && request.resource.data.parentName.size() >= 2
+        && request.resource.data.parentName.size() <= 100;
+      allow delete: if false;
+    }
+    match /familyStudentLinks/{studentId} {
+      allow get: if isHeadMaster() || (isParentAccount() && (!exists(/databases/$(database)/documents/familyStudentLinks/$(studentId)) || resource.data.parentUid == request.auth.uid));
+      allow list: if isHeadMaster() || (isParentAccount() && resource.data.parentUid == request.auth.uid);
+      allow create: if validFamilyStudentLink(studentId);
+      allow update, delete: if false;
+    }
+
+    match /systemMigrations/{migrationId} {
+      allow get: if isHeadMaster();
+      allow list: if false;
+      allow create, update: if isHeadMaster();
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
