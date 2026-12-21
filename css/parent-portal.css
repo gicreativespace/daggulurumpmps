@@ -273,3 +273,27 @@
 .dmb-parent-photo-editor-actions button,.dmb-parent-photo-editor-footer button{flex:1;min-height:40px;padding:9px 12px;border:1px solid #dfe9e0;border-radius:11px;background:#f7faf7;color:#476b50;font:inherit;font-size:12px;font-weight:750}
 .dmb-parent-photo-editor-footer .primary{border-color:#3d7650;background:#3d7650;color:#fff}
 @media(max-width:480px){.dmb-parent-photo-editor{padding:10px}.dmb-parent-photo-editor-card{padding:15px;border-radius:19px}.dmb-parent-photo-crop{width:min(100%,290px)}}
+
+
+/* Unified Parent welcome + child profile card; keeps the approved light visual language. */
+.dmb-parent-unified-card{overflow:hidden;margin:10px 0 14px;border:1px solid #dce9de;border-radius:17px;background:linear-gradient(145deg,#f0f7f1,#fff);box-shadow:none}
+.dmb-parent-unified-welcome{display:grid;gap:4px;padding:15px 17px 13px;background:linear-gradient(135deg,#edf5ef,#e5f0e7)}
+.dmb-parent-unified-welcome>span{color:#64846c;font-size:11px;font-weight:850}
+.dmb-parent-unified-welcome h2{margin:0;color:#315b43;font-size:clamp(20px,3vw,25px);line-height:1.2}
+.dmb-parent-unified-welcome p{margin:0;color:#6c8371;font-size:11px;line-height:1.4}
+.dmb-parent-unified-profile{padding:14px 16px 13px}
+.dmb-parent-unified-profile .dmb-parent-overview-heading{justify-content:flex-start}
+.dmb-parent-unified-profile .dmb-parent-idline{margin-top:11px;padding-top:9px}
+.dmb-parent-unified-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dmb-parent-unified-actions .dmb-parent-switch-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:7px 11px;border:1px solid #dce8de;border-radius:10px;background:#fff;color:#476b50;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.dmb-parent-unified-actions .dmb-parent-switch-button:hover{background:#f4f8f4;border-color:#cbdccc}
+.dmb-parent-unified-picker{margin-top:10px}
+.dmb-parent-dashboard-head{position:sticky;top:0;z-index:60;flex:0 0 auto}
+.dmb-parent-main{scroll-margin-top:12px}
+@media(max-width:600px){
+ .dmb-parent-unified-card{margin:8px 0 12px;border-radius:14px}
+ .dmb-parent-unified-welcome{padding:12px 13px 11px}
+ .dmb-parent-unified-profile{padding:12px}
+ .dmb-parent-unified-actions{gap:6px;margin-top:10px}
+ .dmb-parent-unified-actions .dmb-parent-switch-button{min-height:33px;padding:6px 9px;font-size:10px}
+}
