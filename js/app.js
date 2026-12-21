@@ -669,7 +669,24 @@ async function renderHeadMasterDashboard() {
       onLearning:()=>renderLearningAndInspiration(renderHeadMasterDashboard),
       onAddTeacher:renderCreateTeacher,onCreateClass:()=>renderCreateClass(classRows),onBulkImport:()=>renderStudentImport(null),
       onEditTeacher:id=>{const row=teacherRows.find(x=>x.id===id);if(row)renderEditTeacher(row);},
-      onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);},onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);},onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);}
+      onEditClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderEditClass(row);},
+      onViewClass:id=>{const row=classRows.find(x=>x.id===id);if(row)renderClassDetails(row);},
+      onSyncStudentDirectory:async()=>{
+        if(!confirm("Sync existing students into Parent Login records? Existing student details and PINs will not be changed."))return;
+        try{
+          let synced=0,skipped=0;
+          for(const cls of classRows){
+            const allStudents=Array.isArray(cls.students)?cls.students:[];
+            const readyStudents=allStudents.filter(student=>/^\d{8}$/.test(String(student.studentId||""))&&student.securityCodeSalt&&student.securityCodeHash);
+            skipped+=allStudents.length-readyStudents.length;
+            if(!readyStudents.length)continue;
+            await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel),students:readyStudents},[]);
+            synced+=readyStudents.length;
+          }
+          alert("Student Directory Sync completed. Records synced: "+synced+". Skipped (missing valid Student ID or PIN hash): "+skipped+".");
+          await renderHeadMasterDashboard();
+        }catch(error){alert("Student Directory Sync failed: "+(error.message||"Please check Firestore Rules and try again."));}
+      }
     });
     activeScreenRenderer();
   } catch(error) {
@@ -793,7 +810,7 @@ async function renderClassDetails(cls){
   const students=cls.students||[];
   const linkedById=new Map();
   let parentLinkStatusError=false;
-  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\\d{8}$/.test(id));
+  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\d{8}$/.test(id));
   try{
     for(let offset=0;offset<studentIds.length;offset+=30){
       const group=studentIds.slice(offset,offset+30);
