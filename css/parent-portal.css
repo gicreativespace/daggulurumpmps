@@ -94,8 +94,10 @@
 .dmb-parent-switch-control{display:grid;gap:4px;min-width:min(190px,42%)}
 .dmb-parent-switch-control>span{color:var(--muted);font-size:10px;font-weight:800}
 .dmb-parent-switch-control select{width:100%;min-height:40px;padding:8px 30px 8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;font-weight:800}
-.dmb-parent-welcome{padding:20px 2px 16px}
-.dmb-parent-welcome>span{font-size:10px;letter-spacing:.14em}
+.dmb-parent-welcome{display:grid;gap:6px;margin:16px 0 14px;padding:clamp(19px,3.5vw,27px);border-radius:19px;background:linear-gradient(130deg,#153d35,#286b50);color:#fff;box-shadow:0 10px 25px rgba(18,75,44,.13)}
+.dmb-parent-welcome>span{color:#d5e9dd;font-size:13px;font-weight:850;letter-spacing:.02em}
+.dmb-parent-welcome h2{margin:0;color:#fff;font-size:clamp(23px,3.2vw,30px);line-height:1.2}
+.dmb-parent-welcome p{margin:0;color:#e0eee6;font-size:13px}
 .dmb-parent-overview{overflow:hidden;padding:clamp(18px,3vw,25px);border:1px solid color-mix(in srgb,var(--green) 22%,var(--border));border-radius:19px;background:linear-gradient(135deg,color-mix(in srgb,var(--green) 9%,var(--surface)),var(--surface))}
 .dmb-parent-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dmb-parent-overview-heading h2{margin:5px 0 3px;color:var(--deep);font-size:clamp(22px,3.5vw,29px)}
