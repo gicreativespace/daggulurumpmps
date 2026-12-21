@@ -1,4 +1,5 @@
 import { collection, getDocs, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { syncStudentLinkRecords } from "./student-link-data.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad2 = value => String(value).padStart(2,"0");
@@ -144,6 +145,7 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
       const teacherSnap=await getDocs(collection(db,"teachers"));
       const teachers=teacherSnap.docs.map(d=>d.data());
       const refs=prepared.map(g=>({level:g.level,ref:doc(db,"classes","class-"+g.level)}));
+      const syncedStudentGroups=[];
       await runTransaction(db,async tx=>{
         const snapshots=[];
         for(const item of refs) snapshots.push(await tx.get(item.ref));
@@ -158,6 +160,7 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
           const group=prepared[i],snap=snapshots[i],old=snap.exists()?snap.data():{},existing=old.students||[];
           const additions=group.students;
           const combined=(group.level===1?additions:[...existing,...additions]).sort((a,b)=>Number(a.rollNumber)-Number(b.rollNumber));
+          syncedStudentGroups.push({level:group.level,students:combined});
           if(snap.exists()) {
             tx.update(refs[i].ref,{students:combined,strength:combined.length,updatedAt:serverTimestamp()});
           } else {
@@ -167,6 +170,9 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
           }
         }
       });
+      for(const group of syncedStudentGroups){
+        await syncStudentLinkRecords(db,{classLevel:group.level,students:group.students},existingByLevel.get(group.level)?.students||[]);
+      }
       view.innerHTML='<section class="form-card dmb-import-success"><span class="dmb-import-success-mark">✓</span><span class="teacher-create-kicker">IMPORT COMPLETED</span><h2>Students imported successfully</h2><p>'+prepared.reduce((n,g)=>n+g.students.length,0)+' new student record(s) have been added. Existing student data was preserved.</p><button type="button" class="primary full" id="importDone">Back to dashboard</button></section>';
       view.querySelector("#importDone").onclick=back;
     } catch(error) {
