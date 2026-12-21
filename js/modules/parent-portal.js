@@ -22,7 +22,7 @@ export async function getParentProfile(){
   if(!profileSnap.exists())return {registered:false};
   const q=query(collection(parentDb,"familyStudentLinks"),where("parentUid","==",uid));
   const linksSnap=await getDocs(q);
-  const profile={registered:true,parentUid:uid,...profileSnap.data(),linkedChildren:linksSnap.docs.map(d=>({id:d.id,...d.data()}))};
+  const profile={registered:true,parentUid:uid,...profileSnap.data(),linkedChildren:linksSnap.docs.map(d=>{const {pinHash,...safe}=d.data();return {id:d.id,...safe};})};
   cacheProfile(profile);return profile;
 }
 async function hashPin(pin,salt){
