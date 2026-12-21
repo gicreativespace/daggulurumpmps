@@ -893,3 +893,23 @@
 @media(max-width:360px){
   .role-theme-strip span{font-size:10px!important;padding:6px 3px!important}
 }
+
+
+/* Main Home Screen fit: preserve the shared footer artwork and keep the welcome layout compact. */
+@media (max-height: 900px) {
+  #app:has(.welcome-panel) .main-view { padding-top: 8px!important; }
+  #app:has(.welcome-panel) .welcome-panel { margin-top: 0!important; margin-bottom: 7px!important; }
+  #app:has(.welcome-panel) .welcome-intro { margin-top: 0!important; margin-bottom: 5px!important; }
+  #app:has(.welcome-panel) .welcome-honourees-block { margin-top: 4px!important; margin-bottom: 5px!important; }
+  #app:has(.welcome-panel) .welcome-divider { margin-top: 5px!important; margin-bottom: 5px!important; }
+  #app:has(.welcome-panel) .role-stack { gap: 8px!important; margin-top: 7px!important; }
+  #app:has(.welcome-panel) .dmb-install-button { margin-top: 5px!important; }
+}
+@media (max-width: 700px) and (max-height: 900px) {
+  #app:has(.welcome-panel) .main-view { padding-top: 6px!important; }
+  #app:has(.welcome-panel) .welcome-panel { padding-top: 5px!important; }
+  #app:has(.welcome-panel) .welcome-honourees-block { margin-top: 3px!important; margin-bottom: 4px!important; }
+  #app:has(.welcome-panel) .role-stack { gap: 7px!important; }
+  #app:has(.welcome-panel) .role-tile { min-height: 104px!important; }
+  #app:has(.welcome-panel) .dmb-install-button { min-height: 32px!important; margin-top: 4px!important; padding-top: 5px!important; padding-bottom: 5px!important; }
+}
