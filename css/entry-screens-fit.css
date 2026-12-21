@@ -1965,157 +1965,212 @@
 }
 
 
-/* FINAL WELCOME MOBILE FIT — isolated to the Welcome screen only.
-   Preserve role-card readability, show the social ribbon and footer together.
-   Other screens and every desktop breakpoint retain their existing rules. */
-@media (max-width:700px) and (min-height:700px) {
-  html:has(#app .welcome-panel),
-  body:has(#app .welcome-panel) {
-    height:100%!important;
-    min-height:100%!important;
-    overflow:hidden!important;
-  }
-  #app.app-shell:has(.welcome-panel) {
-    display:flex!important;
-    flex-direction:column!important;
-    width:100%!important;
-    height:100vh!important;
-    height:100dvh!important;
-    min-height:0!important;
-    max-height:100dvh!important;
-    overflow:hidden!important;
-  }
+/* On short phones, keep the established document-scroll fallback rather than
+   compressing the welcome text or role cards below readable sizes. */
+
+
+/* DMB Welcome — single responsive layout layer.
+   The Welcome document may scroll naturally; shared Header/Footer stay untouched. */
+#app.app-shell:has(.welcome-panel) > .main-view,
+.main-view:has(.welcome-panel) {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  box-sizing:border-box!important;
+  padding:clamp(10px,1.8vh,20px) clamp(12px,2vw,24px) calc(18px + env(safe-area-inset-bottom,0px))!important;
+  gap:clamp(8px,1.4vh,14px)!important;
+  scrollbar-width:thin;
+}
+#app.app-shell:has(.welcome-panel) .welcome-panel {
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin:0 auto!important;
+}
+#app.app-shell:has(.welcome-panel) .role-stack {
+  display:grid!important;
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(9px,1.2vw,14px)!important;
+  width:100%!important;
+  max-width:1120px!important;
+  margin:0 auto!important;
+  align-content:start!important;
+}
+#app.app-shell:has(.welcome-panel) .role-card.role-tile {
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:3/3.8!important;
+  box-sizing:border-box!important;
+}
+#app.app-shell:has(.welcome-panel) .role-tile .role-copy {
+  left:clamp(9px,1vw,14px)!important;
+  right:28px!important;
+  bottom:clamp(9px,1vw,14px)!important;
+  gap:4px!important;
+}
+#app.app-shell:has(.welcome-panel) .role-tile .role-copy strong {
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:clamp(12px,1.3vw,17px)!important;
+  line-height:1.2!important;
+}
+#app.app-shell:has(.welcome-panel) .role-tile[data-role="community"] .role-copy strong {
+  font-size:clamp(11px,1.15vw,15px)!important;
+  line-height:1.18!important;
+}
+#app.app-shell:has(.welcome-panel) .role-tile .role-copy .role-concept {
+  display:block!important;
+  color:#f4dca9!important;
+  font-size:clamp(9px,.9vw,11px)!important;
+  font-weight:850!important;
+  letter-spacing:.055em!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+#app.app-shell:has(.welcome-panel) .dmb-install-button {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  flex:0 0 auto!important;
+  min-height:44px!important;
+  margin:0 auto!important;
+  padding:10px 23px!important;
+  border:1px solid #16834a!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#16834a,#239b5c)!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:850!important;
+  line-height:1.2!important;
+  box-shadow:0 6px 18px rgba(22,131,74,.22)!important;
+  cursor:pointer!important;
+}
+#app.app-shell:has(.welcome-panel) .dmb-install-button[hidden] {display:none!important}
+#app.app-shell:has(.welcome-panel) .dmb-install-button:focus-visible {
+  outline:3px solid rgba(22,131,74,.28)!important;
+  outline-offset:3px!important;
+}
+#app.app-shell:has(.welcome-panel) .dmb-install-button:active {transform:translateY(1px)}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  width:min(100%,680px)!important;
+  max-width:680px!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0 auto 8px!important;
+  padding:8px 10px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-head {
+  margin:0 0 6px!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-links {
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;
+  gap:4px!important;
+}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link {
+  display:flex!important;
+  min-width:0!important;
+  min-height:42px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  padding:3px 1px!important;
+}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link svg {
+  display:block!important;
+  width:clamp(21px,2.2vw,27px)!important;
+  height:clamp(21px,2.2vw,27px)!important;
+  flex:0 0 auto!important;
+}
+#app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link .social-name {
+  display:block!important;
+  max-width:100%!important;
+  font-size:clamp(8px,.8vw,10px)!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px) {
   #app.app-shell:has(.welcome-panel) > .main-view {
-    display:flex!important;
-    flex:1 1 0%!important;
-    flex-direction:column!important;
-    justify-content:space-evenly!important;
-    align-items:stretch!important;
-    width:100%!important;
-    height:0!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:hidden!important;
-    padding:5px 12px 6px!important;
-    gap:clamp(4px,.8vh,8px)!important;
-    box-sizing:border-box!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-panel {
     flex:0 0 auto!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch {
-    margin:3px auto!important;
-    padding:5px 7px!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees {
-    gap:2px!important;
-    margin:2px auto!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-honourees-launch .welcome-honourees h2 {
-    font-size:clamp(11px,3vw,13px)!important;
-    line-height:1.12!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-honourees-intro,
-  #app.app-shell:has(.welcome-panel) .welcome-honourees-context {
-    margin:1px auto!important;
-    line-height:1.12!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-divider {
-    margin:3px auto!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-panel h1 {
-    margin:2px 0!important;
-  }
-  #app.app-shell:has(.welcome-panel) .welcome-school,
-  #app.app-shell:has(.welcome-panel) .welcome-motto {
-    margin:2px auto!important;
-  }
-  #app.app-shell:has(.welcome-panel) .role-prompt {
-    margin:3px auto 0!important;
+    overflow:visible!important;
+    padding:10px 12px calc(18px + env(safe-area-inset-bottom,0px))!important;
+    gap:10px!important;
   }
   #app.app-shell:has(.welcome-panel) .role-stack {
-    display:grid!important;
-    flex:0 0 auto!important;
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-template-rows:repeat(2,clamp(112px,16.2vh,145px)) auto!important;
-    gap:7px!important;
-    width:100%!important;
-    max-width:520px!important;
-    margin:0 auto!important;
-    align-content:center!important;
+    gap:9px!important;
+    max-width:560px!important;
   }
   #app.app-shell:has(.welcome-panel) .role-card.role-tile {
-    width:100%!important;
-    height:100%!important;
-    min-height:0!important;
-    aspect-ratio:auto!important;
+    aspect-ratio:1/1.08!important;
+    border-radius:15px!important;
     padding:10px!important;
-    border-radius:14px!important;
   }
   #app.app-shell:has(.welcome-panel) .role-tile .role-copy {
     left:10px!important;
-    right:23px!important;
-    bottom:9px!important;
+    right:25px!important;
+    bottom:10px!important;
+    gap:3px!important;
   }
   #app.app-shell:has(.welcome-panel) .role-tile .role-copy strong,
   #app.app-shell:has(.welcome-panel) .role-tile[data-role="community"] .role-copy strong {
-    font-size:clamp(12px,3.15vw,15px)!important;
-    line-height:1.2!important;
+    font-size:clamp(11px,3vw,14px)!important;
+    line-height:1.18!important;
   }
-  #app.app-shell:has(.welcome-panel) .role-theme-strip {
-    display:grid!important;
-    grid-column:1/-1!important;
-    gap:2px!important;
-    padding-top:1px!important;
-    font-size:clamp(6.5px,1.65vw,8px)!important;
-    letter-spacing:0!important;
+  #app.app-shell:has(.welcome-panel) .role-tile .role-copy .role-concept {
+    font-size:clamp(8px,2.1vw,10px)!important;
+    letter-spacing:.025em!important;
+  }
+  #app.app-shell:has(.welcome-panel) .dmb-install-button {
+    min-height:42px!important;
+    padding:9px 20px!important;
+    font-size:12px!important;
   }
   #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) {
-    position:relative!important;
-    inset:auto!important;
-    transform:none!important;
-    display:block!important;
-    flex:0 0 auto!important;
     width:100%!important;
-    max-width:520px!important;
-    min-height:0!important;
-    height:auto!important;
-    max-height:none!important;
-    margin:0 auto!important;
-    padding:4px 6px!important;
-    overflow:visible!important;
-    box-sizing:border-box!important;
+    margin:0 auto 6px!important;
+    padding:6px 4px!important;
   }
-  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-head {
-    margin:0 0 3px!important;
-    font-size:9px!important;
-    line-height:1.1!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-links {
-    display:flex!important;
-    flex-wrap:nowrap!important;
-    justify-content:space-around!important;
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-links {gap:1px!important}
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link {
+    min-height:38px!important;
     gap:2px!important;
   }
-  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link {
-    min-width:0!important;
-    min-height:28px!important;
-    padding:1px!important;
-    gap:1px!important;
-  }
   #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link svg {
-    width:17px!important;
-    height:17px!important;
+    width:clamp(19px,5vw,23px)!important;
+    height:clamp(19px,5vw,23px)!important;
   }
   #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link .social-name {
-    font-size:7.5px!important;
-    line-height:1.05!important;
-    white-space:nowrap!important;
+    font-size:clamp(7px,1.9vw,9px)!important;
   }
 }
-
-/* On short phones, keep the established document-scroll fallback rather than
-   compressing the welcome text or role cards below readable sizes. */
+@media(max-width:360px) {
+  #app.app-shell:has(.welcome-panel) > .main-view {padding-left:9px!important;padding-right:9px!important}
+  #app.app-shell:has(.welcome-panel) .role-stack {gap:7px!important}
+  #app.app-shell:has(.welcome-panel) .role-tile .role-copy {left:8px!important;right:22px!important;bottom:8px!important}
+  #app.app-shell:has(.welcome-panel) .role-tile .role-copy strong,
+  #app.app-shell:has(.welcome-panel) .role-tile[data-role="community"] .role-copy strong {font-size:11px!important}
+  #app.app-shell:has(.welcome-panel) > .main-view > #socialMediaRibbon:not(.compact) .social-ribbon-link .social-name {font-size:7px!important}
+}
