@@ -158,3 +158,39 @@
 .dmb-parent-service-icon{background:#f1f6f2;color:#66866e}
 .dmb-parent-service:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(40,80,50,.05)}
 @media(max-width:600px){.dmb-parent-child-actions{width:100%;min-width:0;padding-left:59px}.dmb-parent-switch-button{width:100%}.dmb-parent-back-home{width:100%;justify-content:center}}
+
+
+/* Compact Parent Home — keep services visible and allow adding more than two students. */
+.dmb-parent-welcome{gap:3px;margin:10px 0;padding:12px 16px;border-radius:14px;box-shadow:none}
+.dmb-parent-welcome>span{font-size:11px;line-height:1.3}
+.dmb-parent-welcome h2{font-size:20px;line-height:1.2}
+.dmb-parent-welcome p{font-size:11px;line-height:1.35}
+.dmb-parent-overview{padding:13px 15px;border-radius:14px}
+.dmb-parent-overview-heading h2{margin:3px 0 2px;font-size:19px}
+.dmb-parent-overview-heading p{font-size:11px}
+.dmb-parent-student-mark{flex-basis:40px;height:40px;border-radius:12px;font-size:20px}
+.dmb-parent-idline{margin-top:10px;padding-top:9px;font-size:11px}
+.dmb-parent-childbar{margin:9px 0 2px;padding:10px 12px;border-radius:13px}
+.dmb-parent-child-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.dmb-parent-switch-button{min-height:35px;padding:7px 10px;font-size:11px}
+.dmb-parent-switch-control{flex:1 1 100%;min-width:0;width:100%}
+.dmb-parent-services-heading{margin:14px 0 8px}
+.dmb-parent-services-heading h2{font-size:17px}
+.dmb-parent-services-heading p{font-size:11px}
+.dmb-parent-services{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dmb-parent-service{min-height:68px;padding:10px;gap:8px;border-radius:12px}
+.dmb-parent-service-icon{flex-basis:34px;height:34px;border-radius:10px;font-size:18px}
+.dmb-parent-service strong{font-size:12px}
+.dmb-parent-service small{font-size:10px}
+.dmb-parent-service>b{font-size:18px}
+@media(max-width:600px){
+  .dmb-parent-welcome{margin:8px 0;padding:11px 13px}
+  .dmb-parent-overview{padding:12px}
+  .dmb-parent-childbar{align-items:center}
+  .dmb-parent-child-actions{width:auto;min-width:0;padding-left:0}
+  .dmb-parent-switch-button{width:auto}
+  .dmb-parent-switch-control{flex-basis:100%}
+  .dmb-parent-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dmb-parent-service{min-height:72px;padding:9px 8px}
+  .dmb-parent-service-icon{flex-basis:30px;height:30px;font-size:16px}
+}
