@@ -2287,43 +2287,6 @@ body.has-authenticated-role #app > .main-view{
 
 
 /* =========================================================
-   DIGITAL MANA BADI — SINGLE SHARED PREMIUM HEADER
-   One header for Welcome, Role Login{
-  position:sticky!important;
-  top:0!important;
-  z-index:70!important;
-  isolation:isolate!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:16px!important;
-  width:100%!important;
-  max-width:none!important;
-  height:82px!important;
-  min-height:82px!important;
-  flex:0 0 82px!important;
-  box-sizing:border-box!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  padding:13px max(22px,calc((100% - 1040px)/2))!important;
-  border:0!important;
-  border-radius:0!important;
-  background:#fffefa!important;
-  color:#244c35!important;
-  box-shadow:0 5px 20px rgba(31,75,47,.09)!important;
-  backdrop-filter:blur(12px);
-}
-@media(max-width:700px){
-}
-@media(max-width:380px){
-}
-@media(max-width:680px){
-}
-@media(max-height:620px) and (max-width:680px){
-}
-
-
-/* =========================================================
    PC GLOBAL APP FRAME — one edge-to-edge shell and header
    Shared by Welcome, Login, App Lock and every dashboard.
    ========================================================= */

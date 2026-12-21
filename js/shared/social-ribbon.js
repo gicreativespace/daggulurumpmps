@@ -50,51 +50,33 @@
     const ribbon=createRibbon();
     let lastPlacement="";
     const place=()=>{
-      const welcome=view.querySelector(".welcome-panel");
-      const roles=view.querySelector(".role-stack");
-      const lock=view.querySelector(".dmb-app-lock");
-      const login=view.querySelector(".role-login-layout");
-      const isWelcome=Boolean(welcome&&roles);
-      const isEntry=Boolean(lock||login);
+      const welcome=view.querySelector(".welcome-panel"),roles=view.querySelector(".role-stack");
+      const lock=view.querySelector(".dmb-app-lock"),login=view.querySelector(".role-login-layout");
+      const isWelcome=Boolean(welcome&&roles),isEntry=Boolean(lock||login);
       const isDesktop=window.matchMedia("(min-width:761px)").matches;
-
-      if(isEntry&&isDesktop){
-        lastPlacement="entry-side";
-        ribbon.classList.remove("compact","is-expanded","social-auto-hidden");
-        ribbon.classList.add("entry-side","social-auto-visible");
-        if(ribbon.parentElement!==document.body)document.body.append(ribbon);
+      ribbon.classList.remove("entry-side","social-auto-hidden");
+      if(isWelcome||isEntry){
+        const anchor=isWelcome?(view.querySelector("#dmbInstallApp")||roles):(lock||login);
+        const placement=isWelcome?"welcome-row":lock?"lock-row":"login-row";
+        if(lastPlacement!==placement)ribbon.classList.remove("compact","is-expanded","mobile-dashboard-ribbon");
+        lastPlacement=placement;ribbon.classList.add("entry-row","social-auto-visible");
+        if(anchor&&(ribbon.parentElement!==view||anchor.nextElementSibling!==ribbon))anchor.insertAdjacentElement("afterend",ribbon);
+        else if(!anchor&&ribbon.parentElement!==view)view.append(ribbon);
         return;
       }
-
-      ribbon.classList.remove("entry-side");
-      if(isWelcome||isEntry){
-        const anchor=lock||login||(isWelcome?(view.querySelector("#dmbInstallApp")||roles):null);
-        const nextPlacement=lock?"lock":login?"login":"welcome";
-        if(lastPlacement!==nextPlacement)ribbon.classList.remove("compact","is-expanded");
-        lastPlacement=nextPlacement;
-        ribbon.classList.add("social-auto-visible");
-        ribbon.classList.remove("social-auto-hidden");
-        if(anchor&&(ribbon.parentElement!==view||anchor.nextElementSibling!==ribbon)){
-          anchor.insertAdjacentElement("afterend",ribbon);
-        }
-      }else if(!isDesktop){
-        /* On phones, place dashboard links in normal document flow above the footer. */
-        lastPlacement="dashboard-mobile-row";
-        ribbon.classList.remove("entry-side","compact","is-expanded","social-auto-hidden");
-        ribbon.classList.add("mobile-dashboard-ribbon","social-auto-visible");
-        if(ribbon.parentElement!==view)view.append(ribbon);
-      }else{
-        lastPlacement="dashboard-side";
-        ribbon.classList.remove("mobile-dashboard-ribbon","social-auto-hidden");
+      if(isDesktop){
+        lastPlacement="dashboard-desktop";ribbon.classList.remove("entry-row","mobile-dashboard-ribbon");
         ribbon.classList.add("compact","is-expanded","social-auto-visible");
         if(ribbon.parentElement!==document.body)document.body.append(ribbon);
+      }else{
+        lastPlacement="dashboard-mobile";ribbon.classList.remove("entry-row","compact","is-expanded");
+        ribbon.classList.add("mobile-dashboard-ribbon","social-auto-visible");
+        if(ribbon.parentElement!==view)view.append(ribbon);
       }
     };
-    place();
-    new MutationObserver(place).observe(view,{childList:true,subtree:false});
+    place();new MutationObserver(place).observe(view,{childList:true,subtree:false});
     window.addEventListener("resize",place,{passive:true});
   }
-
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();

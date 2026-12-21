@@ -29,31 +29,11 @@
 
  .main-view:has(.welcome-panel){display:flex!important;flex:1 1 auto;flex-direction:column;justify-content:center;align-items:stretch;min-height:0!important;overflow:hidden!important;padding:7px 0 calc(64px + env(safe-area-inset-bottom,0px))!important}
 
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){flex:none;width:100%;margin:clamp(6px,1vh,9px) auto 0;padding:5px 7px;border-radius:13px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{font-size:9px!important;margin-bottom:3px;line-height:1.1}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-links{gap:2px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link{gap:2px;padding:1px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:18px;height:18px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link .social-name{font-size:9px!important;line-height:1.1}
-
 }
 
 @media(max-height:680px) and (max-width:700px){
 
  .main-view:has(.welcome-panel){padding-top:4px!important;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){margin-top:4px;padding:4px 5px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{font-size:8px!important;margin-bottom:2px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:15px;height:15px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link .social-name{font-size:8px!important}
 
 }
 
@@ -79,17 +59,6 @@
   padding:clamp(12px,2vh,22px) 24px calc(72px + env(safe-area-inset-bottom,0px))!important;
  }
 
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){
-  width:min(calc(100% - 24px),700px);min-height:116px;box-sizing:border-box;
-  margin:clamp(12px,1.8vh,20px) auto 0;padding:13px 14px;
- }
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{font-size:12px!important;margin-bottom:9px!important}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:28px;height:28px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link .social-name{font-size:11px!important}
-
 }
 
 @media(max-width:700px){
@@ -102,37 +71,11 @@
   gap:0!important;
  }
 
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){
-  flex:none;width:calc(100% - 14px);min-height:120px;box-sizing:border-box;
-  margin:clamp(10px,1.6vh,15px) auto 0;padding:12px 8px 13px;
-  border-radius:17px;display:flex;flex-direction:column;justify-content:center;
- }
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{
-  margin:0 0 9px!important;font-size:11px!important;line-height:1.15;
- }
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-links{gap:3px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link{gap:4px;padding:2px 0}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:26px;height:26px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link .social-name{
-  font-size:10px!important;line-height:1.15;white-space:nowrap;
- }
-
 }
 
 @media(max-width:380px){
 
  .main-view:has(.welcome-panel){padding-left:12px!important;padding-right:12px!important}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){width:calc(100% - 10px);min-height:108px;padding:10px 5px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:23px;height:23px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link .social-name{font-size:8.5px!important}
 
 }
 
@@ -143,12 +86,6 @@
   padding-top:6px!important;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;
   gap:12px!important;
  }
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact){min-height:96px;margin-top:0;padding:8px 6px}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-head{margin-bottom:5px!important}
-
- .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link img{width:21px;height:21px}
 
 }
 
@@ -594,13 +531,6 @@
     gap:0!important;
   }
 
-  html.is-mobile-browser .main-view:has(.welcome-panel) .social-ribbon:not(.compact){
-    flex:0 0 auto!important;
-    min-height:0!important;
-    height:auto!important;
-    margin:10px auto 0!important;
-  }
-
 }
 
 
@@ -955,29 +885,10 @@
 }
 .dmb-install-button>span:first-child{font-size:17px!important;line-height:1!important}
 .dmb-install-button:active{transform:translateY(1px)}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact){
-  flex:none!important;
-  position:relative!important;
-  z-index:30!important;
-  width:min(calc(100% - 20px),680px)!important;
-  max-width:680px!important;
-  min-height:0!important;
-  margin:10px auto 18px!important;
-  padding:8px 9px!important;
-  overflow:visible!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{
-  display:block!important;width:clamp(22px,3vw,28px)!important;height:clamp(22px,3vw,28px)!important;
-}
-.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link[aria-disabled="true"]{
-  opacity:.82!important;
-}
 @media(max-width:700px){
   .role-theme-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:calc(100% - 24px)!important;margin:9px auto 5px!important}
   .role-theme-strip span{min-height:38px!important;font-size:11px!important}
   .dmb-install-button{min-height:36px!important;margin-top:7px!important;padding:7px 15px!important;font-size:11px!important}
-  .main-view:has(.welcome-panel) .social-ribbon:not(.compact){width:calc(100% - 18px)!important;margin:8px auto 16px!important;padding:6px 5px!important}
-  .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{width:23px!important;height:23px!important}
 }
 @media(max-width:360px){
   .role-theme-strip span{font-size:10px!important;padding:6px 3px!important}
