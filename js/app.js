@@ -454,11 +454,14 @@ function renderWelcome() {
   currentRole = "";
   const schoolName = escapeHtml(APP_CONFIG.schoolName || "");
   const schoolLocation = escapeHtml((APP_CONFIG.schoolAddress || "").replace(",", " ·"));
-  const roleCard = (role, titleTe, titleEn, image, alt, tone) => `
-    <button type="button" class="role-card role-tile role-${tone}" data-role="${role}" aria-label="${escapeHtml(t(titleTe,titleEn))}">
+  const roleCard = (role, titleTe, titleEn, conceptTe, conceptEn, image, alt, tone) => `
+    <button type="button" class="role-card role-tile role-${tone}" data-role="${role}" aria-label="${escapeHtml(t(titleTe,titleEn))} — ${escapeHtml(t(conceptTe,conceptEn))}">
       <img class="role-photo" src="./assets/branding/roles/${image}" alt="${escapeHtml(alt)}" loading="eager" decoding="async">
       <span class="role-shade" aria-hidden="true"></span>
-      <span class="role-copy"><strong class="role-title">${escapeHtml(t(titleTe,titleEn))}</strong></span>
+      <span class="role-copy">
+        <strong class="role-title">${escapeHtml(t(titleTe,titleEn))}</strong>
+        <small class="role-concept">${escapeHtml(t(conceptTe,conceptEn))}</small>
+      </span>
       <span class="role-arrow" aria-hidden="true">↗</span>
     </button>`;
   shell("", "", `
@@ -481,15 +484,14 @@ function renderWelcome() {
       <div class="welcome-school"><strong>${schoolName}</strong><span>${schoolLocation}</span></div>
       <p class="welcome-motto">${t("మన బడి · మన బాధ్యత… మన భవిష్యత్తు!","Our School · Our Responsibility… Our Future!")}</p>
       <p class="role-prompt">${t("మీ పాత్రను ఎంచుకోండి","SELECT YOUR ROLE")}</p>
-      <button type="button" class="dmb-install-button" id="dmbInstallApp"><span aria-hidden="true">↓</span><span>${t("యాప్ ఇన్‌స్టాల్ చేయండి","Install App")}</span></button>
     </section>
-    <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
     <section class="role-stack" aria-label="Select your role">
-      ${roleCard("headmaster","ప్రధానోపాధ్యాయులు","Head Master","sarvepalli-radhakrishnan.webp","Dr. Sarvepalli Radhakrishnan","green")}
-      ${roleCard("teacher","ఉపాధ్యాయులు","Teachers","savitribai-phule.webp","Savitribai Phule","gold")}
-      ${roleCard("parent","తల్లిదండ్రులు","Parent","apj-abdul-kalam-family.webp","A. P. J. Abdul Kalam family values","blue")}
-      ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
-    </section>`);
+      ${roleCard("headmaster","ప్రధానోపాధ్యాయులు","Head Master","నాయకత్వం","LEADERSHIP","sarvepalli-radhakrishnan.webp","Dr. Sarvepalli Radhakrishnan","green")}
+      ${roleCard("teacher","ఉపాధ్యాయులు","Teachers","విద్య","EDUCATION","savitribai-phule.webp","Savitribai Phule","gold")}
+      ${roleCard("parent","తల్లిదండ్రులు","Parent","స్ఫూర్తి","INSPIRATION","apj-abdul-kalam-family.webp","A. P. J. Abdul Kalam family values","blue")}
+      ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","సమాజం","COMMUNITY","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
+    </section>
+    <button type="button" class="dmb-install-button" id="dmbInstallApp"><span aria-hidden="true">↓</span><span>${t("యాప్ ఇన్‌స్టాల్ చేయండి","Install Digital Mana Badi")}</span></button>`);
   view.querySelector("[data-open-tribute]")?.addEventListener("click", () => {
     showTributeIntroduction(() => {
       document.body.classList.remove("tribute-intro-active");
