@@ -132,3 +132,29 @@
   .dmb-parent-services{grid-template-columns:1fr}
   .dmb-parent-service{min-height:74px}
 }
+
+
+/* Light, low-weight Parent Dashboard controls and navigation. */
+.dmb-parent-dashboard-head{background:linear-gradient(135deg,#f0f7f1,#e7f2ea);color:#315b43;border:1px solid #dce9de;box-shadow:none;border-radius:17px}
+.dmb-parent-dashboard-head>div>span{color:#66836f;opacity:1;letter-spacing:.1em}
+.dmb-parent-dashboard-head h1{color:#315b43}
+.dmb-parent-dashboard-head p{color:#66816d;opacity:1}
+.dmb-parent-logout{background:#fff;border:1px solid #dce8de;color:#456b50}
+.dmb-parent-welcome{background:linear-gradient(135deg,#f0f7f1,#e4f0e7);color:#315b43;border:1px solid #dce9de;box-shadow:none;border-radius:17px}
+.dmb-parent-welcome>span{color:#64846c}
+.dmb-parent-welcome h2{color:#315b43}
+.dmb-parent-welcome p{color:#6c8371}
+.dmb-parent-childbar{background:#fff;border:1px solid #e3ebe4;box-shadow:none;border-radius:15px}
+.dmb-parent-child-avatar{background:#f0f6f1;color:#64846c;border:1px solid #e4eee5}
+.dmb-parent-switch-button,.dmb-parent-back-home{min-height:38px;padding:8px 13px;border:1px solid #dce8de;border-radius:10px;background:#f7faf7;color:#476b50;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.dmb-parent-switch-button:hover,.dmb-parent-back-home:hover{background:#edf5ee;border-color:#cbdccc}
+.dmb-parent-child-actions{display:grid;gap:8px;min-width:min(210px,44%)}
+.dmb-parent-switch-control{min-width:0;width:100%}
+.dmb-parent-switch-control select{min-height:38px;background:#fff;border:1px solid #e1e9e2;font-weight:600}
+.dmb-parent-back-home{display:inline-flex;align-items:center;margin:14px 0 2px;background:#fff}
+.dmb-parent-overview{background:#f8fbf8;border-color:#e2ebe3}
+.dmb-parent-student-mark{background:#eef5ef;box-shadow:none}
+.dmb-parent-service{box-shadow:none;border-color:#e5ece6}
+.dmb-parent-service-icon{background:#f1f6f2;color:#66866e}
+.dmb-parent-service:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(40,80,50,.05)}
+@media(max-width:600px){.dmb-parent-child-actions{width:100%;min-width:0;padding-left:59px}.dmb-parent-switch-button{width:100%}.dmb-parent-back-home{width:100%;justify-content:center}}
