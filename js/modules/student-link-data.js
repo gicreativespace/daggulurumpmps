@@ -4,6 +4,7 @@ import { doc, writeBatch } from "https://www.gstatic.com/firebasejs/12.6.0/fireb
 export async function syncStudentLinkRecords(db, classRecord, previousStudents = []) {
   const current = Array.isArray(classRecord?.students) ? classRecord.students : [];
   const currentIds = new Set(current.map(s => String(s.studentId || "")).filter(Boolean));
+  const previousById = new Map((previousStudents || []).map(s => [String(s.studentId || ""), s]));
   const changes = [];
   let skipped = 0;
   for (const student of current) {
@@ -16,6 +17,12 @@ export async function syncStudentLinkRecords(db, classRecord, previousStudents =
       }
       continue;
     }
+    const previous = previousById.get(studentId);
+    const unchanged = previous && String(previous.name || "") === String(student.name || "")
+      && Number(previous.rollNumber) === Number(student.rollNumber)
+      && previous.securityCodeSalt === student.securityCodeSalt
+      && previous.securityCodeHash === student.securityCodeHash;
+    if (unchanged) continue;
     changes.push({ type: "set", path: ["studentDirectory", studentId], data: {
       studentId, studentName: String(student.name || ""), classLevel: Number(classRecord.classLevel),
       rollNumber: Number(student.rollNumber), studentPinSalt: student.securityCodeSalt,
