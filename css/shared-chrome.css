@@ -162,3 +162,25 @@ body.has-authenticated-role #app.app-shell>.main-view{padding-bottom:calc(var(--
     padding-bottom:calc(var(--dmb-footer-height,76px) + var(--ribbon-height,68px) + 32px)!important;
   }
 }
+
+/* Welcome Screen PC layout: browser document owns scrolling; shared footer stays fixed. */
+@media (min-width:761px) {
+  #app.app-shell:has(.welcome-panel) > .main-view {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    width:min(calc(100% - 40px),1040px)!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:clamp(8px,1.5vh,18px) 18px calc(var(--dmb-footer-height,76px) + 64px)!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell:has(.welcome-panel) > #view > #socialMediaRibbon.entry-row {
+    flex:0 0 auto!important;
+    margin-bottom:24px!important;
+  }
+}
