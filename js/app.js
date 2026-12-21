@@ -37,7 +37,7 @@ function activeAuthUser() { return currentRole === "parent" ? parentAuth.current
 function activeAuthUid() { return activeAuthUser()?.uid || ""; }
 function appPinStorageKey() { const uid=activeAuthUid(); return uid ? APP_PIN_KEY+":"+uid : APP_PIN_KEY; }
 function parentStudentVerifiedKey(){const uid=parentAuth.currentUser?.uid;return uid?"dmb-parent-student-verified-v1:"+uid:"";}
-function hasParentStudentVerification(){try{const key=parentStudentVerifiedKey();return !!key&&localStorage.getItem(key)==="1";}}
+function hasParentStudentVerification(){try{const key=parentStudentVerifiedKey();return !!key&&localStorage.getItem(key)==="1";}catch{return false;}}
 function markParentStudentVerified(){try{const key=parentStudentVerifiedKey();if(key)localStorage.setItem(key,"1");}catch{}}
 
 function teacherMobileForUser(user=currentUser) { const email=String(user?.email||""); return email.endsWith("@teachers.digitalmanabadi.app") ? email.split("@")[0] : ""; }
