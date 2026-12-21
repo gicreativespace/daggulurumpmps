@@ -8,6 +8,12 @@ service cloud.firestore {
         && get(adminDoc()).data.role == "HEAD_MASTER"
         && get(adminDoc()).data.status == "active";
     }
+    function studentDirectoryPath(studentId) {
+      return /databases/$(database)/documents/studentDirectory/$(studentId);
+    }
+    function parentProfilePath(uid) {
+      return /databases/$(database)/documents/familyParents/$(uid);
+    }
     function studentProofPath(studentId) {
       return /databases/$(database)/documents/studentPinProofs/$(studentId);
     }
@@ -17,9 +23,18 @@ service cloud.firestore {
     function validFamilyStudentLink(studentId) {
       let proof = get(studentProofPath(studentId));
       let attempt = get(studentAttemptPath(request.auth.uid, studentId));
+      let directory = get(studentDirectoryPath(studentId));
+      let parentProfile = get(parentProfilePath(request.auth.uid));
       return signedIn()
         && request.resource.data.parentUid == request.auth.uid
         && request.resource.data.studentId == studentId
+        && exists(studentDirectoryPath(studentId))
+        && exists(parentProfilePath(request.auth.uid))
+        && request.resource.data.classLevel == directory.data.classLevel
+        && request.resource.data.rollNumber == directory.data.rollNumber
+        && request.resource.data.studentName == directory.data.studentName
+        && request.resource.data.parentName == parentProfile.data.parentName
+        && request.resource.data.relation in ["తల్లి", "తండ్రి", "సంరక్షకులు", "ఇతరులు"]
         && exists(studentProofPath(studentId))
         && exists(studentAttemptPath(request.auth.uid, studentId))
         && attempt.data.pinHash is string
