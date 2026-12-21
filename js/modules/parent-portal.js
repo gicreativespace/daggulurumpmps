@@ -69,7 +69,7 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
         const latest=await getParentProfile();if(typeof onComplete==="function")onComplete(latest);
       }catch(error){
         const code=error?.code||"";
-        if(code==="permission-denied")message.textContent=t("PIN సరిపోలలేదు లేదా మళ్లీ ప్రయత్నించే ముందు 30 సెకన్లు వేచి ఉండాలి. వివరాలు సరిచూసుకోండి.","PIN did not match, or wait 30 seconds before retrying. Check the details.");
+        if(code==="permission-denied")message.textContent=t("PIN సరిపోలలేదు, విద్యార్థి ఇప్పటికే లింక్ అయ్యి ఉండవచ్చు లేదా 30 సెకన్లు వేచి ఉండాలి. వివరాలు సరిచూసుకోండి.","PIN did not match, the student may already be linked, or wait 30 seconds before retrying. Check the details.");
         else message.textContent=error?.message||t("లింకింగ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.","Linking failed. Please try again.");
         button.disabled=false;form.elements.securityPin.value="";
       }
