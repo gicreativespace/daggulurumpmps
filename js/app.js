@@ -656,10 +656,12 @@ async function renderHeadMasterDashboard() {
     const linkMigrationRef=doc(db,"systemMigrations","student-link-records-v1");
     const linkMigrationSnap=await getDoc(linkMigrationRef);
     if(!linkMigrationSnap.exists()){
+      let skippedStudentLinkRecords=0;
       for(const cls of classRows){
-        await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel)},[]);
+        const result=await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel)},[]);
+        skippedStudentLinkRecords+=result.skipped||0;
       }
-      await setDoc(linkMigrationRef,{completedAt:serverTimestamp(),version:1});
+      await setDoc(linkMigrationRef,{completedAt:serverTimestamp(),version:1,skippedStudentLinkRecords});
     }
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
