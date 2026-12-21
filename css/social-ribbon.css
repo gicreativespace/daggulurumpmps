@@ -103,3 +103,7 @@
 @media(prefers-reduced-motion:reduce){
   .social-ribbon,.social-ribbon-link,.social-ribbon-toggle{transition:none!important}
 }
+
+
+/* Keep the dashboard social rail visible by default; users can still collapse it. */
+.social-ribbon.compact{right:0}
