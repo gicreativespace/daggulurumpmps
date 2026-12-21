@@ -68,7 +68,7 @@
 
       ribbon.classList.remove("entry-side");
       if(isWelcome||isEntry){
-        const anchor=lock||login||(isWelcome?roles:null);
+        const anchor=lock||login||(isWelcome?(view.querySelector("#dmbInstallApp")||roles):null);
         const nextPlacement=lock?"lock":login?"login":"welcome";
         if(lastPlacement!==nextPlacement)ribbon.classList.remove("compact","is-expanded");
         lastPlacement=nextPlacement;
