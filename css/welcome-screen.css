@@ -896,3 +896,89 @@
     outline-offset:3px;
   }
 }
+
+
+/* Welcome-screen refinements: scroll-safe social links, prominent theme words and install CTA.
+   Shared Header/Footer styles are intentionally not modified. */
+.main-view:has(.welcome-panel){
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  justify-content:flex-start!important;
+  scrollbar-width:thin;
+}
+.role-theme-strip{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:min(calc(100% - 24px),760px)!important;
+  box-sizing:border-box!important;
+  margin:clamp(9px,1.5vh,16px) auto 4px!important;
+  padding:0!important;
+  order:0;
+}
+.role-theme-strip span{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  padding:7px 5px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(48,103,67,.16)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#f1f8f1,#fff)!important;
+  color:#285b3b!important;
+  font-size:clamp(10px,1.35vw,13px)!important;
+  font-weight:900!important;
+  letter-spacing:.045em!important;
+  line-height:1.15!important;
+  text-align:center!important;
+  box-shadow:0 3px 10px rgba(35,75,48,.06)!important;
+}
+.dmb-install-button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  min-height:38px!important;
+  margin:9px auto 0!important;
+  padding:8px 17px!important;
+  border:1px solid #c9dfce!important;
+  border-radius:999px!important;
+  background:#f0f7f1!important;
+  color:#245b3d!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  line-height:1.2!important;
+  cursor:pointer!important;
+  box-shadow:0 3px 12px rgba(35,75,48,.08)!important;
+}
+.dmb-install-button>span:first-child{font-size:17px!important;line-height:1!important}
+.dmb-install-button:active{transform:translateY(1px)}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact){
+  flex:none!important;
+  position:relative!important;
+  z-index:30!important;
+  width:min(calc(100% - 20px),680px)!important;
+  max-width:680px!important;
+  min-height:0!important;
+  margin:10px auto 18px!important;
+  padding:8px 9px!important;
+  overflow:visible!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{
+  display:block!important;width:clamp(22px,3vw,28px)!important;height:clamp(22px,3vw,28px)!important;
+}
+.main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link[aria-disabled="true"]{
+  opacity:.82!important;
+}
+@media(max-width:700px){
+  .role-theme-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:calc(100% - 24px)!important;margin:9px auto 5px!important}
+  .role-theme-strip span{min-height:38px!important;font-size:11px!important}
+  .dmb-install-button{min-height:36px!important;margin-top:7px!important;padding:7px 15px!important;font-size:11px!important}
+  .main-view:has(.welcome-panel) .social-ribbon:not(.compact){width:calc(100% - 18px)!important;margin:8px auto 16px!important;padding:6px 5px!important}
+  .main-view:has(.welcome-panel) .social-ribbon:not(.compact) .social-ribbon-link svg{width:23px!important;height:23px!important}
+}
+@media(max-width:360px){
+  .role-theme-strip span{font-size:10px!important;padding:6px 3px!important}
+}
