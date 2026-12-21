@@ -1925,3 +1925,68 @@
   #app.app-shell:has(.welcome-panel) .role-tile .role-copy strong,
   #app.app-shell:has(.welcome-panel) .role-tile[data-role="community"] .role-copy strong {font-size:11px!important}
 }
+
+
+/* Welcome footer: match the shared mobile footer dimensions and artwork.
+   Keep its normal-flow placement so the Main Home Screen can scroll naturally. */
+@media (max-width:700px) {
+  #app.app-shell:has(.welcome-panel) > .footer {
+    position:relative!important;
+    inset:auto!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:8px!important;
+    width:100%!important;
+    height:calc(68px + env(safe-area-inset-bottom,0px))!important;
+    min-height:calc(68px + env(safe-area-inset-bottom,0px))!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px))!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    border:0!important;
+    border-top:1px solid rgba(40,91,59,.14)!important;
+    border-radius:0!important;
+    background:#fff!important;
+    box-shadow:0 -4px 18px rgba(35,75,48,.08)!important;
+    color:#244c35!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer .daily-footer-sketch {
+    display:block!important;
+    flex:0 0 48px!important;
+    width:48px!important;
+    height:38px!important;
+    max-width:none!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer .daily-footer-copy {
+    display:flex!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    max-width:calc(100% - 54px)!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:2px!important;
+    text-align:center!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer #footerMessage {
+    display:block!important;
+    margin:0!important;
+    color:#244c35!important;
+    font-size:14px!important;
+    font-weight:800!important;
+    line-height:1.25!important;
+    overflow-wrap:anywhere!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .footer #footerSignature {
+    display:block!important;
+    margin:0!important;
+    color:#476b50!important;
+    font-size:10.5px!important;
+    font-weight:750!important;
+    line-height:1.15!important;
+    letter-spacing:.035em!important;
+  }
+}
