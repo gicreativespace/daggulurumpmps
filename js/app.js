@@ -302,8 +302,8 @@ async function openAuthenticatedRoleDashboard() {
   return renderWelcome();
 }
 function makeParentLoginId(mobile){
-  const normalized=String(mobile||"").replace(/\\D/g,"");
-  if(!/^[6-9]\\d{9}$/.test(normalized))throw new Error(t("సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.","Enter a valid 10-digit mobile number."));
+  const normalized=String(mobile||"").replace(/\D/g,"");
+  if(!/^[6-9]\d{9}$/.test(normalized))throw new Error(t("సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.","Enter a valid 10-digit mobile number."));
   return normalized+"@mpmpsdagguluru.app";
 }
 async function finishParentAccountAccess(){
@@ -329,7 +329,7 @@ function renderParentAccountAccess(){
   const form=view.querySelector("#parentAccountForm");
   const mobileInput=form.elements.mobile,preview=view.querySelector("#parentLoginIdPreview"),submit=view.querySelector("#parentAccountSubmit"),modeButton=view.querySelector("#parentAccountMode");
   mobileInput.addEventListener("input",()=>{
-    const digits=mobileInput.value.replace(/\\D/g,"").slice(0,10);
+    const digits=mobileInput.value.replace(/\D/g,"").slice(0,10);
     if(mobileInput.value!==digits)mobileInput.value=digits;
     preview.textContent=digits.length===10?makeParentLoginId(digits):t("10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి","Enter all 10 digits to preview your Login ID");
   });
