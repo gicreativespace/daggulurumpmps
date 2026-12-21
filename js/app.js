@@ -888,7 +888,7 @@ function renderEditStudent(cls,student){
       const latest=snap.data(),list=latest.students||[],index=list.findIndex(s=>String(s.studentId||s.rollNumber)===identity);
       if(index<0)throw new Error("Student record changed. Refresh and try again.");
       let updated={...list[index],name,gender,dob};
-      if(list[index].dob!==dob){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
+      if(list[index].dob!==dob||!list[index].securityCodeHash||!list[index].securityCodeSalt){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
       const next=list.map((s,i)=>i===index?updated:s);
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
        await syncStudentLinkRecords(db,{...latest,students:next},list);
