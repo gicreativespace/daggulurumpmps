@@ -235,3 +235,19 @@
   .dmb-parent-services{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dmb-parent-service{min-height:67px;padding:8px 7px;gap:7px}
 }
+
+
+/* Fine, compact Parent controls — scoped to Parent Dashboard only. */
+.dmb-parent-child-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.dmb-parent-switch-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:6px 10px;border:1px solid #dce8de;border-radius:9px;background:#fff;color:#52745a;font-size:10px;font-weight:750;line-height:1.2}
+.dmb-parent-switch-button:hover{background:#f2f7f3;border-color:#cbdccc}
+.dmb-parent-photo-trigger{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:2px solid #fff;border-radius:50%;background:#527c5d;color:#fff;font-size:13px;box-shadow:0 2px 7px rgba(20,55,35,.16);cursor:pointer}
+.dmb-parent-student-photo{position:relative}
+.dmb-parent-photo-trigger:focus-visible,.dmb-parent-switch-button:focus-visible,.dmb-parent-logout:focus-visible{outline:2px solid #668f70;outline-offset:2px}
+.dmb-parent-logout{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:40px;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:800}
+.dmb-parent-empty{padding:18px 14px;border-style:solid;border-color:#e7eee8;background:#fbfdfb;font-size:12px}
+@media(max-width:600px){
+  .dmb-parent-child-actions{width:auto;min-width:0;padding-left:0;gap:6px}
+  .dmb-parent-switch-button{width:auto;min-height:32px;padding:6px 9px;font-size:10px}
+  .dmb-parent-logout{min-width:74px;min-height:40px}
+}
