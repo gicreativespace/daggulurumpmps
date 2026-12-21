@@ -1,12 +1,14 @@
 @media (min-width:761px) and (min-height:680px) {
-  #app.app-shell:has(.welcome-panel),#app.app-shell:has(.role-login-layout),#app.app-shell:has(.dmb-app-lock) {
+  /* Compact viewport-fit behavior is retained for Login and App Lock only.
+     Welcome Screen uses the shared document-scroll + fixed-footer layout below. */
+  #app.app-shell:has(.role-login-layout),#app.app-shell:has(.dmb-app-lock) {
     height:100vh;
     height:100dvh;
     min-height:0;
     overflow:hidden;
   }
 
-  #app:has(.welcome-panel) > .main-view,#app:has(.role-login-layout) > .main-view,#app:has(.dmb-app-lock) > .main-view {
+  #app:has(.role-login-layout) > .main-view,#app:has(.dmb-app-lock) > .main-view {
     flex:1 1 0;
     min-height:0;
     overflow:hidden;
@@ -18,7 +20,7 @@
     padding:clamp(6px,1.2vh,12px) 18px!important;
   }
 
-  #app:has(.welcome-panel) > .footer,#app:has(.role-login-layout) > .footer,#app:has(.dmb-app-lock) > .footer {
+  #app:has(.role-login-layout) > .footer,#app:has(.dmb-app-lock) > .footer {
     position:static!important;
     inset:auto!important;
     transform:none!important;
@@ -967,25 +969,20 @@
 
 /* PC Welcome screen — complete viewport fit; mobile and all other screens stay unchanged. */
 @media (min-width:761px) {
-  #app.app-shell:has(.welcome-panel) {
-    height:100vh!important;
-    height:100dvh!important;
-    min-height:0!important;
-    max-height:100dvh!important;
-    overflow:hidden!important;
-  }
+  /* The global PC frame owns scrolling and the fixed footer.
+     Keep the welcome content in normal document flow so it cannot clip the footer. */
 
   #app.app-shell:has(.welcome-panel) > .main-view {
     display:flex!important;
-    flex:1 1 0!important;
+    flex:0 0 auto!important;
     flex-direction:column!important;
-    justify-content:space-between!important;
+    justify-content:flex-start!important;
     align-items:stretch!important;
     width:min(calc(100% - 40px),1040px)!important;
     max-width:1040px!important;
     min-height:0!important;
     height:auto!important;
-    overflow:hidden!important;
+    overflow:visible!important;
     gap:clamp(5px,1vh,10px)!important;
     padding:clamp(5px,.9vh,10px) 8px!important;
     box-sizing:border-box!important;
@@ -1108,26 +1105,6 @@
     display:none!important;
   }
 
-  #app.app-shell:has(.welcome-panel) > .footer {
-    position:relative!important;
-    inset:auto!important;
-    transform:none!important;
-    flex:0 0 58px!important;
-    width:min(760px,calc(100% - 40px))!important;
-    max-width:760px!important;
-    height:58px!important;
-    min-height:58px!important;
-    margin:0 auto!important;
-    padding:3px 12px!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    gap:12px!important;
-    overflow:hidden!important;
-    border:0!important;
-    background:transparent!important;
-    box-shadow:none!important;
-  }
 }
 
 /* New tribute context is desktop-only so the existing mobile welcome layout is preserved. */
