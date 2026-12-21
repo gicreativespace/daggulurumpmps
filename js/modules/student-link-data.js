@@ -5,10 +5,16 @@ export async function syncStudentLinkRecords(db, classRecord, previousStudents =
   const current = Array.isArray(classRecord?.students) ? classRecord.students : [];
   const currentIds = new Set(current.map(s => String(s.studentId || "")).filter(Boolean));
   const changes = [];
+  let skipped = 0;
   for (const student of current) {
     const studentId = String(student.studentId || "");
     if (!/^\d{8}$/.test(studentId) || !student.securityCodeSalt || !student.securityCodeHash) {
-      throw new Error("Student link records need a valid Student ID and existing Security PIN hash.");
+      skipped++;
+      if (/^\d{8}$/.test(studentId)) {
+        changes.push({ type: "delete", path: ["studentDirectory", studentId] });
+        changes.push({ type: "delete", path: ["studentPinProofs", studentId] });
+      }
+      continue;
     }
     changes.push({ type: "set", path: ["studentDirectory", studentId], data: {
       studentId, studentName: String(student.name || ""), classLevel: Number(classRecord.classLevel),
@@ -35,4 +41,5 @@ export async function syncStudentLinkRecords(db, classRecord, previousStudents =
     }
     await batch.commit();
   }
+  return { skipped };
 }
