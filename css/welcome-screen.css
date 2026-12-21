@@ -828,13 +828,10 @@
 }
 
 
-/* Welcome-screen refinements: scroll-safe social links, prominent theme words and install CTA.
-   Shared Header/Footer styles are intentionally not modified. */
+/* Welcome-screen refinements: social links, prominent theme words and install CTA.
+   Scrolling is owned by the shared page layout, never by this inner panel. */
 .main-view:has(.welcome-panel){
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
   justify-content:flex-start!important;
-  scrollbar-width:thin;
 }
 .role-theme-strip{
   display:grid!important;
