@@ -168,7 +168,8 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
       if(!canvas||!editorImage)return;
       const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
       ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2+offsetX,h/2+offsetY);ctx.rotate(editorRotation*Math.PI/180);
-      const rotated=editorRotation%180!==0,displayWidth=rotated?editorImage.naturalHeight:editorImage.naturalWidth,displayHeight=rotated?editorImage.naturalWidth:editorImage.naturalHeight;\n      const scale=Math.max(w/displayWidth,h/displayHeight)*editorZoom;
+      const rotated=editorRotation%180!==0,displayWidth=rotated?editorImage.naturalHeight:editorImage.naturalWidth,displayHeight=rotated?editorImage.naturalWidth:editorImage.naturalHeight;
+      const scale=Math.max(w/displayWidth,h/displayHeight)*editorZoom;
       ctx.drawImage(editorImage,-editorImage.naturalWidth*scale/2,-editorImage.naturalHeight*scale/2,editorImage.naturalWidth*scale,editorImage.naturalHeight*scale);
       ctx.restore();
     };
