@@ -80,3 +80,19 @@
 .dmb-parent-refresh{border:0;border-radius:999px;padding:10px 16px;background:var(--green);color:white;font-weight:850;cursor:pointer}
 .dmb-parent-refresh:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.dmb-parent-status-grid{grid-template-columns:1fr 1fr}.dmb-parent-status-detail{padding:11px}.dmb-parent-status-detail strong{font-size:13px}.dmb-parent-status-actions{flex-direction:column-reverse}.dmb-parent-status-actions button{width:100%;min-height:44px}}
+
+/* Student-wise parent dashboard — scoped additions */
+.dmb-parent-selected-child{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 16px;padding:17px 19px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(135deg,var(--surface),var(--surface2))}
+.dmb-parent-selected-child small{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.08em}
+.dmb-parent-selected-child h2{margin:4px 0;color:var(--deep);font-size:clamp(20px,3vw,26px)}
+.dmb-parent-selected-child p,.dmb-parent-selected-child span{display:block;margin:3px 0;color:var(--muted);font-size:12px}
+.dmb-parent-selected-child button{flex:0 0 auto}
+.dmb-parent-student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dmb-parent-student-tile{display:grid;justify-items:start;gap:8px;min-height:150px;padding:17px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(20,55,35,.045)}
+.dmb-parent-student-tile:focus-visible,.dmb-parent-student-tile:hover{outline:2px solid color-mix(in srgb,var(--green) 45%,transparent);outline-offset:2px}
+.dmb-parent-student-tile-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:var(--surface2);color:var(--green);font-size:21px;font-weight:900}
+.dmb-parent-student-tile strong{color:var(--deep);font-size:17px}
+.dmb-parent-student-tile small{color:var(--muted);font-size:12px;line-height:1.45}
+.dmb-parent-student-tile em{align-self:end;color:var(--green);font-size:12px;font-style:normal;font-weight:850}
+.dmb-parent-form .dmb-parent-empty{font-size:12px;text-align:left;padding:13px}
+@media(max-width:520px){.dmb-parent-selected-child{align-items:flex-start;flex-direction:column}.dmb-parent-selected-child button{width:100%}.dmb-parent-student-grid{grid-template-columns:1fr 1fr;gap:9px}.dmb-parent-student-tile{min-height:145px;padding:12px}.dmb-parent-student-tile strong{font-size:15px}.dmb-parent-student-tile small{font-size:11px}}
