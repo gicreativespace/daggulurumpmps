@@ -1985,12 +1985,6 @@
     max-height:100dvh!important;
     overflow:hidden!important;
   }
-  #app.app-shell:has(.welcome-panel) > .topbar {
-    flex:0 0 64px!important;
-    height:64px!important;
-    min-height:64px!important;
-    max-height:64px!important;
-  }
   #app.app-shell:has(.welcome-panel) > .main-view {
     display:flex!important;
     flex:1 1 0%!important;
@@ -2120,19 +2114,6 @@
     font-size:7.5px!important;
     line-height:1.05!important;
     white-space:nowrap!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer {
-    position:relative!important;
-    inset:auto!important;
-    transform:none!important;
-    flex:0 0 54px!important;
-    width:100%!important;
-    height:54px!important;
-    min-height:54px!important;
-    max-height:54px!important;
-    margin:0!important;
-    padding:2px 10px!important;
-    overflow:hidden!important;
   }
 }
 
