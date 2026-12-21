@@ -234,18 +234,6 @@
     transform:scale(1.025)!important;
   }
 
-  #app:has(.welcome-panel) > .footer {
-    position:static!important;
-    flex:0 0 auto!important;
-    width:100%!important;
-    max-width:760px!important;
-    min-height:70px!important;
-    height:auto!important;
-    margin:0 auto!important;
-    padding:6px 14px!important;
-    visibility:visible!important;
-    display:flex!important;
-  }
 }
 
 
@@ -923,49 +911,8 @@
 }
 
 
-/* Welcome PC — keep the footer signature inside the visible app viewport. */
-@media (min-width:761px) and (min-height:680px){
-  html:has(#app .welcome-panel),body:has(#app .welcome-panel){
-    height:100%!important;min-height:0!important;overflow:hidden!important;
-  }
-  #app.app-shell:has(.welcome-panel){
-    display:flex!important;flex-direction:column!important;
-    width:100%!important;height:100vh!important;height:100dvh!important;
-    min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.main-view{
-    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-    justify-content:center!important;align-items:stretch!important;
-    min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
-    padding:clamp(5px,1vh,10px) 18px!important;box-sizing:border-box!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.footer{
-    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
-    display:flex!important;flex:0 0 58px!important;align-self:center!important;
-    width:min(760px,calc(100% - 36px))!important;max-width:760px!important;
-    height:58px!important;min-height:58px!important;margin:0 auto!important;
-    padding:3px 12px!important;transform:none!important;
-    justify-content:center!important;align-items:center!important;gap:12px!important;
-    overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.footer .daily-footer-sketch{
-    display:block!important;flex:0 0 58px!important;width:58px!important;height:44px!important;
-    max-height:44px!important;overflow:visible!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.footer .daily-footer-copy{
-    display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
-    justify-content:center!important;align-items:flex-start!important;gap:2px!important;min-width:0!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.footer #footerMessage{
-    display:block!important;font-size:12px!important;line-height:1.2!important;
-    white-space:normal!important;
-  }
-  #app.app-shell:has(.welcome-panel)>.footer #footerSignature{
-    display:block!important;font-size:9px!important;line-height:1.15!important;
-    white-space:normal!important;
-  }
-}
-
+/* Removed duplicate PC Welcome footer positioning.
+   shared-chrome.css is the single source for fixed PC Header/Footer. */
 
 /* PC Welcome screen — complete viewport fit; mobile and all other screens stay unchanged. */
 @media (min-width:761px) {
