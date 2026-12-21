@@ -787,19 +787,36 @@ function renderStudentImport(classLevel=null,returnTo=renderHeadMasterDashboard)
   return mountStudentImport({view,db,currentUser,classLevel,onBack:returnTo});
 }
 
-function renderClassDetails(cls){
+async function renderClassDetails(cls){
   activeScreenRenderer=()=>renderClassDetails(cls);
   rememberPage("headmaster-dashboard");
   const students=cls.students||[];
+  const linkedById=new Map();
+  let parentLinkStatusError=false;
+  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\\d{8}$/.test(id));
+  try{
+    for(let offset=0;offset<studentIds.length;offset+=30){
+      const group=studentIds.slice(offset,offset+30);
+      const links=await getDocs(query(collection(db,"familyStudentLinks"),where("studentId","in",group)));
+      links.docs.forEach(item=>linkedById.set(item.id,item.data()));
+    }
+  }catch(error){
+    parentLinkStatusError=true;
+    console.error("Parent link status could not be loaded:",error);
+  }
   const rows=students.map((st,i)=>{
     const pin=(()=>{try{return makeMasterPin(st.dob);}catch{return "";}})();
     const key=escapeHtml(st.studentId||String(st.rollNumber||i+1));
-    const parentLinked=!!st.parentUid;
-    const linkedDate=st.parentLinkedAt?(()=>{const date=new Date(st.parentLinkedAt);return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);})():"";
-    const parentStatus=parentLinked?"Parent Linked":"Not Linked";
-    const parentDetails=parentLinked
-      ? '<div class="dmb-parent-link-detail-grid"><div><small>Parent Name</small><strong>'+escapeHtml(st.parentName||"Not available")+'</strong></div><div><small>Relation</small><strong>'+escapeHtml(st.parentRelation||"Not available")+'</strong></div><div><small>Account Status</small><strong>Linked</strong></div><div><small>Linked Date</small><strong>'+escapeHtml(linkedDate||"Not recorded")+'</strong></div></div>'
-      : '<p class="dmb-parent-link-empty">No Parent account has been linked to this student yet.</p>';
+    const linkData=linkedById.get(String(st.studentId||""))||null;
+    const parentLinked=!!linkData||!!st.parentUid;
+    const rawLinkedAt=linkData?.linkedAt?.toDate?.()||st.parentLinkedAt||null;
+    const linkedDate=rawLinkedAt?(()=>{const date=rawLinkedAt instanceof Date?rawLinkedAt:new Date(rawLinkedAt);return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);})():"";
+    const parentStatus=parentLinkStatusError&&!linkData&&!st.parentUid?"Status unavailable":parentLinked?"Parent Linked":"Not Linked";
+    const parentDetails=parentLinkStatusError&&!linkData&&!st.parentUid
+      ? '<p class="dmb-parent-link-empty">Could not load linking status. Check the published Firestore Rules and refresh.</p>'
+      : parentLinked
+        ? '<div class="dmb-parent-link-detail-grid"><div><small>Parent Name</small><strong>'+escapeHtml(linkData?.parentName||st.parentName||"Not available")+'</strong></div><div><small>Relation</small><strong>'+escapeHtml(linkData?.relation||st.parentRelation||"Not available")+'</strong></div><div><small>Account Status</small><strong>Linked</strong></div><div><small>Linked Date</small><strong>'+escapeHtml(linkedDate||"Not recorded")+'</strong></div></div>'
+        : '<p class="dmb-parent-link-empty">No Parent account has been linked to this student yet.</p>';
     return '<article class="dmb-student-profile dmb-student-profile-pin"><span class="dmb-student-roll">'+String(st.rollNumber||i+1).padStart(2,"0")+'</span><div class="dmb-student-main"><strong>'+escapeHtml(st.name||"Student")+'</strong><small>'+escapeHtml(st.studentId||"")+' · '+escapeHtml(st.gender||"")+'</small></div><div class="dmb-headmaster-pin"><label>Student Security PIN</label><div class="student-pin-control"><input type="password" value="'+escapeHtml(pin)+'" readonly autocomplete="off" aria-label="Student security PIN"><button type="button" class="student-pin-eye" data-student-detail-pin aria-label="Show student PIN" title="Show PIN" '+(!pin?'disabled':'')+'>◉</button></div></div><div class="dmb-student-actions"><button type="button" class="dmb-student-more" data-student-menu-toggle aria-label="Student actions" aria-expanded="false" title="Student actions">⋯</button><div class="dmb-student-action-menu" data-student-action-menu hidden><button type="button" data-edit-student="'+key+'">Edit student</button><button type="button" class="delete-action" data-delete-student="'+key+'">Delete student</button></div></div><div class="dmb-parent-link-wrap"><button type="button" class="dmb-parent-link-toggle '+(parentLinked?"is-linked":"is-unlinked")+'" data-parent-link-toggle aria-expanded="false"><span class="dmb-parent-link-status-dot"></span><span class="dmb-parent-link-status-label">'+parentStatus+'</span><span class="dmb-parent-link-toggle-hint">View details</span><span class="dmb-parent-link-chevron" data-parent-chevron>⌄</span></button><div class="dmb-parent-link-details" data-parent-link-details hidden>'+parentDetails+'</div></div></article>';
   }).join("");
   shell("", "", '<button class="back" id="back">← Back to Classes</button><section class="form-card class-create-form dmb-class-details"><span class="teacher-create-kicker">CLASS REGISTER</span><h2>'+escapeHtml(cls.className||"Class")+'</h2><p class="subtext">'+students.length+' students · Academic year '+escapeHtml(cls.academicYearStart||"")+'</p><div class="dmb-class-student-toolbar"><button class="primary" id="addStudent">＋ Add Student</button></div><div class="dmb-student-register-list">'+(rows||'<p class="notice">No students added yet.</p>')+'</div><p class="dmb-pin-security-note">Student PIN is generated from date of birth. Keep student information private.</p></section>');
