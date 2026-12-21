@@ -24,6 +24,19 @@
   margin:0 0 12px;
   background:var(--bg);
 }
+@media(min-width:701px){
+  /* Pin the existing desktop footer without changing its tree/message row layout. */
+  #app:not(:has(.welcome-panel))>.footer{
+    position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;
+    transform:translateX(-50%)!important;z-index:125!important;
+  }
+  #app:not(:has(.welcome-panel))>.main-view{
+    padding-bottom:calc(var(--gcs-footer-height,92px) + 24px)!important;
+  }
+  body.has-authenticated-role #app:not(:has(.welcome-panel))>.main-view{
+    padding-bottom:calc(var(--gcs-footer-height,92px) + var(--ribbon-height,68px) + 24px)!important;
+  }
+}
 @media(max-width:700px){
   :root{--dmb-global-header-height:72px}
   #app>.topbar{
