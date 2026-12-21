@@ -2359,3 +2359,11 @@ body.has-authenticated-role #app > .main-view{
 @media(max-width:700px){
 }
 
+
+
+/* PC scrollbar: keep vertical page scrolling on the viewport edge, not inside the centered content column. */
+@media (min-width:761px){
+  html,body{overflow-y:auto!important;}
+  #app.app-shell:not(:has(.welcome-panel)){overflow-y:visible!important;}
+  #app.app-shell:not(:has(.welcome-panel))>.main-view{overflow-y:visible!important;}
+}
