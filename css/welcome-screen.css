@@ -3,7 +3,7 @@
 
 .main-view:has(.welcome-panel){
   display:flex;flex-direction:column;justify-content:center;align-items:stretch;
-  min-height:0;overflow:hidden;
+  min-height:0;overflow:visible;
   padding:clamp(8px,1.8dvh,20px) 0 calc(66px + env(safe-area-inset-bottom,0px));
 }
 
@@ -55,7 +55,7 @@
 
  .main-view:has(.welcome-panel){
   display:flex!important;flex-direction:column;justify-content:space-between!important;
-  min-height:0;box-sizing:border-box;overflow:hidden;
+  min-height:0;box-sizing:border-box;overflow:visible;
   padding:clamp(12px,2vh,22px) 24px calc(72px + env(safe-area-inset-bottom,0px))!important;
  }
 
