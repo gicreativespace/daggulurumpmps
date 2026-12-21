@@ -1057,9 +1057,7 @@ function routeAfterAuthReady(){
   const savedPage=readPage();
   if(savedPage?.page==="parent-dashboard" && parentAuth.currentUser){
     currentRole="parent";
-    if(!hasParentStudentVerification()){
-      getParentProfile().then(profile=>profile.registered?renderParentStudentPinVerification(profile):renderWelcome()).catch(()=>renderWelcome());
-    }else if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
+    if(hasPinSession()){appPinUnlocked=true;restoreLastPage().catch(()=>renderWelcome());}
     else if(hasAppPin())renderAppPinUnlock();
     else renderAppPinSetup();
     return;
