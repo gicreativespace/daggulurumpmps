@@ -80,3 +80,53 @@
 .dmb-parent-refresh{border:0;border-radius:999px;padding:10px 16px;background:var(--green);color:white;font-weight:850;cursor:pointer}
 .dmb-parent-refresh:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.dmb-parent-status-grid{grid-template-columns:1fr 1fr}.dmb-parent-status-detail{padding:11px}.dmb-parent-status-detail strong{font-size:13px}.dmb-parent-status-actions{flex-direction:column-reverse}.dmb-parent-status-actions button{width:100%;min-height:44px}}
+
+
+/* Parent Dashboard refresh — scoped only to the Parent portal. */
+.dmb-parent-dashboard{max-width:1080px}
+.dmb-parent-dashboard-head{box-shadow:0 12px 28px rgba(18,75,44,.14)}
+.dmb-parent-childbar{display:flex;align-items:center;gap:13px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--border);border-radius:17px;background:var(--surface);box-shadow:0 6px 20px rgba(20,55,35,.045)}
+.dmb-parent-child-avatar{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);font-size:22px}
+.dmb-parent-child-info{display:grid;gap:3px;min-width:0;flex:1}
+.dmb-parent-child-info small,.dmb-parent-overview-heading small,.dmb-parent-selected-child small{color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.12em}
+.dmb-parent-child-info strong{overflow:hidden;color:var(--deep);font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+.dmb-parent-child-info>span{color:var(--muted);font-size:12px}
+.dmb-parent-switch-control{display:grid;gap:4px;min-width:min(190px,42%)}
+.dmb-parent-switch-control>span{color:var(--muted);font-size:10px;font-weight:800}
+.dmb-parent-switch-control select{width:100%;min-height:40px;padding:8px 30px 8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;font-weight:800}
+.dmb-parent-welcome{padding:20px 2px 16px}
+.dmb-parent-welcome>span{font-size:10px;letter-spacing:.14em}
+.dmb-parent-overview{overflow:hidden;padding:clamp(18px,3vw,25px);border:1px solid color-mix(in srgb,var(--green) 22%,var(--border));border-radius:19px;background:linear-gradient(135deg,color-mix(in srgb,var(--green) 9%,var(--surface)),var(--surface))}
+.dmb-parent-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dmb-parent-overview-heading h2{margin:5px 0 3px;color:var(--deep);font-size:clamp(22px,3.5vw,29px)}
+.dmb-parent-overview-heading p{margin:0;color:var(--muted);font-size:13px}
+.dmb-parent-student-mark{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:16px;background:var(--surface);color:var(--green);font-size:25px;box-shadow:0 5px 15px rgba(20,55,35,.07)}
+.dmb-parent-idline{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:13px;border-top:1px solid var(--border);font-size:12px}
+.dmb-parent-idline span{color:var(--muted)}
+.dmb-parent-idline strong{color:var(--deep);font-variant-numeric:tabular-nums}
+.dmb-parent-services-heading{display:flex;align-items:end;justify-content:space-between;margin:23px 0 12px}
+.dmb-parent-services-heading h2{margin:0;color:var(--deep);font-size:19px}
+.dmb-parent-services-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.dmb-parent-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dmb-parent-service{display:flex;align-items:center;gap:12px;min-width:0;min-height:82px;padding:14px;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.dmb-parent-service:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--green) 45%,var(--border));box-shadow:0 8px 20px rgba(20,55,35,.07)}
+.dmb-parent-service-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--green) 11%,var(--surface));color:var(--green);font-size:22px;font-weight:900}
+.dmb-parent-service>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.dmb-parent-service strong{color:var(--deep);font-size:14px}
+.dmb-parent-service small{color:var(--muted);font-size:11px;line-height:1.35}
+.dmb-parent-service>b{color:var(--muted);font-size:22px;font-weight:500}
+.dmb-parent-add-link{display:block;margin:16px auto 0;padding:9px 14px;border:0;border-radius:999px;background:transparent;color:var(--green);font-size:13px;font-weight:850;cursor:pointer}
+.dmb-parent-empty-state{display:grid;justify-items:center;gap:10px;margin-top:20px;padding:clamp(24px,5vw,42px);border:1px dashed var(--border);border-radius:18px;background:var(--surface);text-align:center}
+.dmb-parent-empty-state>span{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:color-mix(in srgb,var(--green) 11%,var(--surface));color:var(--green);font-size:25px}
+.dmb-parent-empty-state h2{margin:0;color:var(--deep);font-size:21px}
+.dmb-parent-empty-state p{max-width:440px;margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.6}
+.dmb-parent-selected-child{display:grid;gap:4px;padding:13px;border-radius:12px;background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+.dmb-parent-selected-child strong{color:var(--deep);font-size:16px}
+.dmb-parent-selected-child span{color:var(--muted);font-size:12px}
+@media(max-width:600px){
+  .dmb-parent-childbar{align-items:flex-start;flex-wrap:wrap;padding:12px}
+  .dmb-parent-child-info{padding-top:2px}
+  .dmb-parent-switch-control{width:100%;min-width:0;padding-left:59px}
+  .dmb-parent-services{grid-template-columns:1fr}
+  .dmb-parent-service{min-height:74px}
+}

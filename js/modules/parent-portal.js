@@ -79,25 +79,60 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
   render();
 }
 export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
-  let page="home",child=profile.linkedChildren?.[0]||null;
+  const children=Array.isArray(profile.linkedChildren)?profile.linkedChildren:[];
+  const parentUid=String(profile.parentUid||parentAuth.currentUser?.uid||"");
+  const activeKey="dmb-parent-active-child-v1:"+parentUid;
+  const childKey=c=>String(c?.studentId||c?.id||"");
+  let savedChild="";
+  try{savedChild=localStorage.getItem(activeKey)||"";}catch{}
+  let child=children.find(c=>childKey(c)===savedChild)||children[0]||null;
+  let page="home";
+  const nav=[
+    ["home",t("హోమ్","Home"),"⌂"],
+    ["attendance",t("హాజరు","Attendance"),"✓"],
+    ["diary",t("ఈ-డైరీ","E-Diary"),"▤"],
+    ["notices",t("నోటీసు బోర్డు","Notice Board"),"▣"],
+    ["leave",t("సెలవు దరఖాస్తు","Apply Leave"),"✎"]
+  ];
+  const persistChild=()=>{
+    try{if(child)localStorage.setItem(activeKey,childKey(child));else localStorage.removeItem(activeKey);}catch{}
+  };
+  const childLabel=c=>c?esc(c.studentName||t("విద్యార్థి","Student")):"";
+  const childMeta=c=>c?[t("తరగతి","Class")+" "+esc(c.classLevel??"—")+" · "+t("రోల్ నంబర్","Roll No.")+" "+esc(c.rollNumber??"—")]: "";
+  const contextBar=()=>{
+    if(!child)return "";
+    return '<div class="dmb-parent-childbar"><div class="dmb-parent-child-avatar" aria-hidden="true">✦</div><div class="dmb-parent-child-info"><small>'+t("ప్రస్తుతం ఎంచుకున్న విద్యార్థి","CURRENTLY VIEWING")+'</small><strong>'+childLabel(child)+'</strong><span>'+childMeta(child)+'</span></div>'+(children.length>1?'<label class="dmb-parent-switch-control"><span>'+t("పిల్లలను మార్చండి","Switch child")+'</span><select id="parentChildSwitch" aria-label="'+t("పిల్లలను మార్చండి","Switch child")+'">'+children.map(c=>'<option value="'+esc(childKey(c))+'" '+(childKey(c)===childKey(child)?"selected":"")+'>'+esc(c.studentName||c.studentId)+'</option>').join("")+'</select></label>':'')+'</div>';
+  };
+  const serviceCard=(id,icon,title,description)=>'<button type="button" class="dmb-parent-service" data-page="'+id+'"><span class="dmb-parent-service-icon">'+icon+'</span><span><strong>'+title+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>';
   const render=()=>{
-    const name=esc(profile.parentName||t("తల్లిదండ్రులు","Parent")),children=profile.linkedChildren||[],selected=child||children[0];
-    const nav=[["home",t("హోమ్","Home"),"⌂"],["attendance",t("హాజరు","Attendance"),"✓"],["diary",t("ఈ-డైరీ","E-Diary"),"▤"],["notices",t("నోటీసు బోర్డు","Notice Board"),"▣"],["leave",t("సెలవు దరఖాస్తు","Apply Leave"),"✎"]];
+    const name=esc(profile.parentName||t("తల్లిదండ్రులు","Parent"));
+    const selected=child;
+    const safeSelectedName=esc(selected?.studentName||t("విద్యార్థి","Student"));
     let content="";
-    if(page==="home")content='<div class="dmb-parent-welcome"><span>'+t("స్వాగతం","Welcome")+'</span><h2>'+name+'</h2><p>'+t("మీ పిల్లల పాఠశాల ప్రయాణంలో భాగస్వామి అవ్వండి.","Be a part of your child’s learning journey.")+'</p></div>'+(children.length?'<div class="dmb-parent-child-grid">'+children.map((c,i)=>'<button class="dmb-parent-child '+(selected===c?"selected":"")+'" data-child="'+i+'"><span class="dmb-parent-child-icon">✦</span><small>'+t("తరగతి","Class")+' '+esc(c.classLevel)+'</small><strong>'+esc(c.studentName)+'</strong><span>'+t("Student ID","Student ID")+' '+esc(c.studentId)+'</span><em>'+t("డాష్‌బోర్డ్ తెరవండి","Open dashboard")+' ↗</em></button>').join("")+'</div>':'<div class="dmb-parent-empty">'+t("ఇంకా పిల్లలను లింక్ చేయలేదు.","No students linked yet.")+'</div>')+'<button class="primary" id="addChild">'+t("+ మరో పిల్లలను జోడించండి","+ Add another child")+'</button>';
-    else if(page==="attendance")content=section(t("హాజరు వివరాలు","Attendance"),t("విద్యార్థి హాజరు సమాచారం","Student attendance information"),'<div class="dmb-parent-empty">'+t("హాజరు నమోదు అందుబాటులోకి వచ్చిన తర్వాత ఇక్కడ చూపబడుతుంది.","Attendance will appear here when the school enables attendance records.")+'</div>');
-    else if(page==="diary")content=section(t("ఈ-డైరీ","E-Diary"),t("తరగతి పాఠాలు మరియు హోంవర్క్","Class lessons and homework"),'<div class="dmb-parent-empty">'+t("ఉపాధ్యాయులు నమోదు చేసిన డైరీ ఇక్కడ కనిపిస్తుంది.","Teacher-posted diary entries will appear here.")+'</div>');
-    else if(page==="notices")content=section(t("నోటీసు బోర్డు","Notice Board"),t("పాఠశాల ప్రకటనలు","School announcements"),'<div class="dmb-parent-empty">'+t("పాఠశాల నోటీసులు ఇక్కడ కనిపిస్తాయి.","School notices will appear here.")+'</div>');
-    else content=section(t("సెలవు దరఖాస్తు","Apply Leave"),t("పిల్లల తరఫున సెలవు అభ్యర్థన","Request leave for your child"),'<form class="dmb-parent-form" id="parentLeave"><label>'+t("పిల్లల పేరు","Child")+'<select name="child">'+children.map(c=>'<option value="'+esc(c.studentId)+'">'+esc(c.studentName)+'</option>').join("")+'</select></label><label>'+t("ప్రారంభ తేదీ","From date")+'<input name="from" type="date" required></label><label>'+t("ముగింపు తేదీ","To date")+'<input name="to" type="date" required></label><label>'+t("కారణం","Reason")+'<textarea name="reason" required maxlength="500"></textarea></label><p class="dmb-parent-empty">'+t("ఇది ప్రస్తుతం ఫారం ప్రివ్యూ మాత్రమే; పాఠశాలకు ఇంకా పంపబడదు.","This form is a preview; it is not yet submitted to the school.")+'</p><button class="primary full" type="submit">'+t("దరఖాస్తును సమీక్షించండి","Review application")+'</button></form>');
-    view.innerHTML='<section class="dmb-parent-dashboard"><header class="dmb-parent-dashboard-head"><div><span>DIGITAL MANA BADI</span><h1>'+t("తల్లిదండ్రుల డాష్‌బోర్డ్","Parent Dashboard")+'</h1><p>'+name+'</p></div><button id="parentLogout" class="dmb-parent-logout">'+t("లాక్","Lock")+'</button></header><nav class="dmb-parent-nav">'+nav.map(([id,label,ico])=>'<button data-page="'+id+'" class="'+(page===id?"active":"")+'"><span>'+ico+'</span>'+label+'</button>').join("")+'</nav><main class="dmb-parent-main">'+content+'</main><button class="dmb-suri" id="parentSuri" aria-label="Suri help">S</button><div class="dmb-suri-panel" id="suriPanel" hidden><strong>'+t("నేను సూరిని. మీకు ఏ విషయంలో సహాయం కావాలి?","I’m Suri. What would you like help with?")+'</strong><div>'+nav.map(([id,label])=>'<button data-help="'+id+'">'+label+'</button>').join("")+'</div><p id="suriAnswer"></p></div></section>';
+    if(!children.length){
+      content='<section class="dmb-parent-empty-state"><span>✦</span><h2>'+t("మీ పిల్లలను జోడించండి","Add your child")+'</h2><p>'+t("విద్యార్థిని లింక్ చేసిన తర్వాత వారి పాఠశాల వివరాలు ఇక్కడ కనిపిస్తాయి.","After linking a student, their school information will appear here.")+'</p><button class="primary" id="addChild">'+t("+ పిల్లలను జోడించండి","+ Add a child")+'</button></section>';
+    }else if(page==="home"){
+      content='<section class="dmb-parent-welcome"><span>'+t("నమస్కారం","WELCOME")+'</span><h2>'+name+'</h2><p>'+t("మీ పిల్లల పాఠశాల ప్రయాణం ఒకేచోట.","Your child’s school journey, all in one place.")+'</p></section><section class="dmb-parent-overview"><div class="dmb-parent-overview-heading"><div><small>'+t("విద్యార్థి ప్రొఫైల్","STUDENT PROFILE")+'</small><h2>'+childLabel(selected)+'</h2><p>'+childMeta(selected)+'</p></div><span class="dmb-parent-student-mark">✦</span></div><div class="dmb-parent-idline"><span>'+t("Student ID","Student ID")+'</span><strong>'+esc(selected.studentId||selected.id||"—")+'</strong></div></section><div class="dmb-parent-services-heading"><div><h2>'+t("పాఠశాల సేవలు","School Services")+'</h2><p>'+t("మీ పిల్లల వివరాలను చూడటానికి ఎంచుకోండి","Choose a service to view your child’s details")+'</p></div></div><div class="dmb-parent-services">'+serviceCard("attendance","✓",t("హాజరు","Attendance"),t("రోజువారీ హాజరు వివరాలు","Daily attendance"))+serviceCard("diary","▤",t("ఈ-డైరీ","E-Diary"),t("పాఠాలు, హోంవర్క్","Lessons and homework"))+serviceCard("notices","▣",t("నోటీసు బోర్డు","Notice Board"),t("పాఠశాల ప్రకటనలు","School announcements"))+serviceCard("leave","✎",t("సెలవు దరఖాస్తు","Apply Leave"),t("సెలవు అభ్యర్థన వివరాలు","Leave requests"))+'</div><button class="dmb-parent-add-link" id="addChild">+ '+t("మరో పిల్లలను జోడించండి","Add another child")+'</button>';
+    }else if(page==="attendance"){
+      content=section(t("హాజరు వివరాలు","Attendance"),t("విద్యార్థి హాజరు సమాచారం","Attendance · "+safeSelectedName),'<div class="dmb-parent-empty">'+t("హాజరు నమోదు అందుబాటులోకి వచ్చిన తర్వాత ఇక్కడ చూపబడుతుంది.","Attendance will appear here when the school enables attendance records.")+'</div>');
+    }else if(page==="diary"){
+      content=section(t("ఈ-డైరీ","E-Diary"),t("తరగతి పాఠాలు మరియు హోంవర్క్","Lessons and homework · "+safeSelectedName),'<div class="dmb-parent-empty">'+t("ఉపాధ్యాయులు నమోదు చేసిన డైరీ ఇక్కడ కనిపిస్తుంది.","Teacher-posted diary entries will appear here.")+'</div>');
+    }else if(page==="notices"){
+      content=section(t("నోటీసు బోర్డు","Notice Board"),t("పాఠశాల ప్రకటనలు","School announcements · "+safeSelectedName),'<div class="dmb-parent-empty">'+t("పాఠశాల నోటీసులు ఇక్కడ కనిపిస్తాయి.","School notices will appear here.")+'</div>');
+    }else{
+      content=section(t("సెలవు దరఖాస్తు","Apply Leave"),t("పిల్లల తరఫున సెలవు అభ్యర్థన","Request leave · "+safeSelectedName),'<form class="dmb-parent-form" id="parentLeave"><div class="dmb-parent-selected-child"><small>'+t("ఎంచుకున్న విద్యార్థి","SELECTED STUDENT")+'</small><strong>'+childLabel(selected)+'</strong><span>'+childMeta(selected)+'</span></div><input type="hidden" name="child" value="'+esc(selected?.studentId||selected?.id||"")+'"><label>'+t("ప్రారంభ తేదీ","From date")+'<input name="from" type="date" required></label><label>'+t("ముగింపు తేదీ","To date")+'<input name="to" type="date" required></label><label>'+t("కారణం","Reason")+'<textarea name="reason" required maxlength="500"></textarea></label><p class="dmb-parent-empty">'+t("ఇది ప్రస్తుతం ఫారం ప్రివ్యూ మాత్రమే; పాఠశాలకు ఇంకా పంపబడదు.","This form is a preview; it is not yet submitted to the school.")+'</p><button class="primary full" type="submit">'+t("దరఖాస్తును సమీక్షించండి","Review application")+'</button></form>');
+    }
+    view.innerHTML='<section class="dmb-parent-dashboard"><header class="dmb-parent-dashboard-head"><div><span>DIGITAL MANA BADI · PARENT</span><h1>'+t("తల్లిదండ్రుల డాష్‌బోర్డ్","Parent Dashboard")+'</h1><p>'+name+'</p></div><button id="parentLogout" class="dmb-parent-logout" type="button">'+t("లాక్","Lock")+'</button></header>'+contextBar()+'<nav class="dmb-parent-nav" aria-label="Parent services">'+nav.map(([id,label,ico])=>'<button type="button" data-page="'+id+'" class="'+(page===id?"active":"")+'"><span>'+ico+'</span>'+label+'</button>').join("")+'</nav><main class="dmb-parent-main">'+content+'</main><button class="dmb-suri" id="parentSuri" aria-label="Suri help" type="button">S</button><div class="dmb-suri-panel" id="suriPanel" hidden><strong>'+t("నేను సూరిని. మీకు ఏ విషయంలో సహాయం కావాలి?","I’m Suri. What would you like help with?")+'</strong><div>'+nav.map(([id,label])=>'<button type="button" data-help="'+id+'">'+label+'</button>').join("")+'</div><p id="suriAnswer"></p></div></section>';
     view.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
-    view.querySelectorAll("[data-child]").forEach(b=>b.onclick=()=>{child=children[Number(b.dataset.child)];page="home";render();});
+    const switcher=view.querySelector("#parentChildSwitch");
+    if(switcher)switcher.onchange=()=>{const next=children.find(c=>childKey(c)===switcher.value);if(!next)return;child=next;persistChild();page="home";render();};
     view.querySelector("#addChild")?.addEventListener("click",onAddChild);
     view.querySelector("#parentLogout").onclick=onLogout;
     const suri=view.querySelector("#parentSuri"),panel=view.querySelector("#suriPanel");
     suri.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)say(t("నమస్తే. మీకు ఏ విషయంలో సహాయం కావాలి?","Hello. What can I help you with?"));};
-    view.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const answers={home:t("హోమ్‌లో మీ పిల్లల వివరాలు కనిపిస్తాయి.","Home shows your linked children."),attendance:t("హాజరు విభాగంలో పాఠశాల నమోదు చేసిన హాజరు వివరాలు కనిపిస్తాయి.","Attendance shows records entered by the school."),diary:t("ఈ-డైరీలో పాఠాలు, హోంవర్క్ మరియు తరగతి గమనికలు ఉంటాయి.","E-Diary contains lessons, homework and class notes."),notices:t("నోటీసు బోర్డులో పాఠశాల ప్రకటనలు చూడవచ్చు.","Notice Board contains school announcements."),leave:t("సెలవు దరఖాస్తు ప్రస్తుతం ప్రివ్యూ మాత్రమే.","Leave application is currently a preview.")};view.querySelector("#suriAnswer").textContent=answers[b.dataset.help];say(answers[b.dataset.help]);});
-    view.querySelector("#parentLeave")?.addEventListener("submit",e=>{e.preventDefault();view.querySelector("#parentLeave .dmb-parent-empty").textContent=t("ఫారం సిద్ధంగా ఉంది. నిజమైన సమర్పణ తదుపరి దశలో అనుసంధానించబడుతుంది.","Form validated. Live submission will be connected in a later phase.");});
+    view.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const answers={home:t("హోమ్‌లో ప్రస్తుతం ఎంచుకున్న పిల్లల వివరాలు కనిపిస్తాయి.","Home shows the currently selected child."),attendance:t("హాజరు విభాగంలో ఎంచుకున్న పిల్లవాడి పాఠశాల హాజరు వివరాలు కనిపిస్తాయి.","Attendance is shown for the selected child."),diary:t("ఈ-డైరీలో ఎంచుకున్న పిల్లవాడి పాఠాలు, హోంవర్క్ ఉంటాయి.","E-Diary contains the selected child’s lessons and homework."),notices:t("నోటీసు బోర్డులో మీ పిల్లలకు సంబంధించిన పాఠశాల ప్రకటనలు చూడవచ్చు.","Notice Board contains school announcements for your child."),leave:t("సెలవు దరఖాస్తు ప్రస్తుతం ప్రివ్యూ మాత్రమే.","Leave application is currently a preview.")};view.querySelector("#suriAnswer").textContent=answers[b.dataset.help];say(answers[b.dataset.help]);});
+    view.querySelector("#parentLeave")?.addEventListener("submit",e=>{e.preventDefault();const form=e.currentTarget;const from=form.elements.from.value,to=form.elements.to.value;if(to<from){form.querySelector(".dmb-parent-empty").textContent=t("ముగింపు తేదీ ప్రారంభ తేదీ కంటే ముందుగా ఉండకూడదు.","End date cannot be earlier than start date.");return;}form.querySelector(".dmb-parent-empty").textContent=t("ఫారం ధృవీకరించబడింది. నిజమైన సమర్పణ ఇంకా అనుసంధానించబడలేదు; ఏ డేటా సేవ్ కాలేదు.","Form validated. Live submission is not connected yet; nothing was saved.");});
   };
+  persistChild();
   render();
 }
