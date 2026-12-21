@@ -78,6 +78,26 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
   };
   render();
 }
+
+const parentPhotoDb=()=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open("dmb-parent-local-media-v1",1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("studentPhotos"))db.createObjectStore("studentPhotos",{keyPath:"key"});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Local photo storage unavailable"));
+});
+async function saveLocalStudentPhoto(key,blob){const db=await parentPhotoDb();await new Promise((resolve,reject)=>{const tx=db.transaction("studentPhotos","readwrite");tx.objectStore("studentPhotos").put({key,blob,updatedAt:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});db.close();}
+async function readLocalStudentPhoto(key){const db=await parentPhotoDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction("studentPhotos","readonly"),request=tx.objectStore("studentPhotos").get(key);request.onsuccess=()=>resolve(request.result?.blob||null);request.onerror=()=>reject(request.error);});db.close();return value;}
+async function deleteLocalStudentPhoto(key){const db=await parentPhotoDb();await new Promise((resolve,reject)=>{const tx=db.transaction("studentPhotos","readwrite");tx.objectStore("studentPhotos").delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});db.close();}
+async function compressStudentPhoto(file){
+  if(!file||!file.type?.startsWith("image/"))throw new Error(t("ఫోటో ఫైల్‌ను ఎంచుకోండి.","Choose an image file."));
+  if(file.size>12*1024*1024)throw new Error(t("12 MB కంటే చిన్న ఫోటో ఎంచుకోండి.","Choose a photo smaller than 12 MB."));
+  const bitmap=await createImageBitmap(file),scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.82));
+  if(!blob)throw new Error(t("ఫోటో సిద్ధం కాలేదు. మరో ఫోటో ప్రయత్నించండి.","Could not prepare the photo. Please try another image."));
+  return blob;
+}
+
 export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
   const children=Array.isArray(profile.linkedChildren)?profile.linkedChildren:[];
   const parentUid=String(profile.parentUid||parentAuth.currentUser?.uid||"");
@@ -88,6 +108,10 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
   let child=children.find(c=>childKey(c)===savedChild)||children[0]||null;
   let page="home";
   let switchOpen=false;
+  let childPhotoUrl="";
+  let photoBusy=false;
+  const photoKey=c=>"dmb-parent-photo:"+parentUid+":"+childKey(c);
+  const refreshChildPhoto=async()=>{if(childPhotoUrl){URL.revokeObjectURL(childPhotoUrl);childPhotoUrl="";}if(!child)return;try{const blob=await readLocalStudentPhoto(photoKey(child));if(blob)childPhotoUrl=URL.createObjectURL(blob);}catch(error){console.warn("Parent local photo read failed",error);}};
   const nav=[
     ["home",t("హోమ్","Home"),"⌂"],
     ["attendance",t("హాజరు","Attendance"),"✓"],
@@ -121,7 +145,7 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
     if(!children.length){
       content='<section class="dmb-parent-empty-state"><span>✦</span><h2>'+t("మీ విద్యార్థులను జోడించండి","Add your child")+'</h2><p>'+t("విద్యార్థిని లింక్ చేసిన తర్వాత వారి పాఠశాల వివరాలు ఇక్కడ కనిపిస్తాయి.","After linking a student, their school information will appear here.")+'</p><button class="primary" id="addChild">'+t("+ విద్యార్థులను జోడించండి","+ Add a child")+'</button></section>';
     }else if(page==="home"){
-      content='<section class="dmb-parent-welcome"><span>'+greeting+' '+greetingIcon+'</span><h2>'+name+'</h2><p>'+t("మీ పిల్లల విద్యా ప్రయాణానికి స్వాగతం.","Welcome to your child’s learning journey.")+'</p></section><section class="dmb-parent-overview"><div class="dmb-parent-overview-heading"><div><small>'+t("విద్యార్థి ప్రొఫైల్","STUDENT PROFILE")+'</small><h2>'+childLabel(selected)+'</h2><p>'+childMeta(selected)+'</p></div><span class="dmb-parent-student-mark">✦</span></div><div class="dmb-parent-idline"><span>'+t("Student ID","Student ID")+'</span><strong>'+esc(selected.studentId||selected.id||"—")+'</strong></div></section>'+contextBar(false)+'<div class="dmb-parent-services-heading"><div><h2>'+t("పాఠశాల సేవలు","School Services")+'</h2><p>'+t("మీ పిల్లల వివరాలను చూడటానికి ఎంచుకోండి","Choose a service to view your child’s details")+'</p></div></div><div class="dmb-parent-services">'+serviceCard("attendance","✓",t("హాజరు","Attendance"),t("రోజువారీ హాజరు వివరాలు","Daily attendance"))+serviceCard("diary","▤",t("ఈ-డైరీ","E-Diary"),t("పాఠాలు, హోంవర్క్","Lessons and homework"))+serviceCard("notices","▣",t("నోటీసు బోర్డు","Notice Board"),t("పాఠశాల ప్రకటనలు","School announcements"))+serviceCard("leave","✎",t("సెలవు దరఖాస్తు","Apply Leave"),t("సెలవు అభ్యర్థన వివరాలు","Leave requests"))+'</div>';
+      content='<section class="dmb-parent-welcome"><span>'+greeting+' '+greetingIcon+'</span><h2>'+name+'</h2><p>'+t("మీ పిల్లల విద్యా ప్రయాణానికి స్వాగతం.","Welcome to your child’s learning journey.")+'</p></section><section class="dmb-parent-overview"><div class="dmb-parent-overview-heading"><div class="dmb-parent-student-photo">'+(childPhotoUrl?'<img src="'+childPhotoUrl+'" alt="'+childLabel(selected)+'">':'<span>✦</span>')+'</div><div class="dmb-parent-student-details"><small>'+t("విద్యార్థి ప్రొఫైల్","STUDENT PROFILE")+'</small><h2>'+childLabel(selected)+'</h2><p>'+childMeta(selected)+'</p><div class="dmb-parent-photo-actions"><button type="button" id="parentPhotoPick" class="dmb-parent-photo-button">'+(childPhotoUrl?t("ఫోటో మార్చండి","Change Photo"):t("+ ఫోటో జోడించండి","+ Add Photo"))+'</button>'+(childPhotoUrl?'<button type="button" id="parentPhotoRemove" class="dmb-parent-photo-remove">'+t("తొలగించు","Remove")+'</button>':'')+'<input id="parentPhotoInput" type="file" accept="image/*" hidden></div></div></div><div class="dmb-parent-idline"><span>'+t("Student ID","Student ID")+'</span><strong>'+esc(selected.studentId||selected.id||"—")+'</strong></div><p class="dmb-parent-photo-note">'+t("ఈ ఫోటో ఈ మొబైల్‌లో మాత్రమే సేవ్ అవుతుంది.","This photo is saved only on this device.")+'</p></section>'+contextBar(false)+'<div class="dmb-parent-services-heading"><div><h2>'+t("పాఠశాల సేవలు","School Services")+'</h2><p>'+t("మీ పిల్లల వివరాలను చూడటానికి ఎంచుకోండి","Choose a service to view your child’s details")+'</p></div></div><div class="dmb-parent-services">'+serviceCard("attendance","✓",t("హాజరు","Attendance"),t("రోజువారీ హాజరు వివరాలు","Daily attendance"))+serviceCard("diary","▤",t("ఈ-డైరీ","E-Diary"),t("పాఠాలు, హోంవర్క్","Lessons and homework"))+serviceCard("notices","▣",t("నోటీసు బోర్డు","Notice Board"),t("పాఠశాల ప్రకటనలు","School announcements"))+serviceCard("leave","✎",t("సెలవు దరఖాస్తు","Apply Leave"),t("సెలవు అభ్యర్థన వివరాలు","Leave requests"))+'</div>';
     }else if(page==="attendance"){
       content=section(t("హాజరు వివరాలు","Attendance"),t("విద్యార్థి హాజరు సమాచారం","Attendance · "+safeSelectedName),'<div class="dmb-parent-empty">'+t("హాజరు నమోదు అందుబాటులోకి వచ్చిన తర్వాత ఇక్కడ చూపబడుతుంది.","Attendance will appear here when the school enables attendance records.")+'</div>');
     }else if(page==="diary"){
@@ -135,7 +159,11 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
     view.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
     view.querySelector("#toggleChildSwitch")?.addEventListener("click",()=>{switchOpen=!switchOpen;render();});
     const switcher=view.querySelector("#parentChildSwitch");
-    if(switcher)switcher.onchange=()=>{const next=children.find(c=>childKey(c)===switcher.value);if(!next)return;child=next;persistChild();switchOpen=false;page="home";render();};
+    if(switcher)switcher.onchange=async()=>{const next=children.find(c=>childKey(c)===switcher.value);if(!next)return;child=next;persistChild();switchOpen=false;page="home";await refreshChildPhoto();render();};
+    const photoInput=view.querySelector("#parentPhotoInput");
+    view.querySelector("#parentPhotoPick")?.addEventListener("click",()=>photoInput?.click());
+    if(photoInput)photoInput.onchange=async()=>{const file=photoInput.files?.[0];if(!file||photoBusy)return;photoBusy=true;const button=view.querySelector("#parentPhotoPick");if(button){button.disabled=true;button.textContent=t("సేవ్ అవుతోంది…","Saving…");}try{const blob=await compressStudentPhoto(file);await saveLocalStudentPhoto(photoKey(child),blob);await refreshChildPhoto();render();}catch(error){window.alert(error?.message||t("ఫోటో సేవ్ కాలేదు.","Could not save photo."));if(button){button.disabled=false;button.textContent=t("+ ఫోటో జోడించండి","+ Add Photo");}}finally{photoBusy=false;}};
+    view.querySelector("#parentPhotoRemove")?.addEventListener("click",async()=>{if(!window.confirm(t("ఈ మొబైల్‌లో సేవ్ చేసిన ఫోటోను తొలగించాలా?","Remove this photo saved on this device?")))return;try{await deleteLocalStudentPhoto(photoKey(child));await refreshChildPhoto();render();}catch(error){window.alert(t("ఫోటో తొలగించలేకపోయాం.","Could not remove photo."));}});
     view.querySelector("#addChildFromProfile")?.addEventListener("click",onAddChild);
     view.querySelector("#parentBackHome")?.addEventListener("click",()=>{page="home";switchOpen=false;render();});
     view.querySelector("#addChild")?.addEventListener("click",onAddChild);
@@ -146,5 +174,6 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
     view.querySelector("#parentLeave")?.addEventListener("submit",e=>{e.preventDefault();const form=e.currentTarget;const from=form.elements.from.value,to=form.elements.to.value;if(to<from){form.querySelector(".dmb-parent-empty").textContent=t("ముగింపు తేదీ ప్రారంభ తేదీ కంటే ముందుగా ఉండకూడదు.","End date cannot be earlier than start date.");return;}form.querySelector(".dmb-parent-empty").textContent=t("ఫారం ధృవీకరించబడింది. నిజమైన సమర్పణ ఇంకా అనుసంధానించబడలేదు; ఏ డేటా సేవ్ కాలేదు.","Form validated. Live submission is not connected yet; nothing was saved.");});
   };
   persistChild();
+  await refreshChildPhoto();
   render();
 }
