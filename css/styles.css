@@ -3311,3 +3311,20 @@ body.has-authenticated-role #app > .main-view{
 .dmb-class-details .dmb-parent-link-empty{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:700px){.dmb-class-details .dmb-parent-link-detail-grid{grid-template-columns:1fr 1fr;gap:10px}.dmb-class-details .dmb-parent-link-toggle{padding:9px 10px}.dmb-class-details .dmb-parent-link-toggle-hint{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.dmb-class-details .dmb-parent-link-details{animation:dmb-parent-detail-in .16s ease-out}@keyframes dmb-parent-detail-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+
+/* DMB shared footer readability — font sizes only; preserve all existing footer geometry. */
+#app > .footer #footerMessage{
+  font-size:16px!important;
+}
+#app > .footer #footerSignature{
+  font-size:12px!important;
+}
+@media(max-width:700px){
+  #app > .footer #footerMessage{
+    font-size:14px!important;
+  }
+  #app > .footer #footerSignature{
+    font-size:10.5px!important;
+  }
+}
+
