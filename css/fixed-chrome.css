@@ -77,6 +77,8 @@ body.tribute-splash-pending #app{visibility:hidden!important}
     display:flex!important;flex-direction:column!important;align-items:flex-start!important;
     justify-content:center!important;gap:2px!important;min-width:0!important;text-align:left!important;
   }
+  #app.app-shell:has(.welcome-panel) > .footer #footerMessage{font-size:16px!important;line-height:1.3!important}
+  #app.app-shell:has(.welcome-panel) > .footer #footerSignature{font-size:12px!important;line-height:1.25!important}
   #app.app-shell:has(.welcome-panel) > .main-view{
     padding-bottom:calc(76px + 24px)!important;
   }
@@ -109,6 +111,8 @@ body.tribute-splash-pending #app{visibility:hidden!important}
     display:flex!important;flex-direction:column!important;align-items:center!important;
     justify-content:center!important;gap:2px!important;min-width:0!important;text-align:center!important;
   }
+  #app.app-shell:has(.welcome-panel) > .footer #footerMessage{font-size:14px!important;line-height:1.25!important}
+  #app.app-shell:has(.welcome-panel) > .footer #footerSignature{font-size:10.5px!important;line-height:1.15!important}
   #app.app-shell:has(.welcome-panel) > .main-view{
     padding-bottom:calc(68px + 18px + env(safe-area-inset-bottom,0px))!important;
   }
