@@ -252,3 +252,10 @@ body.tribute-splash-pending #app{visibility:hidden!important}
   line-height:1.2!important;
  }
 }
+
+/* During initial load/reload, show only the tribute splash; keep the app footer hidden behind it. */
+body.tribute-splash-pending #app > .footer,
+body.tribute-splash-active #app > .footer{
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
