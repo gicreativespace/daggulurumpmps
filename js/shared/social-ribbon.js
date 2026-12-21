@@ -79,8 +79,8 @@
         }
       }else{
         lastPlacement="dashboard-side";
-        ribbon.classList.remove("entry-side","is-expanded","social-auto-visible");
-        ribbon.classList.add("compact","social-auto-hidden");
+        ribbon.classList.remove("entry-side","social-auto-hidden");
+        ribbon.classList.add("compact","is-expanded","social-auto-visible");
         if(ribbon.parentElement!==document.body)document.body.append(ribbon);
       }
     };
