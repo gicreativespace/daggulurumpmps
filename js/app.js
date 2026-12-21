@@ -481,13 +481,14 @@ function renderWelcome() {
       <div class="welcome-school"><strong>${schoolName}</strong><span>${schoolLocation}</span></div>
       <p class="welcome-motto">${t("మన బడి · మన బాధ్యత… మన భవిష్యత్తు!","Our School · Our Responsibility… Our Future!")}</p>
       <p class="role-prompt">${t("మీ పాత్రను ఎంచుకోండి","SELECT YOUR ROLE")}</p>
+      <button type="button" class="dmb-install-button" id="dmbInstallApp"><span aria-hidden="true">↓</span><span>${t("యాప్ ఇన్‌స్టాల్ చేయండి","Install App")}</span></button>
     </section>
+    <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
     <section class="role-stack" aria-label="Select your role">
       ${roleCard("headmaster","ప్రధానోపాధ్యాయులు","Head Master","sarvepalli-radhakrishnan.webp","Dr. Sarvepalli Radhakrishnan","green")}
       ${roleCard("teacher","ఉపాధ్యాయులు","Teachers","savitribai-phule.webp","Savitribai Phule","gold")}
       ${roleCard("parent","తల్లిదండ్రులు","Parent","apj-abdul-kalam-family.webp","A. P. J. Abdul Kalam family values","blue")}
       ${roleCard("community","పూర్వ విద్యార్థులు & ప్రోత్సాహకులు","Alumni & Sponsors","indian-philanthropists.webp","Indian philanthropists supporting education","green")}
-      <div class="role-theme-strip" aria-label="Leadership, Education, Inspiration and Community"><span>LEADERSHIP</span><span>EDUCATION</span><span>INSPIRATION</span><span>COMMUNITY</span></div>
     </section>`);
   view.querySelector("[data-open-tribute]")?.addEventListener("click", () => {
     showTributeIntroduction(() => {
