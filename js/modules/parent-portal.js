@@ -1,6 +1,6 @@
 import { parentAuth, parentDb } from "../firebase-client.js";
 import {
-  doc, getDoc, setDoc, collection, getDocs, query, where, limit, serverTimestamp, runTransaction
+  doc, getDoc, setDoc, collection, getDocs, query, where, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -20,7 +20,7 @@ export async function getParentProfile(){
   const uid=parentAuth.currentUser?.uid;if(!uid)return {registered:false};
   const profileSnap=await getDoc(doc(parentDb,"familyParents",uid));
   if(!profileSnap.exists())return {registered:false};
-  const q=query(collection(parentDb,"familyStudentLinks"),where("parentUid","==",uid),limit(20));
+  const q=query(collection(parentDb,"familyStudentLinks"),where("parentUid","==",uid));
   const linksSnap=await getDocs(q);
   const profile={registered:true,parentUid:uid,...profileSnap.data(),linkedChildren:linksSnap.docs.map(d=>({id:d.id,...d.data()}))};
   cacheProfile(profile);return profile;
