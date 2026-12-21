@@ -677,7 +677,7 @@ async function renderHeadMasterDashboard() {
           let synced=0,skipped=0;
           for(const cls of classRows){
             const allStudents=Array.isArray(cls.students)?cls.students:[];
-            const readyStudents=allStudents.filter(student=>/^\\d{8}$/.test(String(student.studentId||""))&&student.securityCodeSalt&&student.securityCodeHash);
+            const readyStudents=allStudents.filter(student=>/^\d{8}$/.test(String(student.studentId||""))&&student.securityCodeSalt&&student.securityCodeHash);
             skipped+=allStudents.length-readyStudents.length;
             if(!readyStudents.length)continue;
             await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel),students:readyStudents},[]);
@@ -810,7 +810,7 @@ async function renderClassDetails(cls){
   const students=cls.students||[];
   const linkedById=new Map();
   let parentLinkStatusError=false;
-  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\\d{8}$/.test(id));
+  const studentIds=students.map(st=>String(st.studentId||"")).filter(id=>/^\d{8}$/.test(id));
   try{
     for(let offset=0;offset<studentIds.length;offset+=30){
       const group=studentIds.slice(offset,offset+30);
