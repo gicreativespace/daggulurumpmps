@@ -3156,46 +3156,6 @@ body.has-authenticated-role #app > .main-view{
 }
 
 
-/* Welcome PC viewport fit: keep the complete signature visible inside the app screen. */
-@media(min-width:761px){
-  #app.app-shell:has(.welcome-panel){
-    position:relative!important;
-    display:flex!important;
-    flex-direction:column!important;
-    height:100vh!important;height:100dvh!important;
-    min-height:0!important;overflow:hidden!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .main-view{
-    flex:1 1 auto!important;min-height:0!important;
-    padding-bottom:76px!important;overflow:hidden!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer{
-    position:absolute!important;left:50%!important;right:auto!important;bottom:0!important;
-    transform:translateX(-50%)!important;
-    display:flex!important;flex-direction:row!important;justify-content:center!important;
-    align-items:center!important;gap:15px!important;
-    width:min(760px,calc(100% - 40px))!important;height:66px!important;
-    min-height:66px!important;margin:0!important;padding:5px 12px!important;
-    border-top:1px solid var(--border)!important;background:var(--bg)!important;
-    overflow:visible!important;text-align:left!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer .daily-footer-sketch{
-    display:block!important;flex:0 0 70px!important;width:70px!important;height:48px!important;
-    max-height:48px!important;overflow:visible!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer .daily-footer-copy{
-    display:flex!important;flex-direction:column!important;justify-content:center!important;
-    align-items:flex-start!important;gap:3px!important;min-width:0!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer #footerMessage{
-    font-size:13px!important;line-height:1.25!important;white-space:normal!important;
-  }
-  #app.app-shell:has(.welcome-panel) > .footer #footerSignature{
-    font-size:10px!important;line-height:1.2!important;white-space:normal!important;
-  }
-}
-
-
 /* =========================================================
    PC GLOBAL APP FRAME — one edge-to-edge shell and header
    Shared by Welcome, Login, App Lock and every dashboard.
