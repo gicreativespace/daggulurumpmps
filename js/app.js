@@ -815,6 +815,7 @@ function renderClassDetails(cls){
       const latest=snap.data(),next=(latest.students||[]).filter(s=>String(s.studentId||s.rollNumber)!==studentId);
       if(next.length===(latest.students||[]).length)throw new Error("Student record changed. Refresh and try again.");
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},latest.students||[]);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){alert(error.message||"Could not delete student.");button.disabled=false;}
   });
@@ -851,6 +852,7 @@ function renderAddStudent(cls){
       if(list.some(s=>s.studentId===studentId||Number(s.rollNumber)===roll))throw new Error("A matching roll number or Student ID already exists. Refresh and try again.");
       const next=[...list,{rollNumber:roll,studentId,name,gender,dob,...hashed}];
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},list);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not add student.")+'</p>';button.disabled=false;}
   };
@@ -875,6 +877,7 @@ function renderEditStudent(cls,student){
       if(list[index].dob!==dob){const code=makeMasterPin(dob),hashed=await hashStudentSecurityCode(code);updated={...updated,...hashed};}
       const next=list.map((s,i)=>i===index?updated:s);
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...latest,students:next},list);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message||"Could not update student.")+'</p>';button.disabled=false;}
   };
@@ -924,6 +927,7 @@ async function renderEditClass(cls){
         return {rollNumber:i+1,studentId,name,gender,dob,securityCodeSalt,securityCodeHash};
       }));
       await updateDoc(doc(db,"classes",cls.id),{students:updated,strength:updated.length,updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{...cls,students:updated},original);
       renderHeadMasterDashboard();
     }catch(error){message.innerHTML='<p class="error">'+escapeHtml(error.message)+'</p>';b.disabled=false;}
   };
@@ -977,6 +981,7 @@ async function renderCreateClass(existing){
       const teacherUids=teachersSnap.docs.filter(d=>(d.data().assignments||[]).some(a=>a.classId===classId)).map(d=>d.data().uid).filter(Boolean);
       const savedStudents=await Promise.all(students.map(async s=>{const {securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(s.securityCode);return {rollNumber:s.rollNumber,studentId:s.studentId,name:s.name,dob:s.dob,gender:s.gender,securityCodeSalt,securityCodeHash};}));
       await setDoc(classRef,{classId,className:"Class "+level,classLevel:level,academicYearStart:yearStart,strength:students.length,students:savedStudents,teacherUids,status:"active",createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+       await syncStudentLinkRecords(db,{classId,className:"Class "+level,classLevel:level,students:savedStudents},[]);
       const rows=students.map(s=>'<tr><td>'+s.rollNumber+'</td><td><b>'+escapeHtml(s.studentId)+'</b></td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.gender)+'</td><td><div class="student-pin-control"><input type="password" value="'+escapeHtml(s.securityCode)+'" readonly autocomplete="off"><button type="button" class="student-pin-eye" aria-label="Show security PIN" title="Show PIN" data-result-pin-toggle>◉</button></div></td></tr>').join("");
       shell("", "", '<section class="form-card"><h2>Class '+level+' created successfully</h2><p class="notice">Student IDs and security PINs have been generated.</p><div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student ID</th><th>Student Name</th><th>Gender</th><th>Security PIN</th></tr></thead><tbody>'+rows+'</tbody></table></div><button class="primary full" id="done">Back to dashboard</button></section>');
       view.querySelectorAll("[data-result-pin-toggle]").forEach(button=>button.addEventListener("click",()=>{
