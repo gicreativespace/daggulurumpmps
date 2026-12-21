@@ -20,6 +20,7 @@ export async function syncStudentLinkRecords(db, classRecord, previousStudents =
     const previous = previousById.get(studentId);
     const unchanged = previous && String(previous.name || "") === String(student.name || "")
       && Number(previous.rollNumber) === Number(student.rollNumber)
+      && Number(previous.classLevel ?? classRecord.classLevel) === Number(classRecord.classLevel)
       && previous.securityCodeSalt === student.securityCodeSalt
       && previous.securityCodeHash === student.securityCodeHash;
     if (unchanged) continue;
