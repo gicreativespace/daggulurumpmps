@@ -1,39 +1,13 @@
-/* Shared fixed chrome across every app screen (the tribute splash stays independent). */
-:root{--dmb-global-header-height:82px;--dmb-global-footer-height:58px}
+/* Shared sticky header and dashboard headings. Footer geometry is deliberately
+   left to the established footer rules in css/styles.css so the tree sketch,
+   daily message and signature keep their original layout on mobile and desktop. */
+:root{--dmb-global-header-height:82px}
 #app>.topbar{
   position:sticky!important;
   top:0!important;
   z-index:130!important;
   flex:0 0 var(--dmb-global-header-height)!important;
   min-height:var(--dmb-global-header-height)!important;
-}
-#app>.footer{
-  position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:0!important;
-  top:auto!important;
-  transform:translateX(-50%)!important;
-  z-index:125!important;
-  width:min(760px,calc(100% - 28px))!important;
-  max-width:760px!important;
-  min-height:var(--dmb-global-footer-height)!important;
-  height:calc(var(--dmb-global-footer-height) + env(safe-area-inset-bottom,0px))!important;
-  margin:0!important;
-  padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px))!important;
-  display:flex!important;
-  visibility:visible!important;
-  flex-direction:column!important;
-  justify-content:center!important;
-  align-items:center!important;
-  gap:2px!important;
-  background:var(--bg,#f5faf6)!important;
-  border-top:1px solid var(--border,#e1eae3)!important;
-  box-shadow:0 -4px 16px rgba(25,77,49,.07);
-}
-#app>.main-view{padding-bottom:calc(var(--dmb-global-footer-height) + 24px)!important}
-body.has-authenticated-role #app>.main-view{
-  padding-bottom:calc(var(--dmb-global-footer-height) + var(--ribbon-height,68px) + 24px)!important;
 }
 /* Keep the existing Parent Portal header below the shared app header while scrolling. */
 #app .dmb-parent-dashboard-head{
@@ -51,7 +25,7 @@ body.has-authenticated-role #app>.main-view{
   background:var(--bg);
 }
 @media(max-width:700px){
-  :root{--dmb-global-header-height:72px;--dmb-global-footer-height:60px}
+  :root{--dmb-global-header-height:72px}
   #app>.topbar{
     position:sticky!important;
     top:0!important;
@@ -60,31 +34,9 @@ body.has-authenticated-role #app>.main-view{
     min-height:var(--dmb-global-header-height)!important;
     z-index:130!important;
   }
-  #app>.footer{
-    left:0!important;
-    right:0!important;
-    transform:none!important;
-    width:100%!important;
-    max-width:none!important;
-    min-height:var(--dmb-global-footer-height)!important;
-    height:calc(var(--dmb-global-footer-height) + env(safe-area-inset-bottom,0px))!important;
-    padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px))!important;
-  }
-  #app>.main-view{padding-bottom:calc(var(--dmb-global-footer-height) + 20px + env(safe-area-inset-bottom,0px))!important}
-  body.has-authenticated-role #app>.main-view{
-    padding-bottom:calc(var(--dmb-global-footer-height) + var(--ribbon-height,66px) + 20px + env(safe-area-inset-bottom,0px))!important;
-  }
   #app .dmb-parent-dashboard-head,#app .dmb-dash-head{top:var(--dmb-global-header-height)!important}
-  /* The compact Head Master login uses an internal scroll area when the footer is present. */
-  #app:has(.role-login-layout[data-role="hm"])>.main-view{
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
-    padding-bottom:calc(var(--dmb-global-footer-height) + 18px + env(safe-area-inset-bottom,0px))!important;
-  }
+  /* Head Master login hides the footer in its compact layout; keep shared footer visible. */
   #app:has(.role-login-layout[data-role="hm"])>.footer{display:flex!important}
-}
-@media(max-width:380px){
-  #app>.footer{width:100%!important}
 }
 /* The tribute splash is intentionally full-screen and does not use app chrome. */
 body.tribute-splash-pending #app{visibility:hidden!important}
