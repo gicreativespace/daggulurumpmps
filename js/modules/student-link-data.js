@@ -1,0 +1,38 @@
+import { doc, writeBatch } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+// Keeps a public, PIN-free student lookup record separate from the protected PIN proof.
+export async function syncStudentLinkRecords(db, classRecord, previousStudents = []) {
+  const current = Array.isArray(classRecord?.students) ? classRecord.students : [];
+  const currentIds = new Set(current.map(s => String(s.studentId || "")).filter(Boolean));
+  const changes = [];
+  for (const student of current) {
+    const studentId = String(student.studentId || "");
+    if (!/^\d{8}$/.test(studentId) || !student.securityCodeSalt || !student.securityCodeHash) {
+      throw new Error("Student link records need a valid Student ID and existing Security PIN hash.");
+    }
+    changes.push({ type: "set", path: ["studentDirectory", studentId], data: {
+      studentId, studentName: String(student.name || ""), classLevel: Number(classRecord.classLevel),
+      rollNumber: Number(student.rollNumber), studentPinSalt: student.securityCodeSalt,
+      updatedAt: new Date()
+    }});
+    changes.push({ type: "set", path: ["studentPinProofs", studentId], data: {
+      studentId, securityCodeHash: student.securityCodeHash, updatedAt: new Date()
+    }});
+  }
+  for (const old of previousStudents || []) {
+    const studentId = String(old.studentId || "");
+    if (studentId && !currentIds.has(studentId)) {
+      changes.push({ type: "delete", path: ["studentDirectory", studentId] });
+      changes.push({ type: "delete", path: ["studentPinProofs", studentId] });
+    }
+  }
+  for (let start = 0; start < changes.length; start += 400) {
+    const batch = writeBatch(db);
+    for (const change of changes.slice(start, start + 400)) {
+      const ref = doc(db, ...change.path);
+      if (change.type === "delete") batch.delete(ref);
+      else batch.set(ref, change.data, { merge: true });
+    }
+    await batch.commit();
+  }
+}
