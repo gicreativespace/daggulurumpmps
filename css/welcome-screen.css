@@ -51,15 +51,8 @@
 
 
 /* Welcome Screen — approved balanced spacing and enlarged role cards only. */
-@media(min-width:701px){
-
- .main-view:has(.welcome-panel){
-  display:flex!important;flex-direction:column;justify-content:space-between!important;
-  min-height:0;box-sizing:border-box;overflow:visible;
-  padding:clamp(12px,2vh,22px) 24px calc(72px + env(safe-area-inset-bottom,0px))!important;
- }
-
-}
+/* Desktop Welcome layout is owned by shared-chrome.css.
+   Mobile-specific layout rules remain below. */
 
 @media(max-width:700px){
 
