@@ -6,7 +6,7 @@ import { mountStudentImport } from "./modules/student-import.js";
 import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile, verifyParentStudentPin } from "./modules/parent-portal.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, linkWithCredential, EmailAuthProvider, signOut, onAuthStateChanged, updatePassword } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
@@ -301,15 +301,84 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
 }
+function makeParentLoginId(mobile){
+  const normalized=String(mobile||"").replace(/\\D/g,"");
+  if(!/^[6-9]\\d{9}$/.test(normalized))throw new Error(t("సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.","Enter a valid 10-digit mobile number."));
+  return normalized+"@mpmpsdagguluru.app";
+}
+async function finishParentAccountAccess(){
+  currentRole="parent";authFlowInProgress=false;
+  const profile=await getParentProfile();
+  if(profile.registered)return continueParentAfterApproval(profile);
+  return renderParentRegistration(profile);
+}
+function renderParentAccountAccess(){
+  activeScreenRenderer=()=>renderParentAccountAccess();
+  let mode="create";
+  shell("","",`<form class="form-card" id="parentAccountForm">
+    <h2>${t("తల్లిదండ్రుల ఖాతా","Parent Account")}</h2>
+    <p class="subtext">${t("మీ మొబైల్ నంబర్ నమోదు చేయండి. Login ID ఆటోమేటిక్‌గా తయారవుతుంది.","Enter your mobile number. Your Login ID is generated automatically.")}</p>
+    <div class="field"><label>${t("మొబైల్ నంబర్","Mobile Number")}</label><input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required></div>
+    <div class="notice" id="parentLoginIdPreview" aria-live="polite">${t("Login ID ఇక్కడ కనిపిస్తుంది","Your Login ID will appear here")}</div>
+    <div class="field"><label>${t("Account Password","Account Password")}</label><input name="password" type="password" minlength="6" autocomplete="new-password" required></div>
+    <button class="primary full" type="submit" id="parentAccountSubmit">${t("కొత్త ఖాతా సృష్టించండి","Create Account")}</button>
+    <button class="secondary full" type="button" id="parentAccountMode">${t("ఇప్పటికే ఖాతా ఉందా? లాగిన్ చేయండి","Already have an account? Log in")}</button>
+    <button class="secondary full" type="button" id="parentAccountBack">${t("← వెనక్కి","← Back")}</button>
+    <div id="formMessage" aria-live="polite"></div>
+  </form>`);
+  const form=view.querySelector("#parentAccountForm");
+  const mobileInput=form.elements.mobile,preview=view.querySelector("#parentLoginIdPreview"),submit=view.querySelector("#parentAccountSubmit"),modeButton=view.querySelector("#parentAccountMode");
+  mobileInput.addEventListener("input",()=>{
+    const digits=mobileInput.value.replace(/\\D/g,"").slice(0,10);
+    if(mobileInput.value!==digits)mobileInput.value=digits;
+    preview.textContent=digits.length===10?makeParentLoginId(digits):t("10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి","Enter all 10 digits to preview your Login ID");
+  });
+  modeButton.onclick=()=>{
+    mode=mode==="create"?"login":"create";
+    submit.textContent=mode==="create"?t("కొత్త ఖాతా సృష్టించండి","Create Account"):t("లాగిన్ చేయండి","Log In");
+    form.elements.password.autocomplete=mode==="create"?"new-password":"current-password";
+    modeButton.textContent=mode==="create"?t("ఇప్పటికే ఖాతా ఉందా? లాగిన్ చేయండి","Already have an account? Log in"):t("కొత్త ఖాతా సృష్టించాలా?","Need to create an account?");
+  };
+  view.querySelector("#parentAccountBack").onclick=renderWelcome;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const button=submit,message=view.querySelector("#formMessage");
+    button.disabled=true;message.textContent="";
+    try{
+      const loginId=makeParentLoginId(mobileInput.value),password=form.elements.password.value;
+      if(password.length<6)throw new Error(t("కనీసం 6 అక్షరాల Password ఇవ్వండి.","Password must contain at least 6 characters."));
+      authFlowInProgress=true;
+      if(mode==="create"){
+        const credential=EmailAuthProvider.credential(loginId,password);
+        if(parentAuth.currentUser?.isAnonymous){
+          await linkWithCredential(parentAuth.currentUser,credential);
+        }else if(parentAuth.currentUser?.email===loginId){
+          throw new Error(t("ఈ ఖాతా ఇప్పటికే లాగిన్ అయింది.","This account is already signed in."));
+        }else{
+          await createUserWithEmailAndPassword(parentAuth,loginId,password);
+        }
+      }else{
+        if(parentAuth.currentUser?.isAnonymous)await signOut(parentAuth);
+        await signInWithEmailAndPassword(parentAuth,loginId,password);
+      }
+      await finishParentAccountAccess();
+    }catch(error){
+      authFlowInProgress=false;
+      let detail=error?.message||"Parent account could not be opened.";
+      if(error?.code==="auth/email-already-in-use")detail=t("ఈ మొబైల్ నంబర్‌తో ఖాతా ఇప్పటికే ఉంది. Login ఎంచుకోండి.","An account already exists for this mobile number. Choose Log In.");
+      else if(error?.code==="auth/invalid-credential"||error?.code==="auth/wrong-password"||error?.code==="auth/user-not-found")detail=t("మొబైల్ నంబర్ లేదా Password సరిపోలలేదు.","Mobile number or password is incorrect.");
+      else if(error?.code==="auth/weak-password")detail=t("బలమైన Password ఇవ్వండి (కనీసం 6 అక్షరాలు).","Choose a stronger password (at least 6 characters).");
+      else if(error?.code==="auth/invalid-email")detail=t("Login ID ఫార్మాట్‌ను Firebase అంగీకరించలేదు. Firebase Authentication Email/Password provider settings పరిశీలించండి.","Firebase rejected this Login ID format. Check the Email/Password provider settings.");
+      message.innerHTML='<p class="error">'+escapeHtml(detail)+'</p>';
+      button.disabled=false;
+    }
+  };
+}
 async function startParentAccess(){
   try{
-    authFlowInProgress=true;
-    if(!parentAuth.currentUser){await signInAnonymously(parentAuth);}
-    currentRole="parent";authFlowInProgress=false;
-    const profile=await getParentProfile();
-    if(profile.registered)return continueParentAfterApproval(profile);
-    return renderParentRegistration(profile);
-  }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent registration could not start."),"error");}
+    if(parentAuth.currentUser&&!parentAuth.currentUser.isAnonymous)return finishParentAccountAccess();
+    return renderParentAccountAccess();
+  }catch(error){authFlowInProgress=false;showMessage(escapeHtml(error.message||"Parent account could not start."),"error");}
 }
 function renderParentRegistration(initialProfile=null){
   activeScreenRenderer=()=>renderParentRegistration(initialProfile);
