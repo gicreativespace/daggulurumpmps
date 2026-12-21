@@ -362,7 +362,7 @@ function renderParentRegistration(initialProfile=null){
 function renderParentDashboard(profile){
   activeScreenRenderer=()=>renderParentDashboard(profile);
   rememberPage("parent-dashboard");
-  mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:renderParentRegistration});
+  mountParentDashboard({view,profile,onLogout:lockCurrentRole,onAddChild:()=>renderParentRegistration(profile)});
 }
 async function switchRoleSelection() {
   if(currentRole==="parent"){clearPinSession();currentRole="";teacherLoginId="";renderWelcome();return;}
