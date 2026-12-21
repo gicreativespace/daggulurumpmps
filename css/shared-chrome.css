@@ -46,3 +46,20 @@ body.has-authenticated-role #app.app-shell>.main-view{padding-bottom:calc(var(--
 #app.app-shell>.footer{gap:5px!important;padding-left:7px!important;padding-right:7px!important}
 #app.app-shell>.footer .daily-footer-sketch{width:42px!important;height:34px!important;flex-basis:42px!important}
 #app.app-shell>.footer .daily-footer-copy{max-width:calc(100% - 47px)!important}}
+
+/* Higher-specificity entry-screen guards: keep Welcome/Login/App Lock chrome
+   fixed/sticky even when legacy viewport-fit selectors are still loaded. */
+@media(max-width:700px){
+ #app.app-shell:has(.welcome-panel)>.topbar,
+ #app.app-shell:has(.role-login-layout)>.topbar,
+ #app.app-shell:has(.dmb-app-lock)>.topbar{
+  position:sticky!important;top:0!important;z-index:150!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;flex:0 0 72px!important;
+ }
+ #app.app-shell:has(.welcome-panel)>.footer,
+ #app.app-shell:has(.role-login-layout)>.footer,
+ #app.app-shell:has(.dmb-app-lock)>.footer{
+  position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+  transform:none!important;z-index:140!important;display:flex!important;visibility:visible!important;
+ }
+}
