@@ -651,6 +651,14 @@ async function renderHeadMasterDashboard() {
     const [teachersSnap, classesSnap] = await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"classes"))]);
     const teacherRows=teachersSnap.docs.map(d=>({id:d.id,...d.data()}));
     const classRows=classesSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const linkMigrationRef=doc(db,"systemMigrations","student-link-records-v1");
+    const linkMigrationSnap=await getDoc(linkMigrationRef);
+    if(!linkMigrationSnap.exists()){
+      for(const cls of classRows){
+        await syncStudentLinkRecords(db,{...cls,classLevel:Number(cls.classLevel)},[]);
+      }
+      await setDoc(linkMigrationRef,{completedAt:serverTimestamp(),version:1});
+    }
     activeScreenRenderer=()=>mountRoleDashboard({
       view,role:"headmaster",language,teachers:teacherRows,classes:classRows,
       onHome:switchRoleSelection,onLogout:lockCurrentRole,
