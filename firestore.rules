@@ -81,9 +81,17 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /familyStudentLinks/{studentId} {
-      allow get, list: if signedIn() && resource.data.parentUid == request.auth.uid;
+      allow get: if signedIn() && (!exists(/databases/$(database)/documents/familyStudentLinks/$(studentId)) || resource.data.parentUid == request.auth.uid);
+      allow list: if signedIn() && resource.data.parentUid == request.auth.uid;
       allow create: if validFamilyStudentLink(studentId);
       allow update, delete: if false;
+    }
+
+    match /systemMigrations/{migrationId} {
+      allow get: if isHeadMaster();
+      allow list: if false;
+      allow create, update: if isHeadMaster();
+      allow delete: if false;
     }
 
     match /{document=**} {
