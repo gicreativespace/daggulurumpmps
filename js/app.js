@@ -351,7 +351,7 @@ async function startParentAccess(){
 }
 function renderParentRegistration(initialProfile=null){
   activeScreenRenderer=()=>renderParentRegistration(initialProfile);
-  mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
+  mountParentRegistration({view,initialProfile,onBack:()=>initialProfile?.registered?renderParentDashboard(initialProfile):renderWelcome(),onComplete:async()=>{
     const profile=await getParentProfile();
     if(!profile.registered)return renderParentRegistration(profile);
     if(!hasAppPin())return renderAppPinSetup();
