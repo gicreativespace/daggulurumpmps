@@ -141,6 +141,14 @@ export async function mountStudentImport({view,db,currentUser,classLevel=null,on
   const commitImport=async()=>{
     const button=view.querySelector("#confirmImport");button.disabled=true;button.textContent="Importing…";
     try {
+      for(const group of parsed.filter(item=>item.level===1)){
+        const oldStudents=existingByLevel.get(group.level)?.students||[];
+        for(const oldStudent of oldStudents){
+          if(!oldStudent.studentId)continue;
+          const linked=await getDoc(doc(db,"familyStudentLinks",String(oldStudent.studentId)));
+          if(linked.exists())throw new Error("Class 1 contains a student linked to a Parent account. Resolve the existing link before replacing Class 1 records.");
+        }
+      }
       const prepared=await Promise.all(parsed.map(async group=>({level:group.level,students:await Promise.all(group.students.map(async s=>({rollNumber:s.rollNumber,studentId:makeStudentId(group.level,s.rollNumber,existingByLevel.get(group.level)),name:s.name,dob:s.dob,gender:s.gender,...await hashStudentSecurityCode(s.securityCode)})))})));
       const teacherSnap=await getDocs(collection(db,"teachers"));
       const teachers=teacherSnap.docs.map(d=>d.data());
