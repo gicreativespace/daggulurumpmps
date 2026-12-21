@@ -81,7 +81,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /familyStudentLinks/{studentId} {
-      allow get: if signedIn() && (!exists(/databases/$(database)/documents/familyStudentLinks/$(studentId)) || resource.data.parentUid == request.auth.uid);
+      allow get: if isHeadMaster() || (signedIn() && (!exists(/databases/$(database)/documents/familyStudentLinks/$(studentId)) || resource.data.parentUid == request.auth.uid));
       allow list: if signedIn() && resource.data.parentUid == request.auth.uid;
       allow create: if validFamilyStudentLink(studentId);
       allow update, delete: if false;
