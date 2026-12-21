@@ -50,8 +50,9 @@ function getIndiaDateParts() {
 function getTodayMessageIndex() {
   const { year, month, day } = getIndiaDateParts();
   const todayUtc = Date.UTC(year, month - 1, day);
-  // Day 1 starts on 21 December 2026 (India time); the 30-day cycle repeats.
-  const cycleStartUtc = Date.UTC(2026, 11, 21);
+  // Day 1 was shown on 20 December 2026; 21 December is Day 2.
+  // The message advances at 00:00 Asia/Kolkata and repeats every 30 days.
+  const cycleStartUtc = Date.UTC(2026, 11, 20);
   const dayNumber = Math.floor((todayUtc - cycleStartUtc) / 86400000);
   return ((dayNumber % dailyMessages.length) + dailyMessages.length) % dailyMessages.length;
 }
