@@ -20,10 +20,10 @@ service cloud.firestore {
       return signedIn()
         && request.resource.data.parentUid == request.auth.uid
         && request.resource.data.studentId == studentId
-        && request.resource.data.pinHash is string
         && exists(studentProofPath(studentId))
-        && proof.data.securityCodeHash == request.resource.data.pinHash
         && exists(studentAttemptPath(request.auth.uid, studentId))
+        && attempt.data.pinHash is string
+        && proof.data.securityCodeHash == attempt.data.pinHash
         && attempt.data.uid == request.auth.uid
         && attempt.data.studentId == studentId
         && request.time <= attempt.data.lastAttempt + duration.value(2, 'm');
@@ -55,8 +55,7 @@ service cloud.firestore {
       allow create, update, delete: if isHeadMaster();
     }
     match /studentLinkAttempts/{attemptId} {
-      allow get: if signedIn() && resource.data.uid == request.auth.uid;
-      allow list, delete: if false;
+      allow get, list, delete: if false;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.studentId is string
