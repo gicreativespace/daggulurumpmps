@@ -59,12 +59,12 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
         if(!directorySnap.exists())throw new Error(t("ఈ Student ID స్కూల్ రికార్డులో కనిపించలేదు.","This Student ID was not found in the school register."));
         const student=directorySnap.data(),candidateHash=await hashPin(pin,student.studentPinSalt);
         const attemptRef=doc(parentDb,"studentLinkAttempts",uid+"_"+studentId);
-        await setDoc(attemptRef,{uid,studentId,lastAttempt:serverTimestamp()},{merge:true});
+        await setDoc(attemptRef,{uid,studentId,pinHash:candidateHash,lastAttempt:serverTimestamp()},{merge:true});
         const linkRef=doc(parentDb,"familyStudentLinks",studentId);
         await runTransaction(parentDb,async tx=>{
           const existing=await tx.get(linkRef);
           if(existing.exists())throw new Error(t("ఈ విద్యార్థి ఇప్పటికే Parent Account‌కు లింక్ అయ్యారు. పాఠశాలను సంప్రదించండి.","This student is already linked to a Parent Account. Please contact the school."));
-          tx.set(linkRef,{parentUid:uid,studentId,classLevel:Number(student.classLevel),rollNumber:Number(student.rollNumber),studentName:String(student.studentName||""),parentName,relation,pinHash:candidateHash,linkedAt:serverTimestamp()});
+          tx.set(linkRef,{parentUid:uid,studentId,classLevel:Number(student.classLevel),rollNumber:Number(student.rollNumber),studentName:String(student.studentName||""),parentName,relation,linkedAt:serverTimestamp()});
         });
         const latest=await getParentProfile();if(typeof onComplete==="function")onComplete(latest);
       }catch(error){
