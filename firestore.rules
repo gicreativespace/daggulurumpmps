@@ -8,6 +8,27 @@ service cloud.firestore {
         && get(adminDoc()).data.role == "HEAD_MASTER"
         && get(adminDoc()).data.status == "active";
     }
+    function studentProofPath(studentId) {
+      return /databases/$(database)/documents/studentPinProofs/$(studentId);
+    }
+    function studentAttemptPath(uid, studentId) {
+      return /databases/$(database)/documents/studentLinkAttempts/$(uid + "_" + studentId);
+    }
+    function validFamilyStudentLink(studentId) {
+      let proof = get(studentProofPath(studentId));
+      let attempt = get(studentAttemptPath(request.auth.uid, studentId));
+      return signedIn()
+        && request.resource.data.parentUid == request.auth.uid
+        && request.resource.data.studentId == studentId
+        && request.resource.data.pinHash is string
+        && exists(studentProofPath(studentId))
+        && proof.data.securityCodeHash == request.resource.data.pinHash
+        && exists(studentAttemptPath(request.auth.uid, studentId))
+        && attempt.data.uid == request.auth.uid
+        && attempt.data.studentId == studentId
+        && request.time <= attempt.data.lastAttempt + duration.value(2, 'm');
+    }
+
     match /platformAdmins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
@@ -21,6 +42,50 @@ service cloud.firestore {
       allow get, list: if isHeadMaster() || (signedIn() && request.auth.uid in resource.data.teacherUids);
       allow create, update, delete: if isHeadMaster();
     }
+
+    // Parent can look up a student's public register details, never the PIN hash.
+    match /studentDirectory/{studentId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update, delete: if isHeadMaster();
+    }
+    // PIN proof documents are only evaluated by Security Rules; clients cannot read them.
+    match /studentPinProofs/{studentId} {
+      allow read: if false;
+      allow create, update, delete: if isHeadMaster();
+    }
+    match /studentLinkAttempts/{attemptId} {
+      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+      allow list, delete: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId is string
+        && request.resource.data.studentId.matches('^[0-9]{8}$')
+        && request.resource.data.lastAttempt == request.time;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.lastAttempt == request.time
+        && request.time > resource.data.lastAttempt + duration.value(30, 's');
+    }
+    match /familyParents/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.parentUid == uid
+        && request.resource.data.parentName is string
+        && request.resource.data.parentName.size() >= 2
+        && request.resource.data.parentName.size() <= 100;
+      allow delete: if false;
+    }
+    match /familyStudentLinks/{studentId} {
+      allow get, list: if signedIn() && resource.data.parentUid == request.auth.uid;
+      allow create: if validFamilyStudentLink(studentId);
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
