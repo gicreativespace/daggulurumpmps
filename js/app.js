@@ -936,6 +936,11 @@ async function renderEditClass(cls){
         const code=makeMasterPin(dob),{securityCodeSalt,securityCodeHash}=await hashStudentSecurityCode(code);
         return {rollNumber:i+1,studentId,name,gender,dob,securityCodeSalt,securityCodeHash};
       }));
+      const keptStudentIds=new Set(updated.map(s=>String(s.studentId||"")));
+      for(const removed of original.filter(s=>!keptStudentIds.has(String(s.studentId||"")))){
+        const linkSnap=await getDoc(doc(db,"familyStudentLinks",String(removed.studentId||"")));
+        if(linkSnap.exists())throw new Error("A student linked to a Parent account cannot be removed from this class register.");
+      }
       await updateDoc(doc(db,"classes",cls.id),{students:updated,strength:updated.length,updatedAt:serverTimestamp()});
        await syncStudentLinkRecords(db,{...cls,students:updated},original);
       renderHeadMasterDashboard();
