@@ -47,3 +47,87 @@ body.has-authenticated-role #app.app-shell>.main-view{padding-bottom:calc(var(--
 #app.app-shell>.footer{gap:5px!important;padding-left:7px!important;padding-right:7px!important}
 #app.app-shell>.footer .daily-footer-sketch{width:42px!important;height:34px!important;flex-basis:42px!important}
 #app.app-shell>.footer .daily-footer-copy{max-width:calc(100% - 47px)!important}}
+
+
+/* =========================================================
+   PC GLOBAL SCROLL OWNER — all roles and all app screens.
+   The browser viewport is the only vertical scroll container.
+   Header/Footer stay fixed; the app content remains centered.
+   Mobile rules are intentionally untouched.
+   ========================================================= */
+@media (min-width:761px) {
+  html {
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    margin:0!important;
+    overflow-x:clip!important;
+    overflow-y:auto!important;
+    scrollbar-gutter:stable!important;
+  }
+  body {
+    width:100%!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    margin:0!important;
+    overflow-x:clip!important;
+    overflow-y:visible!important;
+  }
+  #app.app-shell,
+  #app.app-shell:has(.welcome-panel),
+  #app.app-shell:has(.role-login-layout),
+  #app.app-shell:has(.role-login-layout[data-role="hm"]),
+  #app.app-shell:has(.role-login-layout[data-role="superadmin"]),
+  #app.app-shell:has(.dmb-app-lock) {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:var(--dmb-header-height,82px) 0 0!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell > .topbar {
+    position:fixed!important;
+    inset:0 0 auto 0!important;
+    z-index:150!important;
+  }
+  #app.app-shell > .footer {
+    position:fixed!important;
+    inset:auto 0 0 0!important;
+    z-index:140!important;
+  }
+  #app.app-shell > .main-view,
+  #app.app-shell:has(.welcome-panel) > .main-view,
+  #app.app-shell:has(.role-login-layout) > .main-view,
+  #app.app-shell:has(.role-login-layout[data-role="hm"]) > .main-view,
+  #app.app-shell:has(.role-login-layout[data-role="superadmin"]) > .main-view,
+  #app.app-shell:has(.dmb-app-lock) > .main-view {
+    display:flex!important;
+    flex:1 0 auto!important;
+    flex-direction:column!important;
+    width:min(calc(100% - 40px),1040px)!important;
+    max-width:1040px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:24px 18px calc(var(--dmb-footer-height,76px) + 28px)!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+    overscroll-behavior:auto!important;
+    scrollbar-width:auto!important;
+    scrollbar-gutter:auto!important;
+  }
+  #app.app-shell:has(.welcome-panel) > .main-view {
+    justify-content:flex-start!important;
+    padding-top:clamp(8px,2vh,24px)!important;
+  }
+}
