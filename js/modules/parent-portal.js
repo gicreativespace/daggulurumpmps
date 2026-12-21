@@ -168,7 +168,7 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
       if(!canvas||!editorImage)return;
       const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
       ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2+offsetX,h/2+offsetY);ctx.rotate(editorRotation*Math.PI/180);
-      const scale=Math.max(w/editorImage.naturalWidth,h/editorImage.naturalHeight)*editorZoom;
+      const rotated=editorRotation%180!==0,displayWidth=rotated?editorImage.naturalHeight:editorImage.naturalWidth,displayHeight=rotated?editorImage.naturalWidth:editorImage.naturalHeight;\n      const scale=Math.max(w/displayWidth,h/displayHeight)*editorZoom;
       ctx.drawImage(editorImage,-editorImage.naturalWidth*scale/2,-editorImage.naturalHeight*scale/2,editorImage.naturalWidth*scale,editorImage.naturalHeight*scale);
       ctx.restore();
     };
@@ -202,7 +202,7 @@ export async function mountParentDashboard({view,profile,onAddChild,onLogout}){
     view.querySelector("#parentLogout").onclick=onLogout;
     const suri=view.querySelector("#parentSuri"),panel=view.querySelector("#suriPanel");
     suri.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)say(t("నమస్తే. మీకు ఏ విషయంలో సహాయం కావాలి?","Hello. What can I help you with?"));};
-    view.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const answers={home:t("హోమ్‌లో ప్రస్తుతం ఎంచుకున్న పిల్లలు వివరాలు కనిపిస్తాయి.","Home shows the currently selected child."),attendance:t("హాజరు విభాగంలో ఎంచుకున్న పిల్లలు హాజరు వివరాలు కనిపిస్తాయి.","Attendance is shown for the selected child."),diary:t("ఈ-డైరీలో ఎంచుకున్న పిల్లలు పాఠాలు, హోంవర్క్ ఉంటాయి.","E-Diary contains the selected child’s lessons and homework."),notices:t("నోటీసు బోర్డులో మీ పిల్లలకు సంబంధించిన పాఠశాల ప్రకటనలు చూడవచ్చు.","Notice Board contains school announcements for your child."),leave:t("సెలవు దరఖాస్తు పంపే సదుపాయం ఇంకా అనుసంధానించబడలేదు.","Leave requests are not connected for submission yet.")};view.querySelector("#suriAnswer").textContent=answers[b.dataset.help];say(answers[b.dataset.help]);});
+    view.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{const answers={home:t("హోమ్‌లో ప్రస్తుతం ఎంచుకున్న పిల్లల వివరాలు కనిపిస్తాయి.","Home shows the currently selected child."),attendance:t("హాజరు విభాగంలో ఎంచుకున్న పిల్లల హాజరు వివరాలు కనిపిస్తాయి.","Attendance is shown for the selected child."),diary:t("ఈ-డైరీలో ఎంచుకున్న పిల్లల పాఠాలు, హోంవర్క్ ఉంటాయి.","E-Diary contains the selected child’s lessons and homework."),notices:t("నోటీసు బోర్డులో మీ పిల్లలకు సంబంధించిన పాఠశాల ప్రకటనలు చూడవచ్చు.","Notice Board contains school announcements for your child."),leave:t("సెలవు దరఖాస్తు పంపే సదుపాయం ఇంకా అనుసంధానించబడలేదు.","Leave requests are not connected for submission yet.")};view.querySelector("#suriAnswer").textContent=answers[b.dataset.help];say(answers[b.dataset.help]);});
     view.querySelector("#parentLeave")?.addEventListener("submit",e=>{e.preventDefault();const form=e.currentTarget;const from=form.elements.from.value,to=form.elements.to.value;if(to<from){form.querySelector(".dmb-parent-empty").textContent=t("ముగింపు తేదీ ప్రారంభ తేదీ కంటే ముందుగా ఉండకూడదు.","End date cannot be earlier than start date.");return;}form.querySelector(".dmb-parent-empty").textContent=t("ఫారం ధృవీకరించబడింది. నిజమైన సమర్పణ ఇంకా అనుసంధానించబడలేదు; ఏ డేటా సేవ్ కాలేదు.","Form validated. Live submission is not connected yet; nothing was saved.");});
   };
   persistChild();
