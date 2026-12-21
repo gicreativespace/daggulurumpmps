@@ -3,7 +3,7 @@ import { showTributeIntroduction } from "./shared/tribute-intro.js";
 import { mountLettersPractice } from "./modules/letters-practice.js";
 import { mountRoleDashboard, updateMountedRoleDashboardLanguage } from "./modules/role-dashboards.js";
 import { mountStudentImport } from "./modules/student-import.js";
-import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile } from "./modules/parent-portal.js?v=20261221-parent-unified-card2";
+import { mountParentRegistration, mountParentDashboard, getParentProfile, getCachedParentProfile } from "./modules/parent-portal.js?v=20261221-parent-respectful-header3";
 import { syncStudentLinkRecords } from "./modules/student-link-data.js";
 import { APP_CONFIG } from "../config/school-config.js";
 import { auth, db, parentAuth, createTeacherAuthAccount } from "./firebase-client.js";
