@@ -822,6 +822,8 @@ function renderClassDetails(cls){
       if(!snap.exists())throw new Error("Class record not found.");
       const latest=snap.data(),next=(latest.students||[]).filter(s=>String(s.studentId||s.rollNumber)!==studentId);
       if(next.length===(latest.students||[]).length)throw new Error("Student record changed. Refresh and try again.");
+      const linkedParent=await getDoc(doc(db,"familyStudentLinks",studentId));
+      if(linkedParent.exists())throw new Error("This student is linked to a Parent account. Contact the school administrator before removing the student.");
       await updateDoc(ref,{students:next,strength:next.length,updatedAt:serverTimestamp()});
        await syncStudentLinkRecords(db,{...latest,students:next},latest.students||[]);
       const refreshed=await getDoc(ref);renderClassDetails({id:cls.id,...refreshed.data()});
