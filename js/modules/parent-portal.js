@@ -64,7 +64,7 @@ export function mountParentRegistration({view,onComplete,onBack,initialProfile=n
         await runTransaction(parentDb,async tx=>{
           const existing=await tx.get(linkRef);
           if(existing.exists())throw new Error(t("ఈ విద్యార్థి ఇప్పటికే Parent Account‌కు లింక్ అయ్యారు. పాఠశాలను సంప్రదించండి.","This student is already linked to a Parent Account. Please contact the school."));
-          tx.set(linkRef,{parentUid:uid,studentId,classLevel:Number(student.classLevel),rollNumber:Number(student.rollNumber),studentName:String(student.studentName||""),parentName,relation,linkedAt:serverTimestamp()});
+          tx.set(linkRef,{parentUid:uid,studentId,classLevel:Number(student.classLevel),rollNumber:Number(student.rollNumber),studentName:String(student.studentName||""),parentName,relation,pinHash:candidateHash,linkedAt:serverTimestamp()});
         });
         const latest=await getParentProfile();if(typeof onComplete==="function")onComplete(latest);
       }catch(error){
