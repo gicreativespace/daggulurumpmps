@@ -101,7 +101,7 @@ service cloud.firestore {
     }
     match /familyStudentLinks/{studentId} {
       allow get: if isHeadMaster() || (isParentAccount() && (!exists(/databases/$(database)/documents/familyStudentLinks/$(studentId)) || resource.data.parentUid == request.auth.uid));
-      allow list: if isParentAccount() && resource.data.parentUid == request.auth.uid;
+      allow list: if isHeadMaster() || (isParentAccount() && resource.data.parentUid == request.auth.uid);
       allow create: if validFamilyStudentLink(studentId);
       allow update, delete: if false;
     }
