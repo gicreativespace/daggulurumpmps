@@ -266,7 +266,7 @@ async function openAuthenticatedRoleDashboard() {
   if(currentRole==="superadmin") return renderSuperAdminDashboard();
   if(currentRole==="headmaster") return renderHeadMasterDashboard();
   if(currentRole==="teacher") return renderTeacherDashboard(teacherMobileForUser());
-  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); return renderParentDashboard(profile); }
+  if(currentRole==="parent") { const profile=await getParentProfile(); if(!profile.registered)return renderParentRegistration(profile); if(!hasAppPin())return renderAppPinSetup(); if(!appPinUnlocked)return renderAppPinUnlock(); return renderParentDashboard(profile); }
   if(currentRole==="community") return showMessage(t("పూర్వ విద్యార్థులు & ప్రోత్సాహకుల డాష్‌బోర్డ్ తదుపరి దశలో అందుబాటులోకి వస్తుంది.","Alumni & Sponsors dashboard will be available in a later phase."));
   return renderWelcome();
 }
@@ -278,7 +278,7 @@ function makeParentLoginId(mobile){
 async function finishParentAccountAccess(){
   currentRole="parent";authFlowInProgress=false;
   const profile=await getParentProfile();
-  if(profile.registered)return renderParentDashboard(profile);
+  if(profile.registered){if(!hasAppPin())return renderAppPinSetup();if(!appPinUnlocked)return renderAppPinUnlock();return renderParentDashboard(profile);}
   return renderParentRegistration(profile);
 }
 function renderParentAccountAccess(){
@@ -354,6 +354,8 @@ function renderParentRegistration(initialProfile=null){
   mountParentRegistration({view,initialProfile,onBack:renderWelcome,onComplete:async()=>{
     const profile=await getParentProfile();
     if(!profile.registered)return renderParentRegistration(profile);
+    if(!hasAppPin())return renderAppPinSetup();
+    if(!appPinUnlocked)return renderAppPinUnlock();
     return renderParentDashboard(profile);
   }});
 }
