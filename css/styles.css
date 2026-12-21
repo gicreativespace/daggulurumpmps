@@ -2441,3 +2441,64 @@ body.has-authenticated-role #app > .main-view{
     padding-bottom:calc(var(--dmb-footer-height,76px) + 18px)!important;
   }
 }
+
+
+/* PC scroll correction: use the browser viewport as the only vertical scroll area.
+   Keep the app content centered and the shared header/footer fixed. */
+@media (min-width:761px){
+  html,body{
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    margin:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  #app.app-shell,
+  #app.app-shell:has(.welcome-panel){
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    margin:0!important;
+    padding:var(--dmb-header-height,82px) 0 var(--dmb-footer-height,76px)!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  #app.app-shell>.topbar{
+    position:fixed!important;
+    top:0!important;
+    left:0!important;
+    right:0!important;
+    z-index:150!important;
+  }
+  #app.app-shell>.footer{
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    z-index:140!important;
+  }
+  #app.app-shell>.main-view,
+  #app.app-shell:has(.welcome-panel)>.main-view{
+    flex:1 0 auto!important;
+    width:min(calc(100% - 40px),1040px)!important;
+    max-width:1040px!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 auto!important;
+    padding:24px 18px!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+    overscroll-behavior:auto!important;
+    scrollbar-gutter:auto!important;
+  }
+  #app.app-shell:has(.welcome-panel)>.main-view{
+    justify-content:flex-start!important;
+    padding-top:clamp(8px,2vh,24px)!important;
+    padding-bottom:18px!important;
+  }
+}
