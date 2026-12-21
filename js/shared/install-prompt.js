@@ -1,7 +1,13 @@
 /* Welcome-screen PWA install control. Does not alter shared app chrome. */
 (() => {
   let deferredPrompt = null;
+  const INSTALLED_KEY = "dmb-pwa-installed";
+  const wasInstalled = () => {
+    try { return localStorage.getItem(INSTALLED_KEY) === "1"; }
+    catch { return false; }
+  };
   const isInstalled = () =>
+    wasInstalled() ||
     window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true ||
     document.documentElement.classList.contains("is-installed-app");
@@ -22,6 +28,7 @@
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
+    try { localStorage.setItem(INSTALLED_KEY, "1"); } catch {}
     syncButton();
   });
 
